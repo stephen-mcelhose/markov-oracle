@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout markov-oracle
         uses: actions/checkout@v4
+        with:
+          path: markov-oracle
 
       - name: Checkout Relate
         uses: actions/checkout@v4
@@ -67,6 +69,7 @@ jobs:
             export LD_LIBRARY_PATH="${RELATE_LIB_ABS}"
           fi
           
+          cd markov-oracle
           go build -o bin/oracle-ingest ./cmd/oracle-ingest
           go build -o bin/markov-oracle ./cmd/markov-oracle
           go build -o bin/markov-oracle-mcp ./cmd/markov-oracle-mcp
@@ -80,10 +83,10 @@ jobs:
           PKG_NAME="markov-oracle-${TAG}-${{ matrix.target }}"
           mkdir -p "dist/${PKG_NAME}/bin" "dist/${PKG_NAME}/lib" "dist/${PKG_NAME}/data"
           
-          cp bin/markov-oracle bin/markov-oracle-mcp bin/oracle-ingest "dist/${PKG_NAME}/bin/"
-          cp data/markov.rl data/provenance.rl "dist/${PKG_NAME}/data/"
-          cp .env.example "dist/${PKG_NAME}/"
-          cp README.md "dist/${PKG_NAME}/"
+          cp markov-oracle/bin/markov-oracle markov-oracle/bin/markov-oracle-mcp markov-oracle/bin/oracle-ingest "dist/${PKG_NAME}/bin/"
+          cp markov-oracle/data/markov.rl markov-oracle/data/provenance.rl "dist/${PKG_NAME}/data/"
+          cp markov-oracle/.env.example "dist/${PKG_NAME}/"
+          cp markov-oracle/README.md "dist/${PKG_NAME}/"
           
           if [ "${{ runner.os }}" = "macOS" ]; then
             cp relate/target/release/librelate_ffi.dylib "dist/${PKG_NAME}/lib/"
