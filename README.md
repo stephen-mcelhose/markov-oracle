@@ -19,7 +19,7 @@ Engineers, SREs, and researchers modeling stochastic systems (service recovery g
 - `(TopicRouter)-[:ROUTES_TO]->(Symbol)` — Hub-and-spoke entry routing so a single query lands on canonical operators instead of wandering flat docs.
 - `(Fact)-[:APPLIES_TO]->(Symbol)` — Symbol-scoped operational pitfalls, idioms, and witness contracts learned from prior failures.
 - `(Symbol)-[:REQUIRES]->(Precondition)`, `[:THROWS]->(Error)`, `[:PROVES]->(Invariant)`, `[:GOVERNS]` (RFC 2119 rules & SHACL), and pruned `[:SEE_ALSO]` shortcuts.
-- `(Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Symbol)` — Cross-session execution provenance analyzed as an absorbing Markov chain via `solve.MFPTToTarget` / `solve.MFPTDelta`.
+- `(Session)-[:HAS_CALL]->(ToolCall)` — Cross-session execution provenance in `data/provenance.rl` analyzed as an absorbing Markov chain via `solve.MFPTToTarget` / `solve.MFPTDelta`.
 
 ---
 
