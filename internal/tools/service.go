@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/stephen-mcelhose/markov-oracle/internal/graph"
+	"github.com/stephen-mcelhose/markov-oracle/internal/provenance"
 	"github.com/stephen-mcelhose/markov-oracle/internal/sandbox"
 )
 
@@ -39,11 +40,19 @@ var (
 	_ CodeRunner  = (*sandbox.Runner)(nil)
 )
 
-// Service orchestrates the three core oracle tools (TraverseMathGraph,
-// CheckInvariants, RunMarkovGo) over read-only graph and sandbox boundaries.
+// Service orchestrates the oracle tools (TraverseMathGraph,
+// CheckInvariants, RunMarkovGo, WebFetch, InspectSelfAndOptimize) over read-only
+// graph and sandbox boundaries.
 type Service struct {
-	reader GraphReader
-	runner CodeRunner
+	reader         GraphReader
+	runner         CodeRunner
+	provenance     *provenance.Store
+	webFetchPolicy WebFetchPolicy
+}
+
+// SetWebFetchPolicy overrides the SSRF / domain allowlist policy used by WebFetch.
+func (s *Service) SetWebFetchPolicy(policy WebFetchPolicy) {
+	s.webFetchPolicy = policy
 }
 
 // NewService constructs a Service after validating that reader and runner are non-nil.
@@ -55,9 +64,28 @@ func NewService(reader GraphReader, runner CodeRunner) (*Service, error) {
 		return nil, fmt.Errorf("%w: runner MUST NOT be nil", ErrNilDependency)
 	}
 	return &Service{
-		reader: reader,
-		runner: runner,
+		reader:     reader,
+		runner:     runner,
+		provenance: provenance.NewStore(1000),
 	}, nil
+}
+
+// ProvenanceStore returns the audit log store of tool executions.
+func (s *Service) ProvenanceStore() *provenance.Store {
+	return s.provenance
+}
+
+// SetProvenanceStore replaces the backing provenance store (for example with a
+// durable JSONL-backed provenance.NewFileStore for cross-session persistence).
+func (s *Service) SetProvenanceStore(store *provenance.Store) {
+	if store != nil {
+		s.provenance = store
+	}
+}
+
+// AllAntiTerms returns all avoided CONTEXT.md anti-terms from the knowledge graph.
+func (s *Service) AllAntiTerms() ([]string, error) {
+	return s.reader.AllAntiTerms()
 }
 
 func effectiveContext(ctx context.Context) context.Context {

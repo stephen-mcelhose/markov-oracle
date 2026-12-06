@@ -30,6 +30,7 @@ flowchart TB
 - [relate.md](relate.md) Reference for Relate (`../relate`). Covers `github.com/relatedb/relate/clients/go`, concurrency contracts, `OpenReadOnly` locking, parameter binding, cgo linking on macOS arm64, Cypher DDL and full-text indexes, and storage formats.
 - [google-adk.md](google-adk.md) Reference for `google.golang.org/adk` (`../adk-go`) and `github.com/modelcontextprotocol/go-sdk` v1.4.0. Covers `llmagent`, `functiontool`, `model.LLM`, `gemini.NewModel`, `runner`, `session`, `full.NewLauncher`, testing with fake models, and stdio MCP server APIs.
 - [architecture-synthesis.md](architecture-synthesis.md) Explanation reconciling top-down `markov-oracle` requirements with bottom-up facts from all three dependencies, plus the concrete design constraints locked before PR-01.
+- [hackathon-rubric.md](hackathon-rubric.md) Relate by Neo4j Hackathon judging rubric (100 pts), mandatory Devpost submission checklist, required README template, and `markov-oracle` gap analysis.
 
 ## Local dependency snapshot
 

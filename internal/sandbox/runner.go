@@ -98,14 +98,19 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (*RunResult, error) {
 	}
 	defer os.RemoveAll(tmpDir)
 
-	if err := r.populateWorkspace(tmpDir, req.Code); err != nil {
+	hasGoSum, err := r.populateWorkspace(tmpDir, req.Code)
+	if err != nil {
 		return nil, err
 	}
 
 	runCtx, cancel := context.WithTimeout(ctx, r.cfg.Timeout)
 	defer cancel()
 
-	cmd := exec.CommandContext(runCtx, "go", "run", "-mod=mod", ".")
+	modFlag := "-mod=mod"
+	if hasGoSum {
+		modFlag = "-mod=readonly"
+	}
+	cmd := exec.CommandContext(runCtx, "go", "run", modFlag, ".")
 	cmd.Dir = tmpDir
 	cmd.Env = minimalEnv()
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
@@ -166,7 +171,7 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (*RunResult, error) {
 	return res, nil
 }
 
-func (r *Runner) populateWorkspace(tmpDir, code string) error {
+func (r *Runner) populateWorkspace(tmpDir, code string) (bool, error) {
 	goVer, gonumVer := detectMarkovModuleVersions(r.cfg.MarkovDir)
 	goMod := fmt.Sprintf(
 		"module markov_sandbox\n\ngo %s\n\nrequire (\n\tgithub.com/stephen-mcelhose/markov v0.0.0\n\tgonum.org/v1/gonum %s\n)\n\nreplace github.com/stephen-mcelhose/markov => %s\n",
@@ -175,22 +180,24 @@ func (r *Runner) populateWorkspace(tmpDir, code string) error {
 		strconv.Quote(r.cfg.MarkovDir),
 	)
 	if err := os.WriteFile(filepath.Join(tmpDir, "go.mod"), []byte(goMod), 0o600); err != nil {
-		return fmt.Errorf("write sandbox go.mod: %w", err)
+		return false, fmt.Errorf("write sandbox go.mod: %w", err)
 	}
 
+	hasGoSum := false
 	sumBytes, err := os.ReadFile(filepath.Join(r.cfg.MarkovDir, "go.sum"))
 	if err == nil {
 		if err := os.WriteFile(filepath.Join(tmpDir, "go.sum"), sumBytes, 0o600); err != nil {
-			return fmt.Errorf("write sandbox go.sum: %w", err)
+			return false, fmt.Errorf("write sandbox go.sum: %w", err)
 		}
+		hasGoSum = true
 	} else if !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("read markov go.sum: %w", err)
+		return false, fmt.Errorf("read markov go.sum: %w", err)
 	}
 
 	if err := os.WriteFile(filepath.Join(tmpDir, "main.go"), []byte(code), 0o600); err != nil {
-		return fmt.Errorf("write sandbox main.go: %w", err)
+		return false, fmt.Errorf("write sandbox main.go: %w", err)
 	}
-	return nil
+	return hasGoSum, nil
 }
 
 func detectMarkovModuleVersions(markovDir string) (goVer, gonumVer string) {
@@ -214,12 +221,14 @@ func detectMarkovModuleVersions(markovDir string) (goVer, gonumVer string) {
 
 func minimalEnv() []string {
 	keys := []string{"PATH", "HOME", "GOPATH", "GOMODCACHE", "GOCACHE", "TMPDIR"}
-	env := make([]string, 0, len(keys))
+	env := make([]string, 0, len(keys)+3)
 	for _, k := range keys {
 		if v, ok := os.LookupEnv(k); ok && v != "" {
 			env = append(env, k+"="+v)
 		}
 	}
+	// Disable outbound module/checksum fetches and cgo inside the sandbox.
+	env = append(env, "GOPROXY=off", "GOSUMDB=off", "CGO_ENABLED=0")
 	return env
 }
 
@@ -255,6 +264,9 @@ func computeVerified(exitCode int, violations []RuleViolation, claimed []string,
 			return false
 		}
 	}
+	if len(claimed) == 0 {
+		return false
+	}
 	numericalRan := 0
 	for _, verdict := range verdicts {
 		switch verdict.Status {
@@ -268,10 +280,7 @@ func computeVerified(exitCode int, violations []RuleViolation, claimed []string,
 			return false
 		}
 	}
-	if len(claimed) > 0 && numericalRan == 0 {
-		return false
-	}
-	return true
+	return numericalRan > 0
 }
 
 type limitedBuffer struct {

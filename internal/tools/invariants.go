@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/stephen-mcelhose/markov-oracle/internal/graph"
+	"github.com/stephen-mcelhose/markov-oracle/internal/provenance"
 	"github.com/stephen-mcelhose/markov-oracle/internal/verify"
 )
 
@@ -44,7 +46,31 @@ type CheckInvariantsOutput struct {
 // CheckInvariants resolves symbol contracts, gathers deduplicated governing
 // rules and shape constraints, and optionally evaluates numerical invariants
 // against a supplied witness payload.
-func (s *Service) CheckInvariants(ctx context.Context, in CheckInvariantsInput) (CheckInvariantsOutput, error) {
+func (s *Service) CheckInvariants(ctx context.Context, in CheckInvariantsInput) (out CheckInvariantsOutput, retErr error) {
+	start := time.Now()
+	defer func() {
+		status := provenance.StatusCommitted
+		errMsg := ""
+		if retErr != nil {
+			status = provenance.StatusError
+			errMsg = retErr.Error()
+		}
+		var touched []string
+		for _, c := range out.Contracts {
+			if c.SymbolID != "" {
+				touched = append(touched, c.SymbolID)
+			}
+		}
+		s.provenance.Record(provenance.ToolCallRecord{
+			SessionID:   provenance.SessionIDFromContext(ctx),
+			ToolName:    "check_invariants",
+			Status:      status,
+			TouchedURNs: touched,
+			Duration:    time.Since(start),
+			Error:       errMsg,
+		})
+	}()
+
 	ctx = effectiveContext(ctx)
 	if err := ctx.Err(); err != nil {
 		return CheckInvariantsOutput{}, err
@@ -61,7 +87,6 @@ func (s *Service) CheckInvariants(ctx context.Context, in CheckInvariantsInput) 
 	}
 
 	var (
-		out          CheckInvariantsOutput
 		seenSymIDs   = make(map[string]struct{}, len(symbols))
 		ruleByID     = make(map[string]graph.RuleHit)
 		shapeByID    = make(map[string]graph.ShapeHit)

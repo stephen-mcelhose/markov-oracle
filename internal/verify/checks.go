@@ -43,6 +43,16 @@ func checkRowStochasticity(_ string, w *WitnessPayload, tol float64) InvariantVe
 		}
 	}
 
+	if w.Boolean != nil && !*w.Boolean {
+		if checked == 0 {
+			return passVerdict(0, tol)
+		}
+		if maxRes > tol {
+			return passVerdict(0, tol)
+		}
+		return failVerdict(maxRes, tol, "witness claimed boolean=false but supplied matrix is row-stochastic")
+	}
+
 	if checked == 0 {
 		return missingVerdict(tol, "requires at least one of kernel, lumped_kernel, or traced_kernel")
 	}

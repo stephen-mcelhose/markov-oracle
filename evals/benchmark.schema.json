@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/stephen-mcelhose/markov-oracle/evals/benchmark.schema.json",
+  "title": "Markov-Oracle Benchmark Dataset",
+  "description": "Versioned benchmark dataset envelope with Inspect AI-aligned samples ({id, input, target, metadata}) for evaluating neuro-symbolic Markov chain reasoning and self-improvement.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "description",
+    "created_at",
+    "ground_truth_provenance",
+    "samples"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ground_truth_provenance": {
+      "type": "object",
+      "required": ["markov_module", "generator"],
+      "additionalProperties": false,
+      "properties": {
+        "markov_module": { "type": "string", "minLength": 1 },
+        "markov_version": { "type": "string" },
+        "generator": { "type": "string", "minLength": 1 }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/sample" }
+    }
+  },
+  "$defs": {
+    "sample": {
+      "type": "object",
+      "required": ["id", "input", "target", "metadata"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{2,63}$"
+        },
+        "input": {
+          "type": "string",
+          "minLength": 10
+        },
+        "target": { "$ref": "#/$defs/target" },
+        "metadata": { "$ref": "#/$defs/metadata" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "require_code_verified",
+        "required_symbols",
+        "forbidden_anti_terms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "require_code_verified": { "type": "boolean" },
+        "required_symbols": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "required_answer_substrings": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "forbidden_anti_terms": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "witness": { "$ref": "#/$defs/witness" }
+      }
+    },
+    "witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tolerance": { "type": "number", "exclusiveMinimum": 0 },
+        "stationary": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number" }
+        },
+        "lumped_stationary": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number" }
+        },
+        "partition": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "traced_kernel": { "$ref": "#/$defs/matrix" },
+        "fundamental": { "$ref": "#/$defs/matrix" },
+        "mfpt": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number" }
+        },
+        "scalar": { "type": "number" },
+        "boolean": { "type": "boolean" }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "number" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["difficulty", "split", "is_multi_step", "category"],
+      "additionalProperties": false,
+      "properties": {
+        "difficulty": {
+          "type": "string",
+          "enum": ["simple", "medium", "hard"]
+        },
+        "split": {
+          "type": "string",
+          "enum": ["train", "holdout"]
+        },
+        "is_multi_step": { "type": "boolean" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "stochasticity",
+            "stationary",
+            "error_contract",
+            "gth",
+            "lumpability",
+            "mfpt",
+            "fundamental",
+            "periodicity",
+            "schur_trace",
+            "kemeny_snell",
+            "reducible",
+            "sensitivity"
+          ]
+        },
+        "expected_min_tools": { "type": "integer", "minimum": 1 },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

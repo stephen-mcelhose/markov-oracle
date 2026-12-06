@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
+	"github.com/stephen-mcelhose/markov-oracle/internal/provenance"
 	"github.com/stephen-mcelhose/markov-oracle/internal/sandbox"
 	"github.com/stephen-mcelhose/markov-oracle/internal/verify"
 )
@@ -33,7 +35,35 @@ type RunMarkovGoOutput struct {
 
 // RunMarkovGo enriches a Go snippet with graph-sourced anti-terms and symbol
 // PROVES invariants, then runs and verifies it through the configured CodeRunner.
-func (s *Service) RunMarkovGo(ctx context.Context, in RunMarkovGoInput) (RunMarkovGoOutput, error) {
+func (s *Service) RunMarkovGo(ctx context.Context, in RunMarkovGoInput) (out RunMarkovGoOutput, retErr error) {
+	start := time.Now()
+	var resolvedURNs []string
+	defer func() {
+		status := provenance.StatusCommitted
+		errMsg := ""
+		if retErr != nil {
+			status = provenance.StatusError
+			errMsg = retErr.Error()
+		} else if out.Verified {
+			status = provenance.StatusVerified
+		} else if out.ExitCode != 0 {
+			status = provenance.StatusError
+			trimmedErr := strings.TrimSpace(out.Stderr)
+			if len(trimmedErr) > 300 {
+				trimmedErr = trimmedErr[:300]
+			}
+			errMsg = fmt.Sprintf("exit %d: %s", out.ExitCode, trimmedErr)
+		}
+		s.provenance.Record(provenance.ToolCallRecord{
+			SessionID:   provenance.SessionIDFromContext(ctx),
+			ToolName:    "run_markov_go",
+			Status:      status,
+			TouchedURNs: resolvedURNs,
+			Duration:    time.Since(start),
+			Error:       errMsg,
+		})
+	}()
+
 	ctx = effectiveContext(ctx)
 	if err := ctx.Err(); err != nil {
 		return RunMarkovGoOutput{}, err
@@ -51,6 +81,7 @@ func (s *Service) RunMarkovGo(ctx context.Context, in RunMarkovGoInput) (RunMark
 	}
 
 	var symbolInvs []string
+	seenURN := make(map[string]struct{}, len(in.Symbols))
 	for _, sym := range trimNonEmpty(in.Symbols) {
 		card, symErr := s.reader.OperatorContext(sym)
 		if symErr != nil {
@@ -59,6 +90,12 @@ func (s *Service) RunMarkovGo(ctx context.Context, in RunMarkovGoInput) (RunMark
 		}
 		if card == nil {
 			continue
+		}
+		if card.ID != "" {
+			if _, dup := seenURN[card.ID]; !dup {
+				seenURN[card.ID] = struct{}{}
+				resolvedURNs = append(resolvedURNs, card.ID)
+			}
 		}
 		for _, inv := range card.Invariants {
 			if inv.ID != "" {
@@ -75,7 +112,7 @@ func (s *Service) RunMarkovGo(ctx context.Context, in RunMarkovGoInput) (RunMark
 		ClaimedInvariants: mergedInvariants,
 	})
 
-	out := RunMarkovGoOutput{
+	out = RunMarkovGoOutput{
 		Warnings: warnings,
 	}
 	if res != nil {

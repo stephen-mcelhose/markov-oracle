@@ -81,11 +81,13 @@ flowchart LR
 	Service --> MCP["cmd/markov-oracle-mcp (MCP stdio)"]
 ```
 
-Each runtime exposes three tools:
+Each runtime exposes five tools:
 
 - `traverse_math_graph` queries Relate in read-only mode using `discover`, `symbol_detail`, `wiki`, `rules`, or `cypher` intents.
 - `check_invariants` resolves operator preconditions, sentinel errors, `PROVES` invariants, and governing rules, and evaluates numerical witness payloads.
 - `run_markov_go` validates imports, lints Go source against repository rules, runs the snippet against `../markov` in a temporary module, and verifies `MARKOV_WITNESS_BEGIN` and `MARKOV_WITNESS_END` JSON output against `PROVES` invariants.
+- `web_fetch` fetches and cleans external web pages and documentation URLs into readable markdown/text.
+- `inspect_self_and_optimize` audits execution provenance logs, models problem-solving steps as a Markov transition kernel, computes Mean First-Pass Time (MFPT) to verified answers, and suggests structural graph reorganizations (shortcuts / `[:SEE_ALSO]` edges).
 
 # CLI usage
 
@@ -114,7 +116,7 @@ Three binaries ship in `cmd`:
   - `-db` sets the path to the read-only Relate database. Default is `ORACLE_DB_PATH` or `data/markov.rl`.
   - `-markov` sets the path to the local `markov` checkout. Default is `ORACLE_MARKOV_DIR` or `../markov`.
   - `-model` sets the Gemini model name. Default is `GEMINI_MODEL_NAME` or `gemini-2.5-flash`.
-- `cmd/markov-oracle-mcp` serves `traverse_math_graph`, `check_invariants`, and `run_markov_go` as MCP JSON-RPC over stdio. All diagnostics write to stderr.
+- `cmd/markov-oracle-mcp` serves `traverse_math_graph`, `check_invariants`, `run_markov_go`, `web_fetch`, and `inspect_self_and_optimize` as MCP JSON-RPC over stdio. All diagnostics write to stderr.
   - `-db` sets the path to the read-only Relate database. Default is `ORACLE_DB_PATH` or `data/markov.rl`.
   - `-markov` sets the path to the local `markov` checkout. Default is `ORACLE_MARKOV_DIR` or `../markov`.
 

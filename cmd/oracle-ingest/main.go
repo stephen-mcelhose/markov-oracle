@@ -8,12 +8,15 @@ import (
 	"strings"
 
 	relate "github.com/relatedb/relate/clients/go"
+	"github.com/stephen-mcelhose/markov-oracle/internal/dotenv"
 	"github.com/stephen-mcelhose/markov-oracle/internal/graph"
 	"github.com/stephen-mcelhose/markov-oracle/internal/kb"
 	"github.com/stephen-mcelhose/markov-oracle/internal/schema"
+	"github.com/stephen-mcelhose/markov-oracle/internal/selfimprove"
 )
 
 func main() {
+	_ = dotenv.Load()
 	markovDir := flag.String("markov", "../markov", "path to markov repository root")
 	rulesFlag := flag.String("rules", "", "comma-separated directories of optional workspace rules")
 	outURI := flag.String("out", "data/markov.rl", "output Relate database URI (.rl bundle or Parquet directory)")
@@ -51,7 +54,22 @@ func run(markovDir string, ruleDirs []string, outURI string) error {
 		return fmt.Errorf("load knowledge bundle from %q: %w", markovDir, err)
 	}
 
+	// Preserve any previously learned oracle_optimizer [:SEE_ALSO] edges so
+	// running `make ingest` does not wipe accumulated graph optimizations.
+	var preservedShortcuts []selfimprove.GraphReorganizationSuggestion
 	if outURI != ":memory:" {
+		if _, statErr := os.Stat(outURI); statErr == nil {
+			if existing, lErr := graph.ListOptimizerShortcuts(outURI); lErr == nil {
+				for _, sc := range existing {
+					preservedShortcuts = append(preservedShortcuts, selfimprove.GraphReorganizationSuggestion{
+						FromEntity:   sc.FromEntity,
+						ToEntity:     sc.ToEntity,
+						ProposedEdge: "SEE_ALSO",
+						Params:       map[string]any{"weight": sc.Weight},
+					})
+				}
+			}
+		}
 		parent := filepath.Dir(outURI)
 		if parent != "" && parent != "." {
 			if err := os.MkdirAll(parent, 0o755); err != nil {
@@ -71,12 +89,18 @@ func run(markovDir string, ruleDirs []string, outURI string) error {
 		return fmt.Errorf("load knowledge graph: %w", err)
 	}
 
+	replayed := 0
 	var ro *graph.ReadStore
 	if outURI == ":memory:" {
 		defer db.Close()
 		ro = graph.NewReadStoreFromDB(db)
 	} else {
 		db.Close()
+		if len(preservedShortcuts) > 0 {
+			if n, rErr := graph.ApplyShortcutSuggestions(outURI, preservedShortcuts); rErr == nil {
+				replayed = n
+			}
+		}
 		ro, err = graph.OpenReadOnly(outURI)
 		if err != nil {
 			return fmt.Errorf("reopen read-only %q: %w", outURI, err)
@@ -97,7 +121,7 @@ func run(markovDir string, ruleDirs []string, outURI string) error {
 		fmt.Printf("  %-18s %d\n", label+":", n)
 	}
 	fmt.Printf("  %-18s %d (loaded: %d)\n", "TotalNodes:", totalNodes, stats.TotalNodes())
-	fmt.Printf("  %-18s %d (loaded: %d)\n", "Edges:", counts["Edges"], stats.Edges)
+	fmt.Printf("  %-18s %d (loaded: %d, preserved shortcuts: %d)\n", "Edges:", counts["Edges"], stats.Edges, replayed)
 
 	return nil
 }

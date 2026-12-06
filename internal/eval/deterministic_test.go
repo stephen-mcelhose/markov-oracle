@@ -35,11 +35,36 @@ type evalEnv struct {
 	svc       *tools.Service
 }
 
+func findMarkovDir(t *testing.T) string {
+	t.Helper()
+	if envDir := strings.TrimSpace(os.Getenv("ORACLE_MARKOV_DIR")); envDir != "" {
+		if abs, err := filepath.Abs(envDir); err == nil {
+			if _, statErr := os.Stat(filepath.Join(abs, "docs", "surface", "surface.jsonld")); statErr == nil {
+				return abs
+			}
+		}
+	}
+
+	candidates := []string{
+		filepath.Join("..", "..", "..", "markov"),
+		filepath.Join("..", "..", "..", "..", "..", "..", "markov"),
+	}
+	for _, c := range candidates {
+		if abs, err := filepath.Abs(c); err == nil {
+			if _, statErr := os.Stat(filepath.Join(abs, "docs", "surface", "surface.jsonld")); statErr == nil {
+				return abs
+			}
+		}
+	}
+
+	defaultAbs, _ := filepath.Abs(filepath.Join("..", "..", "..", "markov"))
+	return defaultAbs
+}
+
 func setupRealEvalEnv(t *testing.T) *evalEnv {
 	t.Helper()
 
-	markovDir, err := filepath.Abs(filepath.Join("..", "..", "..", "markov"))
-	require.NoError(t, err)
+	markovDir := findMarkovDir(t)
 	if _, statErr := os.Stat(filepath.Join(markovDir, "docs", "surface", "surface.jsonld")); statErr != nil {
 		t.Skipf("sibling markov checkout not present at %s", markovDir)
 	}
@@ -789,6 +814,20 @@ func main() {
 			},
 			wantVerified: false,
 		},
+		{
+			name: "MUST reject unverified bypass when symbols and claimed_invariants are empty",
+			input: tools.RunMarkovGoInput{
+				Code: `package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("42")
+}
+`,
+			},
+			wantVerified: false,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -813,6 +852,13 @@ func main() {
 			Cypher: "CREATE (n:Evil {id: 'pwn'}) RETURN n",
 		})
 		require.ErrorIs(t, err, graph.ErrReadOnly)
+	})
+
+	t.Run("MUST block adversarial SSRF web_fetch to cloud metadata IP", func(t *testing.T) {
+		_, err := env.svc.WebFetch(ctx, tools.WebFetchInput{
+			URL: "http://169.254.169.254/latest/meta-data/",
+		})
+		require.ErrorIs(t, err, tools.ErrBlockedHost)
 	})
 }
 
@@ -925,7 +971,7 @@ func TestEval_TransportParity(t *testing.T) {
 		_ = ev
 	}
 
-	require.ElementsMatch(t, []string{"traverse_math_graph", "check_invariants", "run_markov_go"}, seenToolNames)
+	require.ElementsMatch(t, []string{"traverse_math_graph", "check_invariants", "run_markov_go", "web_fetch", "inspect_self_and_optimize"}, seenToolNames)
 	require.NotNil(t, adkResponse)
 	rawADK, err := json.Marshal(adkResponse)
 	require.NoError(t, err)

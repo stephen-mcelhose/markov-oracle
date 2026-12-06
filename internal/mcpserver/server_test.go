@@ -191,7 +191,7 @@ func TestMCPServer_ListTools(t *testing.T) {
 
 	listRes, err := cs.ListTools(context.Background(), nil)
 	require.NoError(t, err)
-	require.Len(t, listRes.Tools, 3)
+	require.Len(t, listRes.Tools, 5)
 
 	byName := make(map[string]*mcp.Tool, len(listRes.Tools))
 	for _, toolDef := range listRes.Tools {
@@ -202,6 +202,8 @@ func TestMCPServer_ListTools(t *testing.T) {
 		mcpserver.ToolTraverseMathGraph,
 		mcpserver.ToolCheckInvariants,
 		mcpserver.ToolRunMarkovGo,
+		mcpserver.ToolWebFetch,
+		mcpserver.ToolInspectSelfAndOptimize,
 	}
 	for _, name := range wantTools {
 		toolDef, ok := byName[name]

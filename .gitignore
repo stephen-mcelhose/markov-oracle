@@ -1,7 +1,12 @@
 bin/
 data/*.rl
+data/*.bak
+data/*.json
+data/*.jsonl
 data/markov/
 *.test
 *.out
 .env
 .DS_Store
+.worktrees/
+

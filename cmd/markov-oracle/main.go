@@ -10,7 +10,9 @@ import (
 	"strings"
 
 	"github.com/stephen-mcelhose/markov-oracle/internal/adkagent"
+	"github.com/stephen-mcelhose/markov-oracle/internal/dotenv"
 	"github.com/stephen-mcelhose/markov-oracle/internal/graph"
+	"github.com/stephen-mcelhose/markov-oracle/internal/provenance"
 	"github.com/stephen-mcelhose/markov-oracle/internal/sandbox"
 	"github.com/stephen-mcelhose/markov-oracle/internal/tools"
 	"google.golang.org/adk/agent"
@@ -29,13 +31,22 @@ const (
 	oracleFlagSetAppName = "markov-oracle"
 )
 
+var defaultAllowedWebDomains = []string{
+	"pkg.go.dev",
+	"go.dev",
+	"github.com",
+	"en.wikipedia.org",
+}
+
 type cliConfig struct {
-	dbPath    string
-	markovDir string
-	modelName string
+	dbPath         string
+	markovDir      string
+	modelName      string
+	provenancePath string
 }
 
 func main() {
+	_ = dotenv.Load()
 	if err := run(context.Background(), os.Args[1:], os.Stderr); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			os.Exit(0)
@@ -51,15 +62,25 @@ func run(ctx context.Context, args []string, errOut io.Writer) error {
 	cfg, remainingArgs, err := parseLeadingFlags(args, errOut)
 	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprintf(errOut, "\nCLI modes:\n  markov-oracle [--session=<id>] \"<prompt>\"\n  markov-oracle train-and-improve --optimize-for=[simple|medium|hard|all] [--split=train|holdout|all] [--mode=oracle|baseline|compare] [--dataset=evals/benchmark_100.json] [--apply-cypher] [--eval-holdout]\n  markov-oracle export-graph [--provenance-db=<path>]\n")
 			fmt.Fprintf(errOut, "\nLauncher modes:\n%s\n", l.CommandLineSyntax())
 			return flag.ErrHelp
 		}
 		return err
 	}
 
+	mode := classifyInvocation(remainingArgs)
+	if mode == modeExportGraph {
+		return runExportGraph(cfg, remainingArgs[1:], os.Stdout, errOut)
+	}
+
 	llm, err := buildGeminiModel(ctx, cfg.modelName)
 	if err != nil {
 		return err
+	}
+
+	if mode == modeTrainAndImprove {
+		return runTrainAndImprove(ctx, cfg, llm, remainingArgs[1:], os.Stdout, errOut)
 	}
 
 	store, err := graph.OpenReadOnly(cfg.dbPath)
@@ -79,10 +100,26 @@ func run(ctx context.Context, args []string, errOut io.Writer) error {
 	if err != nil {
 		return fmt.Errorf("create oracle tool service: %w", err)
 	}
+	svc.SetWebFetchPolicy(tools.WebFetchPolicy{
+		AllowedDomains: defaultAllowedWebDomains,
+	})
+	if strings.TrimSpace(cfg.provenancePath) != "" {
+		if fileStore, pErr := provenance.NewFileStore(cfg.provenancePath, 5000); pErr == nil {
+			svc.SetProvenanceStore(fileStore)
+		}
+	}
+
+	if mode == modeAdHocPrompt {
+		return runAdHocPrompt(ctx, cfg, llm, svc, remainingArgs, os.Stdout, errOut)
+	}
 
 	a, err := adkagent.New(adkagent.Config{
-		Model:   llm,
-		Service: svc,
+		Model:               llm,
+		Service:             svc,
+		UseGeminiURLContext: false,
+		Guardrails: adkagent.GuardrailConfig{
+			RequireTraverseBeforeRun: true,
+		},
 	})
 	if err != nil {
 		return fmt.Errorf("create oracle agent: %w", err)
@@ -99,9 +136,10 @@ func run(ctx context.Context, args []string, errOut io.Writer) error {
 
 func parseLeadingFlags(args []string, errOut io.Writer) (cliConfig, []string, error) {
 	cfg := cliConfig{
-		dbPath:    envOrDefault("ORACLE_DB_PATH", defaultDBPath),
-		markovDir: envOrDefault("ORACLE_MARKOV_DIR", defaultMarkovDir),
-		modelName: envOrDefault("GEMINI_MODEL_NAME", defaultModelName),
+		dbPath:         envOrDefault("ORACLE_DB_PATH", defaultDBPath),
+		markovDir:      envOrDefault("ORACLE_MARKOV_DIR", defaultMarkovDir),
+		modelName:      envOrDefault("GEMINI_MODEL_NAME", defaultModelName),
+		provenancePath: envOrDefault("ORACLE_PROVENANCE_PATH", defaultProvenancePath),
 	}
 
 	fs := flag.NewFlagSet(oracleFlagSetAppName, flag.ContinueOnError)
@@ -109,6 +147,7 @@ func parseLeadingFlags(args []string, errOut io.Writer) (cliConfig, []string, er
 	fs.StringVar(&cfg.dbPath, "db", cfg.dbPath, "path to read-only Relate knowledge graph (.rl bundle or Parquet directory)")
 	fs.StringVar(&cfg.markovDir, "markov", cfg.markovDir, "path to local markov repository checkout")
 	fs.StringVar(&cfg.modelName, "model", cfg.modelName, "Gemini model name")
+	fs.StringVar(&cfg.provenancePath, "provenance", cfg.provenancePath, "path to persistent JSONL provenance ledger")
 
 	oracleArgs, remaining := splitLeadingOracleFlags(args)
 	if err := fs.Parse(oracleArgs); err != nil {
@@ -120,9 +159,9 @@ func parseLeadingFlags(args []string, errOut io.Writer) (cliConfig, []string, er
 	return cfg, remaining, nil
 }
 
-// splitLeadingOracleFlags isolates leading -db, -markov, -model, and -h/-help
-// flags so any launcher subcommand (console, web api webui, etc.) and its flags
-// pass cleanly to full.NewLauncher().Execute.
+// splitLeadingOracleFlags isolates leading -db, -markov, -model, -provenance,
+// and -h/-help flags so any launcher subcommand (console, web api webui, etc.)
+// or CLI subcommand (train-and-improve, --session prompt) passes cleanly.
 func splitLeadingOracleFlags(args []string) (oracleArgs, remaining []string) {
 	for i := 0; i < len(args); {
 		a := args[i]
@@ -141,7 +180,7 @@ func splitLeadingOracleFlags(args []string) (oracleArgs, remaining []string) {
 		case "h", "help":
 			oracleArgs = append(oracleArgs, a)
 			i++
-		case "db", "markov", "model":
+		case "db", "markov", "model", "provenance":
 			if hasEq {
 				oracleArgs = append(oracleArgs, a)
 				i++

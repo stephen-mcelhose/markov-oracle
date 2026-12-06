@@ -72,6 +72,15 @@ type InvariantSectionRef struct {
 	PropertyTestPrefix string `json:"property_test_prefix,omitempty"`
 }
 
+// ShortcutRef identifies an optimizer-learned or curated [:SEE_ALSO] neighbor.
+type ShortcutRef struct {
+	ID            string  `json:"id"`
+	QualifiedName string  `json:"qualified_name"`
+	Signature     string  `json:"signature,omitempty"`
+	Weight        float64 `json:"weight,omitempty"`
+	CreatedBy     string  `json:"created_by,omitempty"`
+}
+
 // OperatorCard is the complete multi-hop context assembled for one symbol.
 type OperatorCard struct {
 	ID                string                `json:"id"`
@@ -94,6 +103,7 @@ type OperatorCard struct {
 	Rules             []RuleHit             `json:"rules,omitempty"`
 	InvariantSections []InvariantSectionRef `json:"invariant_sections,omitempty"`
 	ShapeConstraints  []ShapeHit            `json:"shape_constraints,omitempty"`
+	RelatedShortcuts  []ShortcutRef         `json:"related_shortcuts,omitempty"`
 }
 
 // KnowledgeHit is a ranked search result across wiki, glossary, persona, and runbook nodes.
@@ -356,6 +366,38 @@ RETURN s.id, s.package_name, s.name, s.qualified_name, s.kind, s.signature, s.de
 			}
 		}
 
+		// 4. Expand 1-hop learned/curated [:SEE_ALSO] shortcuts from matched seed symbols.
+		if len(hits) > 0 {
+			seedIDs := make([]string, 0, len(hits))
+			for id := range hits {
+				seedIDs = append(seedIDs, id)
+			}
+			sort.Strings(seedIDs)
+			if saRes, saErr := conn.QueryParams(`
+MATCH (a:Symbol)-[r:SEE_ALSO]->(b:Symbol)
+WHERE a.id IN $seed_ids
+RETURN b.id, b.package_name, b.name, b.qualified_name, b.kind, b.signature, b.def, a.qualified_name, r.weight
+`, map[string]any{"seed_ids": seedIDs}); saErr == nil && saRes != nil {
+				for _, row := range saRes.Rows {
+					w := asFloat64(row[8])
+					if w > 5.0 {
+						w = 5.0
+					}
+					record(OperatorSummary{
+						ID:            asString(row[0]),
+						Package:       asString(row[1]),
+						Name:          asString(row[2]),
+						QualifiedName: asString(row[3]),
+						Kind:          asString(row[4]),
+						Signature:     asString(row[5]),
+						Def:           asString(row[6]),
+						MatchSource:   "see_also:" + asString(row[7]),
+						Score:         6.5 + 0.2*w,
+					})
+				}
+			}
+		}
+
 		return nil
 	})
 	if err != nil {
@@ -450,7 +492,8 @@ RETURN
   [(r:Rule)-[:GOVERNS]->(p) | [r.id, r.source, r.category, r.modality, r.title, r.body, r.scope]] AS pkg_rules,
   [(sec:InvariantSection)-[:GOVERNS]->(s) | [sec.id, sec.section_number, sec.title, sec.property_test_prefix]] AS sym_secs,
   [(s)-[:PROVES]->(i:Invariant)<-[:GOVERNS]-(sec:InvariantSection) | [sec.id, sec.section_number, sec.title, sec.property_test_prefix]] AS inv_secs,
-  [(sc:ShapeConstraint)-[:CONSTRAINS]->(s) | [sc.id, sc.shape_name, sc.target_class, sc.path, sc.pattern, sc.min_count, sc.max_count, sc.message, sc.source_file]] AS shapes
+  [(sc:ShapeConstraint)-[:CONSTRAINS]->(s) | [sc.id, sc.shape_name, sc.target_class, sc.path, sc.pattern, sc.min_count, sc.max_count, sc.message, sc.source_file]] AS shapes,
+  [(s)-[r:SEE_ALSO]->(rel:Symbol) | [rel.id, rel.qualified_name, rel.signature, r.weight, r.created_by]] AS see_also
 `, params)
 		if err != nil {
 			return fmt.Errorf("graph: query operator context for %q: %w", c.ID, err)
@@ -603,6 +646,34 @@ RETURN
 					}
 				}
 				sort.Slice(c.ShapeConstraints, func(i, j int) bool { return c.ShapeConstraints[i].ID < c.ShapeConstraints[j].ID })
+			}
+			if len(cr) > 14 {
+				if list, ok := cr[14].([]any); ok {
+					seenSC := make(map[string]ShortcutRef)
+					for _, item := range list {
+						if tup, ok := item.([]any); ok && len(tup) >= 5 {
+							sc := ShortcutRef{
+								ID:            asString(tup[0]),
+								QualifiedName: asString(tup[1]),
+								Signature:     asString(tup[2]),
+								Weight:        asFloat64(tup[3]),
+								CreatedBy:     asString(tup[4]),
+							}
+							if prev, exists := seenSC[sc.ID]; !exists || sc.Weight > prev.Weight {
+								seenSC[sc.ID] = sc
+							}
+						}
+					}
+					for _, sc := range seenSC {
+						c.RelatedShortcuts = append(c.RelatedShortcuts, sc)
+					}
+					sort.Slice(c.RelatedShortcuts, func(i, j int) bool {
+						if c.RelatedShortcuts[i].Weight != c.RelatedShortcuts[j].Weight {
+							return c.RelatedShortcuts[i].Weight > c.RelatedShortcuts[j].Weight
+						}
+						return c.RelatedShortcuts[i].ID < c.RelatedShortcuts[j].ID
+					})
+				}
 			}
 		}
 

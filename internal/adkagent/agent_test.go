@@ -12,6 +12,7 @@ import (
 
 	relate "github.com/relatedb/relate/clients/go"
 	"github.com/stephen-mcelhose/markov-oracle/internal/adkagent"
+	"github.com/stephen-mcelhose/markov-oracle/internal/dotenv"
 	"github.com/stephen-mcelhose/markov-oracle/internal/graph"
 	"github.com/stephen-mcelhose/markov-oracle/internal/kb"
 	"github.com/stephen-mcelhose/markov-oracle/internal/sandbox"
@@ -242,12 +243,14 @@ func TestNewTools(t *testing.T) {
 			wantErr: adkagent.ErrNilDependency,
 		},
 		{
-			name: "MUST register traverse_math_graph, check_invariants, and run_markov_go tools",
+			name: "MUST register traverse_math_graph, check_invariants, run_markov_go, web_fetch, and inspect_self_and_optimize tools",
 			svc:  newValidService(t),
 			wantToolNames: []string{
 				adkagent.ToolTraverseMathGraph,
 				adkagent.ToolCheckInvariants,
 				adkagent.ToolRunMarkovGo,
+				adkagent.ToolWebFetch,
+				adkagent.ToolInspectSelfAndOptimize,
 			},
 		},
 	}
@@ -337,10 +340,12 @@ func TestNew(t *testing.T) {
 				require.Len(t, llm.requests, 1)
 
 				req := llm.requests[0]
-				require.Len(t, req.Tools, 3)
+				require.Len(t, req.Tools, 5)
 				require.Contains(t, req.Tools, adkagent.ToolTraverseMathGraph)
 				require.Contains(t, req.Tools, adkagent.ToolCheckInvariants)
 				require.Contains(t, req.Tools, adkagent.ToolRunMarkovGo)
+				require.Contains(t, req.Tools, adkagent.ToolWebFetch)
+				require.Contains(t, req.Tools, adkagent.ToolInspectSelfAndOptimize)
 				if req.Config != nil {
 					require.Nil(t, req.Config.ResponseSchema)
 				}
@@ -824,6 +829,7 @@ func TestAgent_LiveRealRelateAndSandbox(t *testing.T) {
 }
 
 func TestAgent_LiveGemini(t *testing.T) {
+	_ = dotenv.Load()
 	apiKey := strings.TrimSpace(os.Getenv("GOOGLE_API_KEY"))
 	if apiKey == "" {
 		apiKey = strings.TrimSpace(os.Getenv("GEMINI_API_KEY"))

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/stephen-mcelhose/markov-oracle/internal/adkagent"
+	"github.com/stephen-mcelhose/markov-oracle/internal/dotenv"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/adk/agent"
 	"google.golang.org/adk/model"
@@ -45,7 +46,15 @@ func TestEval_LiveCasesManifestAndGrading(t *testing.T) {
 			trace: []ToolTraceEvent{
 				{Name: "traverse_math_graph", Args: map[string]any{"symbol": "solve.Stationary"}},
 				{Name: "check_invariants", Args: map[string]any{"symbols": []string{"solve.Stationary"}}},
-				{Name: "run_markov_go", Response: map[string]any{"verified": true}},
+				{
+					Name: "run_markov_go",
+					Response: map[string]any{
+						"verified": true,
+						"witness": map[string]any{
+							"stationary": []float64{0.22857143, 0.17142857, 0.12, 0.48},
+						},
+					},
+				},
 			},
 			finalAnswer:    "Computed with solve.Stationary (GTH) and verified.",
 			wantPassed:     true,
@@ -141,6 +150,7 @@ func TestEval_LiveCasesManifestAndGrading(t *testing.T) {
 // model, real embedded Relate graph, and real sandbox.Runner.
 // Run via: GOOGLE_API_KEY=... make eval-live
 func TestEvalLive_GeminiAgent(t *testing.T) {
+	_ = dotenv.Load()
 	if strings.TrimSpace(os.Getenv("ORACLE_EVAL_LIVE")) != "1" {
 		t.Skip("set ORACLE_EVAL_LIVE=1 (or run `make eval-live`) to execute live LLM evals")
 	}

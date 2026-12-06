@@ -319,6 +319,21 @@ func TestRunnerRun(t *testing.T) {
 			wantErr: sandbox.ErrTimeout,
 		},
 		{
+			name: "MUST reject forbidden go:linkname compiler directive before compilation",
+			req: sandbox.RunRequest{
+				Code: "package main\n//go:linkname foo runtime.nanotime\nfunc main() {}\n",
+			},
+			wantErr: sandbox.ErrDisallowedDirective,
+		},
+		{
+			name: "MUST mark Verified false when no invariants are claimed and no witness is emitted",
+			req: sandbox.RunRequest{
+				Code: "package main\nimport \"fmt\"\nfunc main() { fmt.Println(42) }\n",
+			},
+			wantExitCode: 0,
+			wantVerified: false,
+		},
+		{
 			name:           "MUST cap stdout at MaxOutputBytes and mark Truncated",
 			maxOutputBytes: 1024,
 			req: sandbox.RunRequest{
@@ -326,7 +341,7 @@ func TestRunnerRun(t *testing.T) {
 			},
 			wantExitCode:  0,
 			wantTruncated: true,
-			wantVerified:  true,
+			wantVerified:  false,
 			assertExtra: func(t *testing.T, res *sandbox.RunResult) {
 				require.Equal(t, 1024, len(res.Stdout))
 			},
@@ -344,10 +359,11 @@ func TestRunnerRun(t *testing.T) {
 			},
 		},
 		{
-			name: "MUST preserve Verified true when only anti-term warning violation occurs",
+			name: "MUST preserve Verified true when only anti-term warning violation occurs alongside passing numerical witness",
 			req: sandbox.RunRequest{
-				Code:      "package main\nimport \"fmt\"\nfunc main() {\n\ttransitionTable := 1\n\tfmt.Println(transitionTable)\n}\n",
-				AntiTerms: []string{"TransitionTable"},
+				Code:              "package main\nimport \"fmt\"\nfunc main() {\n\ttransitionTable := 1\n\t_ = transitionTable\n\tfmt.Println(\"MARKOV_WITNESS_BEGIN\")\n\tfmt.Println(`{\"tol\":1e-9,\"kernel\":[[0.5,0.5],[0.5,0.5]]}`)\n\tfmt.Println(\"MARKOV_WITNESS_END\")\n}\n",
+				AntiTerms:         []string{"TransitionTable"},
+				ClaimedInvariants: []string{"Row_Stochasticity"},
 			},
 			wantExitCode: 0,
 			wantVerified: true,

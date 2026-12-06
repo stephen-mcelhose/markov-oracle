@@ -5,7 +5,9 @@ go 1.27.3
 require (
 	github.com/modelcontextprotocol/go-sdk v1.9.0
 	github.com/relatedb/relate/clients/go v0.0.0-00010101000000-000000000000
+	github.com/stephen-mcelhose/markov v0.0.0-00010101000000-000000000000
 	github.com/stretchr/testify v1.11.1
+	gonum.org/v1/gonum v0.17.0
 	google.golang.org/adk v0.0.0-00010101000000-000000000000
 	google.golang.org/genai v1.80.0
 	gopkg.in/yaml.v3 v3.0.1

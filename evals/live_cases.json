@@ -13,7 +13,11 @@
       "SteadyState",
       "EquilibriumVector",
       "TransitionTable"
-    ]
+    ],
+    "expected_witness": {
+      "expected_stationary": [0.22857143, 0.17142857, 0.12, 0.48],
+      "tolerance": 1e-3
+    }
   },
   {
     "id": "live_strong_lumpability",
@@ -30,7 +34,11 @@
       "MergeStates",
       "CollapseKernel",
       "LumpError"
-    ]
+    ],
+    "expected_witness": {
+      "expected_lumped_stationary": [0.333333, 0.666667],
+      "tolerance": 1e-3
+    }
   },
   {
     "id": "live_schur_trace_tower_law",

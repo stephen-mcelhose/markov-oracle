@@ -1,0 +1,8 @@
+flowchart LR
+  subgraph LearnedShortcuts["Learned [:SEE_ALSO] Shortcuts"]
+    n_urn_markov_sym_solve_EntropyRate["sym:solve.EntropyRate"] -->|"SEE_ALSO (w=8.0)"| n_urn_markov_sym_solve_Stationary["sym:solve.Stationary"]
+    n_urn_markov_sym_solve_MustStationary["sym:solve.MustStationary"] -->|"SEE_ALSO (w=8.0)"| n_urn_markov_sym_solve_Stationary["sym:solve.Stationary"]
+    n_urn_markov_sym_markov_Distribution["sym:markov.Distribution"] -->|"SEE_ALSO (w=2.0)"| n_urn_markov_sym_solve_Stationary["sym:solve.Stationary"]
+    n_urn_markov_sym_solve_MFPTDelta["sym:solve.MFPTDelta"] -->|"SEE_ALSO (w=2.0)"| n_urn_markov_sym_solve_Stationary["sym:solve.Stationary"]
+    n_urn_markov_sym_solve_MFPTToTarget["sym:solve.MFPTToTarget"] -->|"SEE_ALSO (w=2.0)"| n_urn_markov_sym_solve_Stationary["sym:solve.Stationary"]
+  end

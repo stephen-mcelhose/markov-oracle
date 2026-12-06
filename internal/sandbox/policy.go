@@ -12,6 +12,8 @@ import (
 var (
 	// ErrDisallowedImport indicates sandboxed Go source imports a package outside the allowlist.
 	ErrDisallowedImport = errors.New("disallowed import")
+	// ErrDisallowedDirective indicates sandboxed Go source contains a forbidden Go compiler directive.
+	ErrDisallowedDirective = errors.New("disallowed compiler directive")
 	// ErrSyntax indicates sandboxed Go source failed Go syntax parsing.
 	ErrSyntax = errors.New("syntax error")
 	// ErrTimeout indicates sandbox execution exceeded its configured timeout.
@@ -26,6 +28,7 @@ var allowedStdlibImports = map[string]struct{}{
 	"errors":        {},
 	"fmt":           {},
 	"io":            {},
+	"log":           {},
 	"maps":          {},
 	"math":          {},
 	"math/bits":     {},
@@ -75,25 +78,20 @@ func AllowedImport(importPath string) bool {
 	return false
 }
 
-// ValidateImports parses src with go/parser (imports pass plus full syntax check)
-// and rejects any import outside the sandbox allowlist.
+var disallowedDirectivePrefixes = []string{
+	"//go:linkname",
+	"//go:cgo_",
+	"//go:embed",
+	"//go:wasm",
+	"//go:nosplit",
+	"//go:noescape",
+}
+
+// ValidateImports parses src with go/parser (full syntax + comments) and
+// rejects any import outside the sandbox allowlist or forbidden compiler directive.
 func ValidateImports(src string) error {
 	fset := token.NewFileSet()
-	impFile, err := parser.ParseFile(fset, "main.go", src, parser.ImportsOnly)
-	if err != nil {
-		return fmt.Errorf("%w: %v", ErrSyntax, err)
-	}
-	for _, imp := range impFile.Imports {
-		importPath, err := strconv.Unquote(imp.Path.Value)
-		if err != nil {
-			return fmt.Errorf("%w: invalid import literal %s", ErrSyntax, imp.Path.Value)
-		}
-		if !AllowedImport(importPath) {
-			return fmt.Errorf("%w: %q", ErrDisallowedImport, importPath)
-		}
-	}
-
-	fullFile, err := parser.ParseFile(token.NewFileSet(), "main.go", src, 0)
+	fullFile, err := parser.ParseFile(fset, "main.go", src, parser.ParseComments)
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrSyntax, err)
 	}
@@ -104,6 +102,16 @@ func ValidateImports(src string) error {
 		}
 		if !AllowedImport(importPath) {
 			return fmt.Errorf("%w: %q", ErrDisallowedImport, importPath)
+		}
+	}
+	for _, cg := range fullFile.Comments {
+		for _, c := range cg.List {
+			trimmed := strings.TrimSpace(c.Text)
+			for _, prefix := range disallowedDirectivePrefixes {
+				if strings.HasPrefix(trimmed, prefix) {
+					return fmt.Errorf("%w: %s", ErrDisallowedDirective, prefix)
+				}
+			}
 		}
 	}
 	return nil

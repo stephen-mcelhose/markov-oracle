@@ -60,6 +60,7 @@ type WitnessPayload struct {
 	Fundamental        [][]float64 `json:"fundamental,omitempty"`
 	TransientSubmatrix [][]float64 `json:"transient_submatrix,omitempty"`
 	Horizon            int         `json:"horizon,omitempty"`
+	Boolean            *bool       `json:"boolean,omitempty"`
 	ClaimedInvariants  []string    `json:"claimed_invariants,omitempty"`
 }
 

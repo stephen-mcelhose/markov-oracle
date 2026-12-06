@@ -57,7 +57,7 @@ Executes real Go code against `../markov` and verifies both golden proofs and ad
   5. Mutating Cypher (`CREATE`) rejected with `ErrReadOnly`.
 
 ### 3.4 Suite 4: Transport Parity (`TestEval_TransportParity`)
-Verifies that `internal/tools.Service`, `internal/adkagent`, and `internal/mcpserver` expose identical tool names (`traverse_math_graph`, `check_invariants`, `run_markov_go`) and produce matching symbol contracts and verified verdicts for the same inputs.
+Verifies that `internal/tools.Service`, `internal/adkagent`, and `internal/mcpserver` expose identical core tool sets (`traverse_math_graph`, `check_invariants`, `run_markov_go`, `web_fetch`) and produce matching symbol contracts and verified verdicts for the same inputs.
 
 ### 3.5 Suite 5: Live LLM Agent Evals (`evals/live_cases.json`, `TestEvalLive_GeminiAgent`)
 Runs multi-turn natural-language stochastic modeling prompts through `adkagent.New` + `runner.New` against a live Gemini model and real `data/markov.rl` + `sandbox.Runner`.
@@ -65,8 +65,10 @@ Each case is graded on:
 - `ToolOrderOK`: `traverse_math_graph` invoked before any `run_markov_go` call.
 - `SymbolsMatched`: required `markov` symbols queried or referenced.
 - `VerifiedOK`: `run_markov_go` achieved `verified: true` when code execution is required.
+- `WitnessMatchOK`: Ground-truth numerical equality and epsilon bounds on emitted `WitnessPayload` matrices and vectors (e.g. stationary distribution $\pi$, lumped matrices, partitions).
 - `AntiTermClean`: zero `CONTEXT.md` `_Avoid_` anti-terms in the final response.
 - `KeywordsMatched`: required error sentinels or theorem identifiers grounded in the answer.
+- `MultiTrial`: Supports Pass@k and Pass^k multi-trial reliability evaluation.
 
 ## 4. Manual & Operational Smoke Checks
 
@@ -77,7 +79,10 @@ Run these before releasing or after changing `Makefile`, `cmd/*`, or `../relate`
 4. `GOOGLE_API_KEY=... make web` starts the ADK-Go Web UI on `http://localhost:8080` and serves the `markov_oracle` agent.
 5. Piping MCP JSON-RPC `initialize`, `tools/list`, and `tools/call` into `bin/markov-oracle-mcp -db data/markov.rl -markov ../markov` returns valid responses on stdout with zero log noise.
 
-## 5. Known Boundaries & Unproven Gaps
+## 5. Known Boundaries & Operational Controls
 
-- **Live Gemini API**: `make eval-live` and `make web` require `GOOGLE_API_KEY`, `GEMINI_API_KEY`, or `GOOGLE_CLOUD_PROJECT` in the environment. Without credentials, `TestEvalLive_GeminiAgent` skips cleanly while the grading harness itself stays covered by `TestEval_LiveCasesManifestAndGrading`.
-- **Relate Release Build**: Current benchmarks run against `../relate/target/debug/librelate_ffi.dylib`. Re-run `RELATE_LIB_DIR=../relate/target/release make bench` once a release build exists.
+- **Live Credentials & Dotenv**: `make eval-live`, `make web`, and CLI execution load environment variables automatically from `.env` via `internal/dotenv` (supporting `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, `GEMINI_MODEL_NAME`, `GOOGLE_API_KEY`, and `GEMINI_API_KEY`). Without credentials, `TestEvalLive_GeminiAgent` skips cleanly while rubric grading and ground-truth witness assertion logic remain 100% verified offline by `TestEval_LiveCasesManifestAndGrading`.
+- **Self-Improvement Decoupling**: Stochastic trajectory optimization and Relate schema suggestions are performed via `internal/selfimprove` and administrative CLI commands (`markov-oracle train-and-improve`), keeping runtime conversational agent context lean and free of tool sprawl.
+- **Premature Optimization Protection**: Graph structural reorganizations proposed by `internal/selfimprove` enforce sample-size thresholds ($N \ge 3$ trajectories) to prevent overfitting to sparse exploratory traces.
+- **Worktree Isolation**: Repository worktrees live under `.worktrees/`, which is ignored in `.gitignore` to prevent unstaged submodule/worktree tracking artifacts.
+- **Relate Library Paths**: Default builds resolve `../relate/target/debug/librelate_ffi.dylib`. Override with `RELATE_LIB_DIR=../relate/target/release` for optimized production binaries.

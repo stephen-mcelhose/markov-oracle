@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/stephen-mcelhose/markov-oracle/internal/graph"
+	"github.com/stephen-mcelhose/markov-oracle/internal/provenance"
 )
 
 const (
@@ -46,6 +48,39 @@ type TraverseOutput struct {
 // TraverseMathGraph dispatches a single read-only knowledge graph traversal
 // according to the resolved intent.
 func (s *Service) TraverseMathGraph(ctx context.Context, in TraverseInput) (TraverseOutput, error) {
+	start := time.Now()
+	out, err := s.traverseMathGraphInner(ctx, in)
+	dur := time.Since(start)
+
+	status := provenance.StatusCommitted
+	errMsg := ""
+	if err != nil {
+		status = provenance.StatusError
+		errMsg = err.Error()
+	}
+
+	var touched []string
+	if out.Operator != nil {
+		touched = append(touched, out.Operator.ID)
+	}
+	for _, op := range out.Operators {
+		touched = append(touched, op.ID)
+	}
+
+	s.provenance.Record(provenance.ToolCallRecord{
+		SessionID:   provenance.SessionIDFromContext(ctx),
+		ToolName:    "traverse_math_graph",
+		Intent:      out.Intent,
+		Status:      status,
+		TouchedURNs: touched,
+		Duration:    dur,
+		Error:       errMsg,
+	})
+
+	return out, err
+}
+
+func (s *Service) traverseMathGraphInner(ctx context.Context, in TraverseInput) (TraverseOutput, error) {
 	ctx = effectiveContext(ctx)
 	if err := ctx.Err(); err != nil {
 		return TraverseOutput{}, err

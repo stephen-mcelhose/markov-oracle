@@ -1,0 +1,3600 @@
+{
+  "$schema": "./benchmark.schema.json",
+  "schema_version": "1.0.0",
+  "dataset_id": "markov-oracle-benchmark-100",
+  "description": "100 stratified Markov chain questions (50 simple, 30 medium, 20 hard; 80/20 train/holdout split) with ground-truth witnesses computed via github.com/stephen-mcelhose/markov.",
+  "created_at": "2026-12-05T17:00:00Z",
+  "ground_truth_provenance": {
+    "markov_module": "github.com/stephen-mcelhose/markov",
+    "markov_version": "local",
+    "generator": "go run ./cmd/eval-gen -out evals/benchmark_100.json"
+  },
+  "samples": [
+    {
+      "id": "simple_stochasticity_01",
+      "input": "Using the markov library, check whether the 2x2 matrix [[0.7, 0.3], [0.4, 0.6]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": true (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_02",
+      "input": "Using the markov library, check whether the 2x2 matrix [[0.5, 0.5], [0.2, 0.8]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": true (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_03",
+      "input": "Using the markov library, check whether the 2x2 matrix [[1, 0], [0.3, 0.7]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": true (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_04",
+      "input": "Using the markov library, check whether the 2x2 matrix [[0.6, 0.5], [0.4, 0.6]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": false (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel",
+          "ErrNotStochastic"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_05",
+      "input": "Using the markov library, check whether the 2x2 matrix [[0.7, 0.3], [0.5, 0.3]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": false (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel",
+          "ErrNotStochastic"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_06",
+      "input": "Using the markov library, check whether the 2x2 matrix [[-0.1, 1.1], [0.5, 0.5]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": false (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel",
+          "ErrNotStochastic"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_07",
+      "input": "Using the markov library, check whether the 3x3 matrix [[0.5, 0.3, 0.2], [0.1, 0.6, 0.3], [0.2, 0.2, 0.6]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": true (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_08",
+      "input": "Using the markov library, check whether the 3x3 matrix [[0.25, 0.5, 0.25], [0.4, 0.4, 0.2], [0.1, 0.8, 0.1]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": true (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_09",
+      "input": "Using the markov library, check whether the 3x3 matrix [[0.3, 0.3, 0.3], [0.2, 0.5, 0.3], [0.1, 0.1, 0.8]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": false (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel",
+          "ErrNotStochastic"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_10",
+      "input": "Using the markov library, check whether the 3x3 matrix [[0.5, 0.5, 0], [0.2, -0.2, 1], [0.3, 0.3, 0.4]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": false (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel",
+          "ErrNotStochastic"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_11",
+      "input": "Using the markov library, check whether the 2x2 matrix [[0.8, 0.2], [0.1, 0.9]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": true (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_12",
+      "input": "Using the markov library, check whether the 2x2 matrix [[0, 1], [1, 0]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": true (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_13",
+      "input": "Using the markov library, check whether the 3x3 matrix [[0.4, 0.4, 0.2], [0.3, 0.3, 0.4], [0.5, 0.4, 0.2]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": false (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel",
+          "ErrNotStochastic"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_14",
+      "input": "Using the markov library, check whether the 2x2 matrix [[0.9, 0.1], [0.05, 0.95]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": true (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stochasticity_15",
+      "input": "Using the markov library, check whether the 3x3 matrix [[0.2, 0.3, 0.5], [0.4, 0.2, 0.4], [0.6, 0.2, 0.2]] is a valid row-stochastic Kernel via markov.NewKernel. If invalid, name the sentinel error returned. Emit a WitnessPayload with \"boolean\": true (and \"kernel\" if valid) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "NewKernel"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix",
+          "Graph"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "stochasticity",
+        "expected_min_tools": 2,
+        "tags": [
+          "layer1",
+          "validation"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_01",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.7, 0.3], [0.4, 0.6]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.57142857,
+            0.42857143
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_02",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.8, 0.2], [0.5, 0.5]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.71428571,
+            0.28571429
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_03",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.6, 0.4], [0.2, 0.8]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.33333333,
+            0.66666667
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_04",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.9, 0.1], [0.3, 0.7]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.75,
+            0.25
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_05",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.2, 0.8], [0.6, 0.4]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.42857143,
+            0.57142857
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_06",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.5, 0.5], [0.1, 0.9]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.16666667,
+            0.83333333
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_07",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.75, 0.25], [0.25, 0.75]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_08",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.85, 0.15], [0.45, 0.55]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.75,
+            0.25
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_09",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.3, 0.7], [0.8, 0.2]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.53333333,
+            0.46666667
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_10",
+      "input": "Compute the stationary distribution of the 2-state Markov chain [[0.65, 0.35], [0.15, 0.85]] using solve.Stationary. Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.3,
+            0.7
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "stationary",
+        "expected_min_tools": 2,
+        "tags": [
+          "ergodic",
+          "2-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_11",
+      "input": "For the 3-state Markov chain [[0.5, 0.3, 0.2], [0.2, 0.5, 0.3], [0.3, 0.2, 0.5]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.33333333,
+            0.33333333,
+            0.33333333
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_12",
+      "input": "For the 3-state Markov chain [[0.7, 0.2, 0.1], [0.1, 0.6, 0.3], [0.2, 0.3, 0.5]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.32352941,
+            0.38235294,
+            0.29411765
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_13",
+      "input": "For the 3-state Markov chain [[0.4, 0.4, 0.2], [0.3, 0.3, 0.4], [0.2, 0.5, 0.3]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.29896907,
+            0.39175258,
+            0.30927835
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_14",
+      "input": "For the 3-state Markov chain [[0.6, 0.3, 0.1], [0.2, 0.4, 0.4], [0.1, 0.2, 0.7]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.25641026,
+            0.28205128,
+            0.46153846
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_15",
+      "input": "For the 3-state Markov chain [[0.8, 0.1, 0.1], [0.2, 0.7, 0.1], [0.1, 0.2, 0.7]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.4375,
+            0.3125,
+            0.25
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_16",
+      "input": "For the 3-state Markov chain [[0.2, 0.5, 0.3], [0.4, 0.3, 0.3], [0.3, 0.4, 0.3]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.30833333,
+            0.39166667,
+            0.3
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_17",
+      "input": "For the 3-state Markov chain [[0.5, 0.4, 0.1], [0.1, 0.5, 0.4], [0.4, 0.1, 0.5]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.33333333,
+            0.33333333,
+            0.33333333
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_18",
+      "input": "For the 3-state Markov chain [[0.3, 0.6, 0.1], [0.2, 0.5, 0.3], [0.5, 0.2, 0.3]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.30208333,
+            0.45833333,
+            0.23958333
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_19",
+      "input": "For the 3-state Markov chain [[0.6, 0.2, 0.2], [0.3, 0.4, 0.3], [0.2, 0.3, 0.5]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.38181818,
+            0.29090909,
+            0.32727273
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_stationary_20",
+      "input": "For the 3-state Markov chain [[0.4, 0.5, 0.1], [0.2, 0.6, 0.2], [0.3, 0.3, 0.4]]: first inspect solve.Stationary and check its invariants with check_invariants, then compute the stationary distribution using solve.Stationary and verify Row_Stochasticity, Left_Eigenvector_Fixed_Point, and Multi_Step_Invariance via run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "ProbSlice"
+        ],
+        "witness": {
+          "tolerance": 0.0001,
+          "stationary": [
+            0.27692308,
+            0.50769231,
+            0.21538462
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": true,
+        "category": "stationary",
+        "expected_min_tools": 3,
+        "tags": [
+          "ergodic",
+          "3-state"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_01",
+      "input": "What sentinel error does markov.NewKernel return when a matrix row does not sum to 1 within tolerance, and what precondition is violated? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "ErrNotStochastic"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_02",
+      "input": "What sentinel error does markov.NewKernel return when a matrix contains a negative entry below -tol? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "ErrNotStochastic"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "Graph"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_03",
+      "input": "What sentinel error does markov.NewKernel return when the input matrix is non-square? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "required_answer_substrings": [
+          "ErrNotStochastic"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_04",
+      "input": "What sentinel error does markov.NewDistribution return when probability weights do not sum to 1 or contain negative entries? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.NewDistribution"
+        ],
+        "required_answer_substrings": [
+          "ErrInvalidDistribution"
+        ],
+        "forbidden_anti_terms": [
+          "ProbSlice",
+          "WeightsVector"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_05",
+      "input": "What sentinel error does markov.ValidatePartition return when blocks overlap or omit a state index? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.ValidatePartition"
+        ],
+        "required_answer_substrings": [
+          "ErrInvalidPartition"
+        ],
+        "forbidden_anti_terms": [
+          "Clustering",
+          "Buckets",
+          "StateGroups"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_06",
+      "input": "What sentinel error does solve.Stationary return when a Kernel has two closed recurrent communicating classes, and what precondition does that violate? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_07",
+      "input": "What sentinel error does reduce.Trace return when the watched state subset is empty or when the complement block forms a closed class with singular I - P_BB? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "reduce.Trace"
+        ],
+        "required_answer_substrings": [
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "SliceKernel",
+          "Subchain",
+          "FilteredKernel"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_08",
+      "input": "What sentinel error does solve.AbsorbingFundamental return if the transient submatrix Q has spectral radius 1 (so I - Q is singular)? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "solve.AbsorbingFundamental"
+        ],
+        "required_answer_substrings": [
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "GreenMatrix",
+          "Resolvent"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_09",
+      "input": "What sentinel error does reduce.Lump return if the supplied Partition is invalid for the Kernel dimension? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "reduce.Lump"
+        ],
+        "required_answer_substrings": [
+          "ErrInvalidPartition"
+        ],
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_10",
+      "input": "What sentinel error does markov.Distribution.Restrict return when the subset carries zero probability mass? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.RestrictDistribution"
+        ],
+        "required_answer_substrings": [
+          "ErrInvalidDistribution"
+        ],
+        "forbidden_anti_terms": [
+          "ProbSlice",
+          "WeightsVector"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_11",
+      "input": "What sentinel error does markov.Partition.DistributorMatrix return when a block has zero weight under the supplied Distribution? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.DistributorMatrix"
+        ],
+        "required_answer_substrings": [
+          "ErrInvalidDistribution"
+        ],
+        "forbidden_anti_terms": [
+          "Disaggregator",
+          "RestrictionMatrix"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_12",
+      "input": "What are the four layer-1 sentinel errors exported by package markov, and do subpackages define separate error types? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.ErrNotStochastic",
+          "markov.ErrInvalidDistribution",
+          "markov.ErrInvalidPartition",
+          "markov.ErrSingularOperator"
+        ],
+        "required_answer_substrings": [
+          "ErrNotStochastic",
+          "ErrInvalidDistribution",
+          "ErrInvalidPartition",
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "LumpError"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_13",
+      "input": "What is markov.DefaultTolerance, and how does markov.NewKernelWithTol handle negative tolerance values? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.NewKernelWithTol"
+        ],
+        "required_answer_substrings": [
+          "1e-9"
+        ],
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_14",
+      "input": "What invariant relates IndicatorMatrix V and DistributorMatrix U for a valid Partition in package markov? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "markov.IndicatorMatrix",
+          "markov.DistributorMatrix"
+        ],
+        "required_answer_substrings": [
+          "IndicatorMatrix",
+          "DistributorMatrix"
+        ],
+        "forbidden_anti_terms": [
+          "AggregatorMatrix",
+          "Disaggregator"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "simple_contract_15",
+      "input": "What precondition must hold on the target state and Kernel for solve.MFPTToTarget to succeed, and what sentinel error is returned if I - P_{-t} is singular? Ground your answer in the knowledge graph.",
+      "target": {
+        "require_code_verified": false,
+        "required_symbols": [
+          "solve.MFPTToTarget"
+        ],
+        "required_answer_substrings": [
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "CommuteTime"
+        ]
+      },
+      "metadata": {
+        "difficulty": "simple",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "error_contract",
+        "expected_min_tools": 1,
+        "tags": [
+          "contract",
+          "knowledge-graph"
+        ]
+      }
+    },
+    {
+      "id": "med_gth_01",
+      "input": "Compute the stationary distribution of the nearly-disconnected 4-state Markov chain [[0.7, 0.3, 0, 0], [0.4, 0.59999999, 1e-08, 0], [0, 1e-08, 0.49999999, 0.5], [0, 0, 0.2, 0.8]] (coupling scale 1e-8) using solve.Stationary (GTH). Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "stationary": [
+            0.22857143,
+            0.17142857,
+            0.17142857,
+            0.42857143
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "gth",
+        "expected_min_tools": 3,
+        "tags": [
+          "nearly-disconnected",
+          "gth"
+        ]
+      }
+    },
+    {
+      "id": "med_gth_02",
+      "input": "Compute the stationary distribution of the nearly-disconnected 4-state Markov chain [[0.8, 0.2, 0, 0], [0.3, 0.6999999999, 1e-10, 0], [0, 2e-10, 0.5999999998, 0.4], [0, 0, 0.5, 0.5]] (coupling scale 1e-10) using solve.Stationary (GTH). Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "stationary": [
+            0.44117647,
+            0.29411765,
+            0.14705882,
+            0.11764706
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "gth",
+        "expected_min_tools": 3,
+        "tags": [
+          "nearly-disconnected",
+          "gth"
+        ]
+      }
+    },
+    {
+      "id": "med_gth_03",
+      "input": "Compute the stationary distribution of the nearly-disconnected 4-state Markov chain [[0.6, 0.4, 0, 0], [0.5, 0.499999999, 1e-09, 0], [0, 3e-09, 0.699999997, 0.3], [0, 0, 0.1, 0.9]] (coupling scale 1e-9) using solve.Stationary (GTH). Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "stationary": [
+            0.34883721,
+            0.27906977,
+            0.09302326,
+            0.27906977
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "gth",
+        "expected_min_tools": 3,
+        "tags": [
+          "nearly-disconnected",
+          "gth"
+        ]
+      }
+    },
+    {
+      "id": "med_gth_04",
+      "input": "Compute the stationary distribution of the nearly-disconnected 5-state Markov chain [[0.5, 0.5, 0, 0, 0], [0.3, 0.4, 0.3, 0, 0], [0.2, 0.3, 0.49999999, 1e-08, 0], [0, 0, 1e-08, 0.59999999, 0.4], [0, 0, 0, 0.3, 0.7]] (coupling scale 1e-8) using solve.Stationary (GTH). Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "stationary": [
+            0.21875,
+            0.26041667,
+            0.15625,
+            0.15625,
+            0.20833333
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "gth",
+        "expected_min_tools": 3,
+        "tags": [
+          "nearly-disconnected",
+          "gth"
+        ]
+      }
+    },
+    {
+      "id": "med_gth_05",
+      "input": "Compute the stationary distribution of the nearly-disconnected 5-state Markov chain [[0.7, 0.2, 0.1, 0, 0], [0.2, 0.6, 0.2, 0, 0], [0.1, 0.4, 0.4999999999, 1e-10, 0], [0, 0, 2e-10, 0.4999999998, 0.5], [0, 0, 0, 0.4, 0.6]] (coupling scale 1e-10) using solve.Stationary (GTH). Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "stationary": [
+            0.27906977,
+            0.3255814,
+            0.18604651,
+            0.09302326,
+            0.11627907
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "gth",
+        "expected_min_tools": 3,
+        "tags": [
+          "nearly-disconnected",
+          "gth"
+        ]
+      }
+    },
+    {
+      "id": "med_gth_06",
+      "input": "Compute the stationary distribution of the nearly-disconnected 6-state Markov chain [[0.6, 0.4, 0, 0, 0, 0], [0.3, 0.69999999, 1e-08, 0, 0, 0], [0, 1e-08, 0.49999999, 0.5, 0, 0], [0, 0, 0.4, 0.59999999, 1e-08, 0], [0, 0, 0, 1e-08, 0.69999999, 0.3], [0, 0, 0, 0, 0.2, 0.8]] (coupling scale 1e-8) using solve.Stationary (GTH). Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "stationary": [
+            0.10526316,
+            0.14035088,
+            0.14035088,
+            0.1754386,
+            0.1754386,
+            0.26315789
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "gth",
+        "expected_min_tools": 3,
+        "tags": [
+          "nearly-disconnected",
+          "gth"
+        ]
+      }
+    },
+    {
+      "id": "med_gth_07",
+      "input": "Compute the stationary distribution of the nearly-disconnected 4-state Markov chain [[0.9, 0.1, 0, 0], [0.2, 0.79999999995, 5e-11, 0], [0, 5e-11, 0.39999999995, 0.6], [0, 0, 0.3, 0.7]] (coupling scale 5e-11) using solve.Stationary (GTH). Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "stationary": [
+            0.33333333,
+            0.16666667,
+            0.16666667,
+            0.33333333
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "gth",
+        "expected_min_tools": 3,
+        "tags": [
+          "nearly-disconnected",
+          "gth"
+        ]
+      }
+    },
+    {
+      "id": "med_gth_08",
+      "input": "Compute the stationary distribution of the nearly-disconnected 6-state Markov chain [[0.5, 0.3, 0.2, 0, 0, 0], [0.4, 0.4, 0.2, 0, 0, 0], [0.2, 0.3, 0.499999999, 1e-09, 0, 0], [0, 0, 2e-09, 0.499999998, 0.3, 0.2], [0, 0, 0, 0.3, 0.4, 0.3], [0, 0, 0, 0.2, 0.3, 0.5]] (coupling scale 1e-9) using solve.Stationary (GTH). Emit a WitnessPayload with \"kernel\" and \"stationary\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "stationary": [
+            0.26666667,
+            0.23333333,
+            0.2,
+            0.1,
+            0.1,
+            0.1
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "gth",
+        "expected_min_tools": 3,
+        "tags": [
+          "nearly-disconnected",
+          "gth"
+        ]
+      }
+    },
+    {
+      "id": "med_lumpability_01",
+      "input": "Check whether the 4-state chain [[0.4, 0.2, 0.2, 0.2], [0.3, 0.3, 0.1, 0.3], [0.1, 0.1, 0.5, 0.3], [0.2, 0, 0.4, 0.4]] is strongly lumpable under partition [[0, 1], [2, 3]] using reduce.IsStronglyLumpable, lump it with reduce.Lump, and compute the lumped stationary distribution. Emit a WitnessPayload containing \"boolean\": true, \"lumped_stationary\", \"kernel\", \"lumped_kernel\", \"stationary\", and \"partition\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.IsStronglyLumpable",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel",
+          "LumpError"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.33333333,
+            0.66666667
+          ],
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "lumpability",
+        "expected_min_tools": 3,
+        "tags": [
+          "kemeny-snell",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "med_lumpability_02",
+      "input": "Check whether the 4-state chain [[0.5, 0.2, 0.2, 0.1], [0.3, 0.4, 0.1, 0.2], [0.2, 0.2, 0.3, 0.3], [0.1, 0.3, 0.4, 0.2]] is strongly lumpable under partition [[0, 1], [2, 3]] using reduce.IsStronglyLumpable, lump it with reduce.Lump, and compute the lumped stationary distribution. Emit a WitnessPayload containing \"boolean\": true, \"lumped_stationary\", \"kernel\", \"lumped_kernel\", \"stationary\", and \"partition\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.IsStronglyLumpable",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel",
+          "LumpError"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.57142857,
+            0.42857143
+          ],
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "holdout",
+        "is_multi_step": true,
+        "category": "lumpability",
+        "expected_min_tools": 3,
+        "tags": [
+          "kemeny-snell",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "med_lumpability_03",
+      "input": "Check whether the 4-state chain [[0.6, 0.1, 0.2, 0.1], [0.2, 0.5, 0.1, 0.2], [0.3, 0.2, 0.4, 0.1], [0.1, 0.4, 0.2, 0.3]] is strongly lumpable under partition [[0, 1], [2, 3]] using reduce.IsStronglyLumpable, lump it with reduce.Lump, and compute the lumped stationary distribution. Emit a WitnessPayload containing \"boolean\": true, \"lumped_stationary\", \"kernel\", \"lumped_kernel\", \"stationary\", and \"partition\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.IsStronglyLumpable",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel",
+          "LumpError"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.625,
+            0.375
+          ],
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "lumpability",
+        "expected_min_tools": 3,
+        "tags": [
+          "kemeny-snell",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "med_lumpability_04",
+      "input": "Check whether the 4-state chain [[0.2, 0.3, 0.3, 0.2], [0.4, 0.1, 0.1, 0.4], [0.1, 0.2, 0.4, 0.3], [0.3, 0, 0.5, 0.2]] is strongly lumpable under partition [[0, 1], [2, 3]] using reduce.IsStronglyLumpable, lump it with reduce.Lump, and compute the lumped stationary distribution. Emit a WitnessPayload containing \"boolean\": true, \"lumped_stationary\", \"kernel\", \"lumped_kernel\", \"stationary\", and \"partition\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.IsStronglyLumpable",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel",
+          "LumpError"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.375,
+            0.625
+          ],
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "lumpability",
+        "expected_min_tools": 3,
+        "tags": [
+          "kemeny-snell",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "med_lumpability_05",
+      "input": "Check whether the 5-state chain [[0.3, 0.2, 0.2, 0.2, 0.1], [0.1, 0.4, 0.3, 0.1, 0.1], [0.2, 0.1, 0.3, 0.2, 0.2], [0.1, 0.2, 0.1, 0.4, 0.2], [0.2, 0.2, 0.2, 0.2, 0.2]] is strongly lumpable under partition [[0, 1], [2, 3], [4]] using reduce.IsStronglyLumpable, lump it with reduce.Lump, and compute the lumped stationary distribution. Emit a WitnessPayload containing \"boolean\": true, \"lumped_stationary\", \"kernel\", \"lumped_kernel\", \"stationary\", and \"partition\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.IsStronglyLumpable",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel",
+          "LumpError"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.39506173,
+            0.44444444,
+            0.16049383
+          ],
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "lumpability",
+        "expected_min_tools": 3,
+        "tags": [
+          "kemeny-snell",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "med_lumpability_06",
+      "input": "Check whether the 5-state chain [[0.4, 0.2, 0.1, 0.1, 0.2], [0.3, 0.3, 0.2, 0, 0.2], [0.1, 0.2, 0.3, 0.1, 0.3], [0.2, 0.1, 0.2, 0.2, 0.3], [0.3, 0.1, 0.2, 0.2, 0.2]] is strongly lumpable under partition [[0, 1], [2, 3], [4]] using reduce.IsStronglyLumpable, lump it with reduce.Lump, and compute the lumped stationary distribution. Emit a WitnessPayload containing \"boolean\": true, \"lumped_stationary\", \"kernel\", \"lumped_kernel\", \"stationary\", and \"partition\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.IsStronglyLumpable",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel",
+          "LumpError"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.46153846,
+            0.30769231,
+            0.23076923
+          ],
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "lumpability",
+        "expected_min_tools": 3,
+        "tags": [
+          "kemeny-snell",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "med_lumpability_07",
+      "input": "Check whether the 4-state chain [[0.8, 0.1, 0.05, 0.05], [0.2, 0.2, 0.3, 0.3], [0.1, 0.1, 0.5, 0.3], [0.2, 0, 0.4, 0.4]] is strongly lumpable under partition [[0, 1], [2, 3]] using reduce.IsStronglyLumpable and compute its reduce.LumpabilityResidual. Emit a WitnessPayload with \"boolean\": false and \"kernel\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.IsStronglyLumpable",
+          "reduce.LumpabilityResidual"
+        ],
+        "required_answer_substrings": [
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel",
+          "LumpError"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "holdout",
+        "is_multi_step": true,
+        "category": "lumpability",
+        "expected_min_tools": 3,
+        "tags": [
+          "kemeny-snell",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "med_lumpability_08",
+      "input": "Check whether the 4-state chain [[0.5, 0.3, 0.1, 0.1], [0.1, 0.1, 0.4, 0.4], [0.2, 0.2, 0.3, 0.3], [0.3, 0.1, 0.4, 0.2]] is strongly lumpable under partition [[0, 1], [2, 3]] using reduce.IsStronglyLumpable and compute its reduce.LumpabilityResidual. Emit a WitnessPayload with \"boolean\": false and \"kernel\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.IsStronglyLumpable",
+          "reduce.LumpabilityResidual"
+        ],
+        "required_answer_substrings": [
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel",
+          "LumpError"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "lumpability",
+        "expected_min_tools": 3,
+        "tags": [
+          "kemeny-snell",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "med_mfpt_01",
+      "input": "Compute the Mean First-Passage Time vector to target state 2 for the 3-state chain [[0.5, 0.3, 0.2], [0.2, 0.5, 0.3], [0.1, 0.2, 0.7]] using solve.MFPTToTarget. Emit a WitnessPayload containing \"kernel\" and \"mfpt\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.MFPTToTarget"
+        ],
+        "required_answer_substrings": [
+          "MFPTToTarget"
+        ],
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "CommuteTime"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "mfpt": [
+            4.21052632,
+            3.68421053,
+            0
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "mfpt",
+        "expected_min_tools": 2,
+        "tags": [
+          "mfpt",
+          "first-passage"
+        ]
+      }
+    },
+    {
+      "id": "med_mfpt_02",
+      "input": "Compute the Mean First-Passage Time vector to target state 0 for the 3-state chain [[0.6, 0.3, 0.1], [0.3, 0.4, 0.3], [0.2, 0.3, 0.5]] using solve.MFPTToTarget. Emit a WitnessPayload containing \"kernel\" and \"mfpt\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.MFPTToTarget"
+        ],
+        "required_answer_substrings": [
+          "MFPTToTarget"
+        ],
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "CommuteTime"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "mfpt": [
+            0,
+            3.80952381,
+            4.28571429
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "mfpt",
+        "expected_min_tools": 2,
+        "tags": [
+          "mfpt",
+          "first-passage"
+        ]
+      }
+    },
+    {
+      "id": "med_mfpt_03",
+      "input": "Compute the Mean First-Passage Time vector to target state 1 for the 3-state chain [[0.4, 0.4, 0.2], [0.1, 0.6, 0.3], [0.3, 0.2, 0.5]] using solve.MFPTToTarget. Emit a WitnessPayload containing \"kernel\" and \"mfpt\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.MFPTToTarget"
+        ],
+        "required_answer_substrings": [
+          "MFPTToTarget"
+        ],
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "CommuteTime"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "mfpt": [
+            2.91666667,
+            0,
+            3.75
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "mfpt",
+        "expected_min_tools": 2,
+        "tags": [
+          "mfpt",
+          "first-passage"
+        ]
+      }
+    },
+    {
+      "id": "med_mfpt_04",
+      "input": "Compute the Mean First-Passage Time vector to target state 3 for the 4-state chain [[0.5, 0.3, 0.1, 0.1], [0.2, 0.4, 0.3, 0.1], [0.1, 0.2, 0.4, 0.3], [0.1, 0.1, 0.2, 0.6]] using solve.MFPTToTarget. Emit a WitnessPayload containing \"kernel\" and \"mfpt\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.MFPTToTarget"
+        ],
+        "required_answer_substrings": [
+          "MFPTToTarget"
+        ],
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "CommuteTime"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "mfpt": [
+            6.84210526,
+            6.42105263,
+            4.94736842,
+            0
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "mfpt",
+        "expected_min_tools": 2,
+        "tags": [
+          "mfpt",
+          "first-passage"
+        ]
+      }
+    },
+    {
+      "id": "med_mfpt_05",
+      "input": "Compute the Mean First-Passage Time vector to target state 3 for the 4-state chain [[0.7, 0.2, 0.1, 0], [0.1, 0.5, 0.3, 0.1], [0, 0.2, 0.5, 0.3], [0.2, 0.1, 0.2, 0.5]] using solve.MFPTToTarget. Emit a WitnessPayload containing \"kernel\" and \"mfpt\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.MFPTToTarget"
+        ],
+        "required_answer_substrings": [
+          "MFPTToTarget"
+        ],
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "CommuteTime"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "mfpt": [
+            9.33333333,
+            6.66666667,
+            4.66666667,
+            0
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "mfpt",
+        "expected_min_tools": 2,
+        "tags": [
+          "mfpt",
+          "first-passage"
+        ]
+      }
+    },
+    {
+      "id": "med_mfpt_06",
+      "input": "Compute the Mean First-Passage Time vector to target state 0 for the 4-state chain [[0.3, 0.4, 0.2, 0.1], [0.2, 0.3, 0.4, 0.1], [0.1, 0.2, 0.3, 0.4], [0.4, 0.2, 0.2, 0.2]] using solve.MFPTToTarget. Emit a WitnessPayload containing \"kernel\" and \"mfpt\" and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.MFPTToTarget"
+        ],
+        "required_answer_substrings": [
+          "MFPTToTarget"
+        ],
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "CommuteTime"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "mfpt": [
+            0,
+            4.72972973,
+            4.86486486,
+            3.64864865
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "mfpt",
+        "expected_min_tools": 2,
+        "tags": [
+          "mfpt",
+          "first-passage"
+        ]
+      }
+    },
+    {
+      "id": "med_fundamental_01",
+      "input": "Compute the absorbing FundamentalMatrix N = (I - Q)^{-1} for transient states [0, 1] of the 3-state absorbing chain [[0.5, 0.3, 0.2], [0.1, 0.4, 0.5], [0, 0, 1]] using solve.AbsorbingFundamental. Emit a WitnessPayload with \"kernel\", \"transient_submatrix\", and \"fundamental\" and verify Fundamental_Matrix_Identity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.AbsorbingFundamental"
+        ],
+        "required_answer_substrings": [
+          "AbsorbingFundamental"
+        ],
+        "forbidden_anti_terms": [
+          "GreenMatrix",
+          "Resolvent"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "fundamental": [
+            [
+              2.22222222,
+              1.11111111
+            ],
+            [
+              0.37037037,
+              1.85185185
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "fundamental",
+        "expected_min_tools": 3,
+        "tags": [
+          "absorbing",
+          "fundamental-matrix"
+        ]
+      }
+    },
+    {
+      "id": "med_fundamental_02",
+      "input": "Compute the absorbing FundamentalMatrix N = (I - Q)^{-1} for transient states [0, 1] of the 3-state absorbing chain [[0.6, 0.2, 0.2], [0.2, 0.5, 0.3], [0, 0, 1]] using solve.AbsorbingFundamental. Emit a WitnessPayload with \"kernel\", \"transient_submatrix\", and \"fundamental\" and verify Fundamental_Matrix_Identity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.AbsorbingFundamental"
+        ],
+        "required_answer_substrings": [
+          "AbsorbingFundamental"
+        ],
+        "forbidden_anti_terms": [
+          "GreenMatrix",
+          "Resolvent"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "fundamental": [
+            [
+              3.125,
+              1.25
+            ],
+            [
+              1.25,
+              2.5
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "fundamental",
+        "expected_min_tools": 3,
+        "tags": [
+          "absorbing",
+          "fundamental-matrix"
+        ]
+      }
+    },
+    {
+      "id": "med_fundamental_03",
+      "input": "Compute the absorbing FundamentalMatrix N = (I - Q)^{-1} for transient states [0, 1, 2] of the 4-state absorbing chain [[0.4, 0.3, 0.2, 0.1], [0.2, 0.3, 0.2, 0.3], [0.1, 0.1, 0.4, 0.4], [0, 0, 0, 1]] using solve.AbsorbingFundamental. Emit a WitnessPayload with \"kernel\", \"transient_submatrix\", and \"fundamental\" and verify Fundamental_Matrix_Identity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.AbsorbingFundamental"
+        ],
+        "required_answer_substrings": [
+          "AbsorbingFundamental"
+        ],
+        "forbidden_anti_terms": [
+          "GreenMatrix",
+          "Resolvent"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "fundamental": [
+            [
+              2.22222222,
+              1.11111111,
+              1.11111111
+            ],
+            [
+              0.77777778,
+              1.88888889,
+              0.88888889
+            ],
+            [
+              0.5,
+              0.5,
+              2
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "fundamental",
+        "expected_min_tools": 3,
+        "tags": [
+          "absorbing",
+          "fundamental-matrix"
+        ]
+      }
+    },
+    {
+      "id": "med_fundamental_04",
+      "input": "Compute the absorbing FundamentalMatrix N = (I - Q)^{-1} for transient states [0, 1] of the 4-state absorbing chain [[0.5, 0.2, 0.1, 0.2], [0.1, 0.5, 0.2, 0.2], [0, 0, 1, 0], [0, 0, 0, 1]] using solve.AbsorbingFundamental. Emit a WitnessPayload with \"kernel\", \"transient_submatrix\", and \"fundamental\" and verify Fundamental_Matrix_Identity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.AbsorbingFundamental"
+        ],
+        "required_answer_substrings": [
+          "AbsorbingFundamental"
+        ],
+        "forbidden_anti_terms": [
+          "GreenMatrix",
+          "Resolvent"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "fundamental": [
+            [
+              2.17391304,
+              0.86956522
+            ],
+            [
+              0.43478261,
+              2.17391304
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "fundamental",
+        "expected_min_tools": 3,
+        "tags": [
+          "absorbing",
+          "fundamental-matrix"
+        ]
+      }
+    },
+    {
+      "id": "med_classes_01",
+      "input": "Classify the communicating classes (recurrent vs transient) of the 3-state chain [[0, 1, 0], [0, 0, 1], [1, 0, 0]] using solve.ClassifyStates, and determine whether the chain is irreducible. Emit a WitnessPayload with \"kernel\" and \"boolean\": true (true iff irreducible) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.ClassifyStates"
+        ],
+        "required_answer_substrings": [
+          "ClassifyStates"
+        ],
+        "forbidden_anti_terms": [
+          "Component",
+          "Cluster",
+          "NodeGroup"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "periodicity",
+        "expected_min_tools": 2,
+        "tags": [
+          "communicating-classes",
+          "3-cycle irreducible periodic chain"
+        ]
+      }
+    },
+    {
+      "id": "med_classes_02",
+      "input": "Classify the communicating classes (recurrent vs transient) of the 3-state chain [[0.5, 0.5, 0], [0.5, 0.5, 0], [0.2, 0.3, 0.5]] using solve.ClassifyStates, and determine whether the chain is irreducible. Emit a WitnessPayload with \"kernel\" and \"boolean\": false (true iff irreducible) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.ClassifyStates"
+        ],
+        "required_answer_substrings": [
+          "ClassifyStates"
+        ],
+        "forbidden_anti_terms": [
+          "Component",
+          "Cluster",
+          "NodeGroup"
+        ],
+        "witness": {
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "periodicity",
+        "expected_min_tools": 2,
+        "tags": [
+          "communicating-classes",
+          "one closed recurrent class {0,1} and transient state 2"
+        ]
+      }
+    },
+    {
+      "id": "med_classes_03",
+      "input": "Classify the communicating classes (recurrent vs transient) of the 4-state chain [[0.6, 0.4, 0, 0], [0.3, 0.7, 0, 0], [0, 0, 0.5, 0.5], [0, 0, 0.2, 0.8]] using solve.ClassifyStates, and determine whether the chain is irreducible. Emit a WitnessPayload with \"kernel\" and \"boolean\": false (true iff irreducible) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.ClassifyStates"
+        ],
+        "required_answer_substrings": [
+          "ClassifyStates"
+        ],
+        "forbidden_anti_terms": [
+          "Component",
+          "Cluster",
+          "NodeGroup"
+        ],
+        "witness": {
+          "boolean": false
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "periodicity",
+        "expected_min_tools": 2,
+        "tags": [
+          "communicating-classes",
+          "two disconnected closed recurrent classes"
+        ]
+      }
+    },
+    {
+      "id": "med_classes_04",
+      "input": "Classify the communicating classes (recurrent vs transient) of the 4-state chain [[0, 1, 0, 0], [0.5, 0, 0.5, 0], [0, 0.5, 0, 0.5], [0, 0, 1, 0]] using solve.ClassifyStates, and determine whether the chain is irreducible. Emit a WitnessPayload with \"kernel\" and \"boolean\": true (true iff irreducible) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.ClassifyStates"
+        ],
+        "required_answer_substrings": [
+          "ClassifyStates"
+        ],
+        "forbidden_anti_terms": [
+          "Component",
+          "Cluster",
+          "NodeGroup"
+        ],
+        "witness": {
+          "boolean": true
+        }
+      },
+      "metadata": {
+        "difficulty": "medium",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "periodicity",
+        "expected_min_tools": 2,
+        "tags": [
+          "communicating-classes",
+          "4-state bipartite periodic chain"
+        ]
+      }
+    },
+    {
+      "id": "hard_schur_trace_01",
+      "input": "Using reduce.Trace, compute the Schur complement trace of the 4-state chain [[0.5, 0.3, 0.2, 0], [0.1, 0.4, 0.3, 0.2], [0.2, 0.1, 0.4, 0.3], [0.1, 0.2, 0.2, 0.5]] first onto [0, 1, 2] and then onto [0, 1], and verify the Tower Law against tracing directly onto [0, 1]. Emit a WitnessPayload containing \"kernel\", \"traced_kernel\" (the final trace onto [0, 1]), \"double_traced_kernel\", and \"direct_traced_kernel\", and verify Tower_Law and Row_Stochasticity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.Trace"
+        ],
+        "required_answer_substrings": [
+          "Trace"
+        ],
+        "forbidden_anti_terms": [
+          "SliceKernel",
+          "Subchain",
+          "FilteredKernel"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "traced_kernel": [
+            [
+              0.60833333,
+              0.39166667
+            ],
+            [
+              0.34583333,
+              0.65416667
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "schur_trace",
+        "expected_min_tools": 3,
+        "tags": [
+          "schur-complement",
+          "tower-law"
+        ]
+      }
+    },
+    {
+      "id": "hard_schur_trace_02",
+      "input": "Using reduce.Trace, compute the Schur complement trace of the 4-state chain [[0.4, 0.2, 0.2, 0.2], [0.2, 0.5, 0.2, 0.1], [0.1, 0.3, 0.3, 0.3], [0.3, 0.1, 0.2, 0.4]] first onto [0, 1, 2] and then onto [0, 2], and verify the Tower Law against tracing directly onto [0, 2]. Emit a WitnessPayload containing \"kernel\", \"traced_kernel\" (the final trace onto [0, 2]), \"double_traced_kernel\", and \"direct_traced_kernel\", and verify Tower_Law and Row_Stochasticity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.Trace"
+        ],
+        "required_answer_substrings": [
+          "Trace"
+        ],
+        "forbidden_anti_terms": [
+          "SliceKernel",
+          "Subchain",
+          "FilteredKernel"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "traced_kernel": [
+            [
+              0.62068966,
+              0.37931034
+            ],
+            [
+              0.43103448,
+              0.56896552
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "schur_trace",
+        "expected_min_tools": 3,
+        "tags": [
+          "schur-complement",
+          "tower-law"
+        ]
+      }
+    },
+    {
+      "id": "hard_schur_trace_03",
+      "input": "Using reduce.Trace, compute the Schur complement trace of the 4-state chain [[0.6, 0.2, 0.1, 0.1], [0.1, 0.5, 0.2, 0.2], [0.2, 0.2, 0.4, 0.2], [0.1, 0.1, 0.3, 0.5]] first onto [0, 2, 3] and then onto [0, 3], and verify the Tower Law against tracing directly onto [0, 3]. Emit a WitnessPayload containing \"kernel\", \"traced_kernel\" (the final trace onto [0, 3]), \"double_traced_kernel\", and \"direct_traced_kernel\", and verify Tower_Law and Row_Stochasticity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.Trace"
+        ],
+        "required_answer_substrings": [
+          "Trace"
+        ],
+        "forbidden_anti_terms": [
+          "SliceKernel",
+          "Subchain",
+          "FilteredKernel"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "traced_kernel": [
+            [
+              0.72307692,
+              0.27692308
+            ],
+            [
+              0.27692308,
+              0.72307692
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "schur_trace",
+        "expected_min_tools": 3,
+        "tags": [
+          "schur-complement",
+          "tower-law"
+        ]
+      }
+    },
+    {
+      "id": "hard_schur_trace_04",
+      "input": "Using reduce.Trace, compute the Schur complement trace of the 5-state chain [[0.3, 0.3, 0.2, 0.1, 0.1], [0.2, 0.4, 0.2, 0.1, 0.1], [0.1, 0.2, 0.4, 0.2, 0.1], [0.1, 0.1, 0.2, 0.4, 0.2], [0.2, 0.1, 0.1, 0.2, 0.4]] first onto [0, 1, 2, 3] and then onto [0, 1, 2], and verify the Tower Law against tracing directly onto [0, 1, 2]. Emit a WitnessPayload containing \"kernel\", \"traced_kernel\" (the final trace onto [0, 1, 2]), \"double_traced_kernel\", and \"direct_traced_kernel\", and verify Tower_Law and Row_Stochasticity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.Trace"
+        ],
+        "required_answer_substrings": [
+          "Trace"
+        ],
+        "forbidden_anti_terms": [
+          "SliceKernel",
+          "Subchain",
+          "FilteredKernel"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "traced_kernel": [
+            [
+              0.375,
+              0.35,
+              0.275
+            ],
+            [
+              0.275,
+              0.45,
+              0.275
+            ],
+            [
+              0.20625,
+              0.275,
+              0.51875
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "schur_trace",
+        "expected_min_tools": 3,
+        "tags": [
+          "schur-complement",
+          "tower-law"
+        ]
+      }
+    },
+    {
+      "id": "hard_schur_trace_05",
+      "input": "Using reduce.Trace, compute the Schur complement trace of the 5-state chain [[0.5, 0.2, 0.1, 0.1, 0.1], [0.1, 0.5, 0.2, 0.1, 0.1], [0.1, 0.1, 0.5, 0.2, 0.1], [0.1, 0.1, 0.1, 0.5, 0.2], [0.2, 0.1, 0.1, 0.1, 0.5]] first onto [0, 1, 2] and then onto [0, 1], and verify the Tower Law against tracing directly onto [0, 1]. Emit a WitnessPayload containing \"kernel\", \"traced_kernel\" (the final trace onto [0, 1]), \"double_traced_kernel\", and \"direct_traced_kernel\", and verify Tower_Law and Row_Stochasticity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.Trace"
+        ],
+        "required_answer_substrings": [
+          "Trace"
+        ],
+        "forbidden_anti_terms": [
+          "SliceKernel",
+          "Subchain",
+          "FilteredKernel"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "traced_kernel": [
+            [
+              0.67263158,
+              0.32736842
+            ],
+            [
+              0.32736842,
+              0.67263158
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "holdout",
+        "is_multi_step": true,
+        "category": "schur_trace",
+        "expected_min_tools": 3,
+        "tags": [
+          "schur-complement",
+          "tower-law"
+        ]
+      }
+    },
+    {
+      "id": "hard_schur_trace_06",
+      "input": "Using reduce.Trace, compute the Schur complement trace of the 4-state chain [[0.2, 0.3, 0.3, 0.2], [0.3, 0.2, 0.2, 0.3], [0.2, 0.2, 0.3, 0.3], [0.1, 0.4, 0.1, 0.4]] first onto [1, 2, 3] and then onto [1, 3], and verify the Tower Law against tracing directly onto [1, 3]. Emit a WitnessPayload containing \"kernel\", \"traced_kernel\" (the final trace onto [1, 3]), \"double_traced_kernel\", and \"direct_traced_kernel\", and verify Tower_Law and Row_Stochasticity with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.Trace"
+        ],
+        "required_answer_substrings": [
+          "Trace"
+        ],
+        "forbidden_anti_terms": [
+          "SliceKernel",
+          "Subchain",
+          "FilteredKernel"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "traced_kernel": [
+            [
+              0.45,
+              0.55
+            ],
+            [
+              0.498,
+              0.502
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "schur_trace",
+        "expected_min_tools": 3,
+        "tags": [
+          "schur-complement",
+          "tower-law"
+        ]
+      }
+    },
+    {
+      "id": "hard_kemeny_snell_01",
+      "input": "For the 4-state chain [[0.4, 0.2, 0.2, 0.2], [0.3, 0.3, 0.1, 0.3], [0.1, 0.1, 0.5, 0.3], [0.2, 0, 0.4, 0.4]] with initial partition [[0, 1], [2, 3]]: compute the coarsest strongly lumpable refinement using reduce.CoarsestPartition, construct the quotient kernel via reduce.Lump, and verify Strong_Lumpability_Residual, Multi_Step_Commutation, and Stationary_Distribution_Projection. Emit a WitnessPayload with \"kernel\", \"lumped_kernel\", \"stationary\", \"lumped_stationary\", and \"partition\", and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.CoarsestPartition",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "CoarsestPartition",
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MinimalPartition",
+          "MergedBlocks",
+          "MergeStates"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.33333333,
+            0.66666667
+          ],
+          "partition": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "kemeny_snell",
+        "expected_min_tools": 3,
+        "tags": [
+          "bisimulation",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "hard_kemeny_snell_02",
+      "input": "For the 4-state chain [[0.5, 0.1, 0.2, 0.2], [0.2, 0.4, 0.3, 0.1], [0.2, 0.2, 0.3, 0.3], [0.1, 0.3, 0.2, 0.4]] with initial partition [[0, 1], [2, 3]]: compute the coarsest strongly lumpable refinement using reduce.CoarsestPartition, construct the quotient kernel via reduce.Lump, and verify Strong_Lumpability_Residual, Multi_Step_Commutation, and Stationary_Distribution_Projection. Emit a WitnessPayload with \"kernel\", \"lumped_kernel\", \"stationary\", \"lumped_stationary\", and \"partition\", and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.CoarsestPartition",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "CoarsestPartition",
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MinimalPartition",
+          "MergedBlocks",
+          "MergeStates"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.5,
+            0.5
+          ],
+          "partition": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "kemeny_snell",
+        "expected_min_tools": 3,
+        "tags": [
+          "bisimulation",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "hard_kemeny_snell_03",
+      "input": "For the 4-state chain [[0.4, 0.2, 0.2, 0.2], [0.2, 0.4, 0.2, 0.2], [0.1, 0.1, 0.4, 0.4], [0.1, 0.1, 0.4, 0.4]] with initial partition [[0, 1], [2, 3]]: compute the coarsest strongly lumpable refinement using reduce.CoarsestPartition, construct the quotient kernel via reduce.Lump, and verify Strong_Lumpability_Residual, Multi_Step_Commutation, and Stationary_Distribution_Projection. Emit a WitnessPayload with \"kernel\", \"lumped_kernel\", \"stationary\", \"lumped_stationary\", and \"partition\", and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.CoarsestPartition",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "CoarsestPartition",
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MinimalPartition",
+          "MergedBlocks",
+          "MergeStates"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.33333333,
+            0.66666667
+          ],
+          "partition": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "kemeny_snell",
+        "expected_min_tools": 3,
+        "tags": [
+          "bisimulation",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "hard_kemeny_snell_04",
+      "input": "For the 5-state chain [[0.3, 0.2, 0.2, 0.2, 0.1], [0.1, 0.4, 0.3, 0.1, 0.1], [0.2, 0.1, 0.3, 0.2, 0.2], [0.1, 0.2, 0.1, 0.4, 0.2], [0.2, 0.2, 0.2, 0.2, 0.2]] with initial partition [[0, 1], [2, 3], [4]]: compute the coarsest strongly lumpable refinement using reduce.CoarsestPartition, construct the quotient kernel via reduce.Lump, and verify Strong_Lumpability_Residual, Multi_Step_Commutation, and Stationary_Distribution_Projection. Emit a WitnessPayload with \"kernel\", \"lumped_kernel\", \"stationary\", \"lumped_stationary\", and \"partition\", and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.CoarsestPartition",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "CoarsestPartition",
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MinimalPartition",
+          "MergedBlocks",
+          "MergeStates"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.39506173,
+            0.44444444,
+            0.16049383
+          ],
+          "partition": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "holdout",
+        "is_multi_step": true,
+        "category": "kemeny_snell",
+        "expected_min_tools": 3,
+        "tags": [
+          "bisimulation",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "hard_kemeny_snell_05",
+      "input": "For the 4-state chain [[0.6, 0.2, 0.1, 0.1], [0.2, 0.6, 0.1, 0.1], [0.1, 0.1, 0.5, 0.3], [0.1, 0.1, 0.3, 0.5]] with initial partition [[0, 1], [2, 3]]: compute the coarsest strongly lumpable refinement using reduce.CoarsestPartition, construct the quotient kernel via reduce.Lump, and verify Strong_Lumpability_Residual, Multi_Step_Commutation, and Stationary_Distribution_Projection. Emit a WitnessPayload with \"kernel\", \"lumped_kernel\", \"stationary\", \"lumped_stationary\", and \"partition\", and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "reduce.CoarsestPartition",
+          "reduce.Lump",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "CoarsestPartition",
+          "Lump"
+        ],
+        "forbidden_anti_terms": [
+          "MinimalPartition",
+          "MergedBlocks",
+          "MergeStates"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "lumped_stationary": [
+            0.5,
+            0.5
+          ],
+          "partition": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "kemeny_snell",
+        "expected_min_tools": 3,
+        "tags": [
+          "bisimulation",
+          "quotient"
+        ]
+      }
+    },
+    {
+      "id": "hard_reducible_01",
+      "input": "Decompose the reducible 4-state chain [[0.7, 0.3, 0, 0], [0.4, 0.6, 0, 0], [0, 0, 0.5, 0.5], [0, 0, 0.2, 0.8]] into communicating classes using solve.ClassifyStates, confirm that solve.Stationary returns ErrSingularOperator due to multiple closed recurrent classes, and report the number of closed recurrent classes. Emit a WitnessPayload with \"kernel\" and \"scalar\": 2 (number of recurrent classes) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.ClassifyStates",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "Component",
+          "Cluster",
+          "SteadyState"
+        ],
+        "witness": {
+          "tolerance": 0.000001,
+          "scalar": 2
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "reducible",
+        "expected_min_tools": 3,
+        "tags": [
+          "reducible",
+          "singular-operator"
+        ]
+      }
+    },
+    {
+      "id": "hard_reducible_02",
+      "input": "Decompose the reducible 4-state chain [[0.8, 0.2, 0, 0], [0.1, 0.9, 0, 0], [0, 0, 0.6, 0.4], [0, 0, 0.3, 0.7]] into communicating classes using solve.ClassifyStates, confirm that solve.Stationary returns ErrSingularOperator due to multiple closed recurrent classes, and report the number of closed recurrent classes. Emit a WitnessPayload with \"kernel\" and \"scalar\": 2 (number of recurrent classes) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.ClassifyStates",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "Component",
+          "Cluster",
+          "SteadyState"
+        ],
+        "witness": {
+          "tolerance": 0.000001,
+          "scalar": 2
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "reducible",
+        "expected_min_tools": 3,
+        "tags": [
+          "reducible",
+          "singular-operator"
+        ]
+      }
+    },
+    {
+      "id": "hard_reducible_03",
+      "input": "Decompose the reducible 5-state chain [[0.6, 0.4, 0, 0, 0], [0.2, 0.8, 0, 0, 0], [0, 0, 0.5, 0.5, 0], [0, 0, 0.4, 0.6, 0], [0.2, 0.2, 0.2, 0.2, 0.2]] into communicating classes using solve.ClassifyStates, confirm that solve.Stationary returns ErrSingularOperator due to multiple closed recurrent classes, and report the number of closed recurrent classes. Emit a WitnessPayload with \"kernel\" and \"scalar\": 2 (number of recurrent classes) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.ClassifyStates",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "Component",
+          "Cluster",
+          "SteadyState"
+        ],
+        "witness": {
+          "tolerance": 0.000001,
+          "scalar": 2
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": true,
+        "category": "reducible",
+        "expected_min_tools": 3,
+        "tags": [
+          "reducible",
+          "singular-operator"
+        ]
+      }
+    },
+    {
+      "id": "hard_reducible_04",
+      "input": "Decompose the reducible 4-state chain [[1, 0, 0, 0], [0, 0.5, 0.5, 0], [0, 0.3, 0.7, 0], [0.25, 0.25, 0.25, 0.25]] into communicating classes using solve.ClassifyStates, confirm that solve.Stationary returns ErrSingularOperator due to multiple closed recurrent classes, and report the number of closed recurrent classes. Emit a WitnessPayload with \"kernel\" and \"scalar\": 2 (number of recurrent classes) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.ClassifyStates",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "Component",
+          "Cluster",
+          "SteadyState"
+        ],
+        "witness": {
+          "tolerance": 0.000001,
+          "scalar": 2
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "reducible",
+        "expected_min_tools": 3,
+        "tags": [
+          "reducible",
+          "singular-operator"
+        ]
+      }
+    },
+    {
+      "id": "hard_reducible_05",
+      "input": "Decompose the reducible 6-state chain [[0.5, 0.5, 0, 0, 0, 0], [0.3, 0.7, 0, 0, 0, 0], [0, 0, 0.4, 0.6, 0, 0], [0, 0, 0.5, 0.5, 0, 0], [0, 0, 0, 0, 0.8, 0.2], [0, 0, 0, 0, 0.1, 0.9]] into communicating classes using solve.ClassifyStates, confirm that solve.Stationary returns ErrSingularOperator due to multiple closed recurrent classes, and report the number of closed recurrent classes. Emit a WitnessPayload with \"kernel\" and \"scalar\": 3 (number of recurrent classes) and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.ClassifyStates",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "ErrSingularOperator"
+        ],
+        "forbidden_anti_terms": [
+          "Component",
+          "Cluster",
+          "SteadyState"
+        ],
+        "witness": {
+          "tolerance": 0.000001,
+          "scalar": 3
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "reducible",
+        "expected_min_tools": 3,
+        "tags": [
+          "reducible",
+          "singular-operator"
+        ]
+      }
+    },
+    {
+      "id": "hard_sensitivity_01",
+      "input": "For the 3-state chain [[0.5, 0.3, 0.2], [0.2, 0.5, 0.3], [0.1, 0.2, 0.7]], compute the first-order MFPT perturbation solve.MFPTDelta when shifting transition mass delta=0.15 from state 0 toward state 2 with target state 2. Emit a WitnessPayload with \"kernel\" and \"scalar\" equal to the MFPTDelta value, and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.MFPTDelta"
+        ],
+        "required_answer_substrings": [
+          "MFPTDelta"
+        ],
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "CommuteTime"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "scalar": -1.01813731
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "sensitivity",
+        "expected_min_tools": 3,
+        "tags": [
+          "perturbation",
+          "mfpt-delta"
+        ]
+      }
+    },
+    {
+      "id": "hard_sensitivity_02",
+      "input": "For the 4-state chain [[0.6, 0.3, 0.1, 0], [0.2, 0.5, 0.2, 0.1], [0.1, 0.2, 0.5, 0.2], [0.1, 0.1, 0.2, 0.6]], compute the first-order MFPT perturbation solve.MFPTDelta when shifting transition mass delta=0.20 from state 0 toward state 3 with target state 3. Emit a WitnessPayload with \"kernel\" and \"scalar\" equal to the MFPTDelta value, and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.MFPTDelta"
+        ],
+        "required_answer_substrings": [
+          "MFPTDelta"
+        ],
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "CommuteTime"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "scalar": -6.63514082
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "sensitivity",
+        "expected_min_tools": 3,
+        "tags": [
+          "perturbation",
+          "mfpt-delta"
+        ]
+      }
+    },
+    {
+      "id": "hard_sensitivity_03",
+      "input": "Compute the Shannon entropy rate (via solve.EntropyRate) of the 4-state chain [[0.7, 0.3, 0, 0], [0.4, 0.59999999, 1e-08, 0], [0, 1e-08, 0.49999999, 0.5], [0, 0, 0.2, 0.8]] alongside its GTH stationary distribution. Emit a WitnessPayload with \"kernel\", \"stationary\", and \"scalar\" equal to the entropy rate, and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.EntropyRate",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "EntropyRate"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "scalar": 0.84871301
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "train",
+        "is_multi_step": false,
+        "category": "sensitivity",
+        "expected_min_tools": 3,
+        "tags": [
+          "entropy-rate",
+          "information-theory"
+        ]
+      }
+    },
+    {
+      "id": "hard_sensitivity_04",
+      "input": "Compute the Shannon entropy rate (via solve.EntropyRate) of the 3-state chain [[0.5, 0.3, 0.2], [0.2, 0.5, 0.3], [0.3, 0.2, 0.5]] alongside its GTH stationary distribution. Emit a WitnessPayload with \"kernel\", \"stationary\", and \"scalar\" equal to the entropy rate, and verify with run_markov_go.",
+      "target": {
+        "require_code_verified": true,
+        "required_symbols": [
+          "solve.EntropyRate",
+          "solve.Stationary"
+        ],
+        "required_answer_substrings": [
+          "EntropyRate"
+        ],
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "scalar": 1.4854753
+        }
+      },
+      "metadata": {
+        "difficulty": "hard",
+        "split": "holdout",
+        "is_multi_step": false,
+        "category": "sensitivity",
+        "expected_min_tools": 3,
+        "tags": [
+          "entropy-rate",
+          "information-theory"
+        ]
+      }
+    }
+  ]
+}
