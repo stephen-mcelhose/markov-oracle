@@ -1485,8 +1485,6 @@ func normalizeCell(v any) any {
 			m["z"] = x.Z
 		}
 		return m
-	case relate.Vector:
-		return map[string]any{"_type": "vector", "dtype": x.DType, "ints": x.Ints, "floats": x.Floats}
 	case []any:
 		out := make([]any, len(x))
 		for i, elem := range x {

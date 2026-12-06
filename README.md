@@ -104,20 +104,30 @@ On 10 classic literature problems (`experiments/hub-and-spoke-converge/novel_web
 
 ### Prerequisites
 - Go 1.24+
-- Pre-built Relate FFI library (`../relate/target/debug/librelate_ffi.dylib` or `librelate_ffi.so`; see [Relate build docs](https://github.com/relatedb/relate))
-- Sibling checkouts `../markov`, `../relate`, `../adk-go` (referenced via `replace` in `go.mod` until upstream semver tags publish)
+- Pre-built Relate FFI library (`librelate_ffi.dylib` on macOS / `librelate_ffi.so` on Linux; see [Relate build docs](https://github.com/relatedb/relate))
+- Standard public Go modules (all dependencies resolve automatically from GitHub via `go build` / `go test`)
 - Gemini credentials in `.env` (copy `.env.example`): `GOOGLE_API_KEY` **or** `GOOGLE_CLOUD_PROJECT` + `GOOGLE_CLOUD_LOCATION`
 
-### Build, Test & Run
+### Build, Test & Run (Zero Local Replaces Required)
 ```sh
-# 1. Verify formatting, vet, and all 15 Go test packages:
+# 1. Clone clean repository:
+git clone https://github.com/stephen-mcelhose/markov-oracle.git
+cd markov-oracle
+
+# 2. Point to your Relate C-ABI library:
+export RELATE_LIB_ABS="$(pwd)/../relate/target/release" # or path to librelate_ffi
+export DYLD_LIBRARY_PATH="${RELATE_LIB_ABS}"
+export CGO_LDFLAGS="-L${RELATE_LIB_ABS}"
+
+# 3. Verify formatting, vet, and all 15 Go test packages:
 make check
 
-# 2. Build oracle-ingest, markov-oracle (ADK CLI/Web), and markov-oracle-mcp (stdio MCP):
+# 4. Build oracle-ingest, markov-oracle (ADK CLI/Web), and markov-oracle-mcp (stdio MCP):
 make build
 
-# 3. Launch the interactive ADK Web UI (http://localhost:8080):
+# 5. Launch the interactive ADK Web UI (http://localhost:8080):
 make web
+```
 
 # 4. Run a single ad-hoc prompt via CLI:
 DYLD_LIBRARY_PATH="$(pwd)/../relate/target/debug" ./bin/markov-oracle \

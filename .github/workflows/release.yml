@@ -28,26 +28,11 @@ jobs:
         with:
           path: markov-oracle
 
-      - name: Checkout Relate (pinned commit matching local development)
+      - name: Checkout Relate
         uses: actions/checkout@v4
         with:
           repository: relatedb/relate
-          ref: 78738a27b4e292829e6785e9b9ec6b19da5c1588
           path: relate
-
-      - name: Checkout markov (pinned commit matching local development)
-        uses: actions/checkout@v4
-        with:
-          repository: stephen-mcelhose/markov
-          ref: v0.1.0
-          path: markov
-
-      - name: Checkout adk-go (pinned commit matching local development)
-        uses: actions/checkout@v4
-        with:
-          repository: google/adk-go
-          ref: da1d6a560463aba60c28bee44ab1ece320c29c83
-          path: adk-go
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
@@ -62,7 +47,7 @@ jobs:
           cd relate
           cargo build --release -p relate-ffi
 
-      - name: Build markov-oracle Go Binaries
+      - name: Build markov-oracle Go Binaries (Zero Local Replace Directives)
         run: |
           export RELATE_LIB_ABS="$(pwd)/relate/target/release"
           export CGO_LDFLAGS="-L${RELATE_LIB_ABS}"
