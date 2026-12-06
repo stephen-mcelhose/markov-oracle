@@ -8,33 +8,34 @@ This document provides everything needed by an independent submission agent or j
 
 ### A. Quickest Zero-Build Inspection (Relate DB Stores)
 Both single-file Relate databases are committed directly in this repository:
-- `data/markov.rl` (900 KB): 511+ nodes, 1,986+ edges, 6 `(:TopicRouter)` core routing hubs, 5 empirical `(:Fact)` pitfall nodes, pruned `[:SEE_ALSO]` shortcuts.
-- `data/provenance.rl` (140 KB): 30 persisted live tool-call trajectories `(Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Symbol)`.
+- `data/markov.rl` (900 KB): 522 nodes, 2,005 edges, 6 `(:TopicRouter)` core routing hubs, 5 empirical `(:Fact)` pitfall nodes, pruned `[:SEE_ALSO]` shortcuts (format version 5).
+- `data/markov.raw.rl` (900 KB): Stage 0 unoptimized baseline graph (511 nodes, 1,986 edges, 0 hubs, 0 facts, format version 5).
+- `data/provenance.rl` (140 KB): 30 persisted live agent sessions and 119 tool calls `(Session)-[:HAS_CALL]->(ToolCall)` (format version 5).
 
-Inspect immediately with the standalone [`relate`](https://relatedb.ai/docs/get-started/install) CLI:
+Inspect immediately with the standalone [`relate`](https://relatedb.ai/docs/get-started/install) CLI (pass `--read-only` to avoid file lock contention):
 ```sh
 # 1. Query the 6 Hub-and-Spoke (:TopicRouter) core routing hubs and their spokes:
-relate -d data/markov.rl \
+relate --read-only -d data/markov.rl \
   "MATCH (r:TopicRouter)-[:ROUTES_TO]->(s:Symbol) RETURN r.name AS hub, collect(s.qualified_name) AS operators ORDER BY hub"
 
 # 2. Query symbol-scoped empirical (:Fact) pitfalls & idioms:
-relate -d data/markov.rl \
+relate --read-only -d data/markov.rl \
   "MATCH (f:Fact)-[:APPLIES_TO]->(s:Symbol) RETURN s.qualified_name AS symbol, f.kind AS kind, f.text AS fact"
 
 # 3. Query tool-call provenance audit graph:
-relate -d data/provenance.rl \
+relate --read-only -d data/provenance.rl \
   "MATCH (s:Session)-[:HAS_CALL]->(c:ToolCall) RETURN s.id AS session, count(c) AS calls ORDER BY calls DESC LIMIT 10"
 ```
 
-### B. Standard Go Build Path (Local / Sibling Repos)
+### B. Standard Go Build Path
 ```sh
 git clone https://github.com/stephen-mcelhose/markov-oracle.git
 cd markov-oracle
 cp .env.example .env # Add your GOOGLE_API_KEY or GOOGLE_CLOUD_PROJECT
 
 # Point to pre-built Relate C-ABI library (librelate_ffi.dylib on macOS / librelate_ffi.so on Linux):
-export RELATE_LIB_ABS="$(pwd)/../relate/target/debug"
-export DYLD_LIBRARY_PATH="${RELATE_LIB_ABS}"
+export RELATE_LIB_ABS="$(pwd)/../relate/target/release"
+export DYLD_LIBRARY_PATH="${RELATE_LIB_ABS}" # macOS (use LD_LIBRARY_PATH on Linux)
 export CGO_LDFLAGS="-L${RELATE_LIB_ABS}"
 
 # 1. Verify 100% of the 15 Go test packages:
@@ -89,16 +90,16 @@ make build
 
 ---
 
-### Command 4: Self-Inspection & Optimization (`inspect_self_and_optimize` / CLI)
+### Command 4: Trace-Guided Graph Topology Export (`export-graph`)
 **Command**:
 ```sh
-./bin/markov-oracle export-graph --provenance-db=data/provenance.rl
+./bin/markov-oracle export-graph --markdown --provenance-db=data/provenance.rl
 ```
 **Expected Output**:
 Valid Mermaid flowchart rendering:
 1. `subgraph CoreRouters["Hub-and-Spoke (:TopicRouter) Core Hubs"]` (6 hubs `ROUTES_TO` 14 canonical symbols).
-2. `subgraph LearnedShortcuts` (guarded, non-hub-spam `[:SEE_ALSO]` edges like `reduce.IsStronglyLumpable -> solve.Stationary`).
-3. `subgraph Provenance["Relate Tool-Call Provenance"]` (live `(Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Symbol)` trajectories).
+2. `subgraph Provenance["Relate Tool-Call Provenance"]` (live `(Session)-[:HAS_CALL]->(ToolCall)` trajectories).
+*(Note: `subgraph LearnedShortcuts` renders dynamically when `train-and-improve --apply-cypher` adds experimental `[:SEE_ALSO]` shortcuts; hub-spam shortcuts were pruned in Path 2.1).*
 
 ---
 
@@ -106,7 +107,7 @@ Valid Mermaid flowchart rendering:
 ```sh
 make web
 ```
-- Starts Google ADK-Go Web API and visual turn-by-turn chat interface at `http://localhost:8080`.
+- Starts Google ADK-Go Web API (`http://localhost:8080/api`) and visual turn-by-turn chat interface at `http://localhost:8080/ui/`.
 
 ---
 
@@ -131,7 +132,7 @@ You have full authorization to state these exact, empirically verified figures:
 3. **Phase Transition Finding**:
    - Initial curriculum-only graph mutations hit a **60–65% ceiling** because tooling/boilerplate friction dominated (`suggest_tool: 0.95`).
    - Adding Relate `(:Fact)` nodes + deterministic sandbox scaffolding collapsed boilerplate errors to **0** (`suggest_tool` fell `0.95 → 0.39`), making **`suggest_graph` (`0.78`) the #1 optimization lever**.
-   - Reorganizing Relate into **Hub-and-Spoke `(:TopicRouter)` hubs + `(:Fact)` pitfalls + `prune`** drove holdout from **60% → 90.0%**.
+   - Through **Offline Trace-Guided Graph Refinement**, analyzing session logs in `data/provenance.rl` to prune bottleneck edges and reorganize Relate into **Hub-and-Spoke `(:TopicRouter)` hubs + `(:Fact)` pitfalls** drove holdout from **60% → 90.0%**.
 
 ---
 
