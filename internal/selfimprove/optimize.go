@@ -602,6 +602,11 @@ func computeEntitySuggestions(entitySequences [][]string, opts AnalyzeOptions) (
 		if len(out) >= opts.TopK {
 			break
 		}
+		// Prune generic constructor hub-star spam (every chain calls NewKernel).
+		if it.to == "urn:markov:sym:markov.NewKernel" {
+			filteredCount++
+			continue
+		}
 		if outDegree[it.from] >= opts.MaxShortcutsPerNode {
 			filteredCount++
 			continue

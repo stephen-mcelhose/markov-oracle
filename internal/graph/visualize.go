@@ -21,6 +21,19 @@ func ExportTopologyMermaid(dbPath, provenanceDBPath string) (string, error) {
 	var b strings.Builder
 	b.WriteString("flowchart LR\n")
 
+	routers, _ := ListTopicRouters(dbPath)
+	if len(routers) > 0 {
+		b.WriteString("  subgraph CoreRouters[\"Hub-and-Spoke (:TopicRouter) Core Hubs\"]\n")
+		for _, rt := range routers {
+			rid := mermaidID(rt.ID)
+			fmt.Fprintf(&b, "    %s{{%q}}\n", rid, "Hub: "+rt.Name)
+			for _, sym := range rt.Symbols {
+				fmt.Fprintf(&b, "    %s -->|ROUTES_TO| %s[%q]\n", rid, mermaidID(sym), shortURN(sym))
+			}
+		}
+		b.WriteString("  end\n")
+	}
+
 	if len(shortcuts) > 0 {
 		sort.Slice(shortcuts, func(i, j int) bool {
 			if shortcuts[i].Weight != shortcuts[j].Weight {
@@ -69,7 +82,7 @@ func ExportTopologyMermaid(dbPath, provenanceDBPath string) (string, error) {
 		}
 	}
 
-	if len(shortcuts) == 0 && strings.TrimSpace(provenanceDBPath) == "" {
+	if len(routers) == 0 && len(shortcuts) == 0 && strings.TrimSpace(provenanceDBPath) == "" {
 		b.WriteString("  Empty[\"No learned [:SEE_ALSO] shortcuts yet — run train-and-improve --apply-cypher\"]\n")
 	}
 	return b.String(), nil

@@ -1,0 +1,394 @@
+{
+  "$schema": "../../evals/benchmark.schema.json",
+  "created_at": "2026-12-05T19:00:00Z",
+  "dataset_id": "markov-oracle-novel-web-10",
+  "description": "10 novel out-of-distribution Markov chain problems curated from authoritative web literature (Wikipedia, Kemeny \u0026 Snell, Courtois NCD, PageRank, Ehrenfest, Gambler's Ruin) with ground truth computed via github.com/stephen-mcelhose/markov.",
+  "ground_truth_provenance": {
+    "generator": "gen_novel_web.go",
+    "markov_module": "github.com/stephen-mcelhose/markov",
+    "markov_version": "local"
+  },
+  "samples": [
+    {
+      "id": "web_weather_ergodic_01",
+      "input": "Compute the stationary distribution of the classic 3-state Oz weather Markov chain (Kemeny \u0026 Snell: Rainy, Nice, Snowy) with rows [[0.5, 0.25, 0.25], [0.5, 0.0, 0.5], [0.25, 0.25, 0.5]] using solve.Stationary. Emit a WitnessPayload with kernel and stationary and verify with run_markov_go.",
+      "metadata": {
+        "category": "stationary",
+        "difficulty": "simple",
+        "expected_min_tools": 3,
+        "is_multi_step": false,
+        "split": "holdout",
+        "tags": [
+          "web:en.wikipedia.org/wiki/Markov_chain",
+          "kemeny-snell"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "witness": {
+          "stationary": [
+            0.4,
+            0.2,
+            0.4
+          ],
+          "tolerance": 0.001
+        }
+      }
+    },
+    {
+      "id": "web_ehrenfest_urn_02",
+      "input": "Compute the stationary distribution of the 4-state Ehrenfest diffusion urn model (N=3 balls, states 0..3) with rows [[0, 1, 0, 0], [0.3333333333333333, 0, 0.6666666666666666, 0], [0, 0.6666666666666666, 0, 0.3333333333333333], [0, 0, 1, 0]] using solve.Stationary. Emit a WitnessPayload with kernel and stationary and verify with run_markov_go.",
+      "metadata": {
+        "category": "stationary",
+        "difficulty": "simple",
+        "expected_min_tools": 3,
+        "is_multi_step": false,
+        "split": "holdout",
+        "tags": [
+          "web:en.wikipedia.org/wiki/Ehrenfest_model"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "witness": {
+          "stationary": [
+            0.125,
+            0.375,
+            0.375,
+            0.125
+          ],
+          "tolerance": 0.001
+        }
+      }
+    },
+    {
+      "id": "web_invalid_stochastic_03",
+      "input": "Check whether the 3x3 matrix [[0.5, 0.3, 0.25], [0.2, 0.5, 0.3], [0.1, 0.4, 0.5]] is a valid row-stochastic Kernel via markov.NewKernel. Name the exact sentinel error returned and emit a WitnessPayload with \"boolean\": false via run_markov_go.",
+      "metadata": {
+        "category": "stochasticity",
+        "difficulty": "simple",
+        "expected_min_tools": 3,
+        "is_multi_step": false,
+        "split": "holdout",
+        "tags": [
+          "web:pkg.go.dev/github.com/stephen-mcelhose/markov"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "ChainMatrix"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "NewKernel",
+          "ErrNotStochastic"
+        ],
+        "required_symbols": [
+          "markov.NewKernel"
+        ],
+        "witness": {
+          "boolean": false
+        }
+      }
+    },
+    {
+      "id": "web_gamblers_ruin_04",
+      "input": "For the 5-state Gambler's Ruin absorbing chain (p=0.4 win, q=0.6 lose, absorbing states 0 and 4, transient states [1, 2, 3]) with rows [[1, 0, 0, 0, 0], [0.6, 0, 0.4, 0, 0], [0, 0.6, 0, 0.4, 0], [0, 0, 0.6, 0, 0.4], [0, 0, 0, 0, 1]], compute the absorbing fundamental matrix N = (I - Q)^{-1} using solve.AbsorbingFundamental. Emit WitnessPayload with kernel, transient_submatrix, and fundamental and verify with run_markov_go.",
+      "metadata": {
+        "category": "fundamental",
+        "difficulty": "medium",
+        "expected_min_tools": 3,
+        "is_multi_step": true,
+        "split": "holdout",
+        "tags": [
+          "web:en.wikipedia.org/wiki/Absorbing_Markov_chain"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "TransitionTable",
+          "SteadyState"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "AbsorbingFundamental"
+        ],
+        "required_symbols": [
+          "solve.AbsorbingFundamental"
+        ],
+        "witness": {
+          "fundamental": [
+            [
+              1.4615384615384617,
+              0.7692307692307693,
+              0.3076923076923077
+            ],
+            [
+              1.153846153846154,
+              1.9230769230769231,
+              0.7692307692307693
+            ],
+            [
+              0.6923076923076922,
+              1.1538461538461537,
+              1.4615384615384615
+            ]
+          ],
+          "tolerance": 0.001
+        }
+      }
+    },
+    {
+      "id": "web_pagerank_teleport_05",
+      "input": "Compute the PageRank stationary distribution of the 4-node teleporting web graph (damping 0.85) with rows [[0.0375, 0.4625, 0.4625, 0.0375], [0.0375, 0.0375, 0.8875, 0.0375], [0.8875, 0.0375, 0.0375, 0.0375], [0.0375, 0.0375, 0.8875, 0.0375]] using solve.Stationary. Emit WitnessPayload with kernel and stationary and verify with run_markov_go.",
+      "metadata": {
+        "category": "stationary",
+        "difficulty": "medium",
+        "expected_min_tools": 3,
+        "is_multi_step": false,
+        "split": "holdout",
+        "tags": [
+          "web:en.wikipedia.org/wiki/PageRank"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "witness": {
+          "stationary": [
+            0.37252685132843416,
+            0.19582391181458453,
+            0.3941492368569814,
+            0.037500000000000006
+          ],
+          "tolerance": 0.001
+        }
+      }
+    },
+    {
+      "id": "web_cycle_lumpable_06",
+      "input": "Check whether the lazy symmetric random walk on the 4-cycle C4 with rows [[0.2, 0.4, 0.0, 0.4], [0.4, 0.2, 0.4, 0.0], [0.0, 0.4, 0.2, 0.4], [0.4, 0.0, 0.4, 0.2]] is strongly lumpable under antipodal partition [[0,2],[1,3]] using reduce.IsStronglyLumpable, lump it with reduce.Lump, and compute the lumped stationary distribution with solve.Stationary. Emit WitnessPayload with kernel, partition, boolean, lumped_kernel, stationary, and lumped_stationary and verify with run_markov_go.",
+      "metadata": {
+        "category": "lumpability",
+        "difficulty": "medium",
+        "expected_min_tools": 3,
+        "is_multi_step": true,
+        "split": "holdout",
+        "tags": [
+          "web:mathworld.wolfram.com/MarkovChain.html"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "MergeStates",
+          "CollapseKernel",
+          "SteadyState"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "IsStronglyLumpable",
+          "Lump"
+        ],
+        "required_symbols": [
+          "reduce.IsStronglyLumpable",
+          "reduce.Lump"
+        ],
+        "witness": {
+          "boolean": true,
+          "lumped_stationary": [
+            0.5,
+            0.5
+          ],
+          "tolerance": 0.001
+        }
+      }
+    },
+    {
+      "id": "web_service_mfpt_07",
+      "input": "For the 4-state service reliability chain (0=Healthy, 1=Degraded, 2=CircuitOpen, 3=Rebooting) with rows [[0.85, 0.15, 0.0, 0.0], [0.30, 0.40, 0.30, 0.0], [0.0, 0.10, 0.50, 0.40], [0.70, 0.20, 0.0, 0.10]], compute the Mean First-Passage Time (MFPT) to Healthy (target state 0) using solve.MFPTToTarget. Emit WitnessPayload with kernel and mfpt and verify with run_markov_go.",
+      "metadata": {
+        "category": "mfpt",
+        "difficulty": "medium",
+        "expected_min_tools": 3,
+        "is_multi_step": false,
+        "split": "holdout",
+        "tags": [
+          "web:pkg.go.dev/github.com/stephen-mcelhose/markov"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "HittingTime",
+          "TransitionTable"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "MFPTToTarget"
+        ],
+        "required_symbols": [
+          "solve.MFPTToTarget"
+        ],
+        "witness": {
+          "mfpt": [
+            0,
+            3.8356164383561646,
+            4.337899543378996,
+            1.9634703196347034
+          ],
+          "tolerance": 0.001
+        }
+      }
+    },
+    {
+      "id": "web_courtois_ncd_08",
+      "input": "Compute the stationary distribution of the Courtois-style nearly-completely-decomposable 6-state chain (two 3-state subsystems coupled by eps=1e-10) with rows [[0.6, 0.3, 0.1, 0, 0, 0], [0.2, 0.5, 0.3, 0, 0, 0], [0.1, 0.4, 0.5 - 1e-10, 1e-10, 0, 0], [0, 0, 2e-10, 0.4 - 2e-10, 0.4, 0.2], [0, 0, 0, 0.3, 0.5, 0.2], [0, 0, 0, 0.1, 0.3, 0.6]] using solve.Stationary (GTH). Emit WitnessPayload with kernel and stationary and verify with run_markov_go.",
+      "metadata": {
+        "category": "gth",
+        "difficulty": "hard",
+        "expected_min_tools": 3,
+        "is_multi_step": false,
+        "split": "holdout",
+        "tags": [
+          "web:arxiv.org",
+          "courtois-ncd",
+          "gth"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector",
+          "TransitionTable"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "Stationary"
+        ],
+        "required_symbols": [
+          "solve.Stationary"
+        ],
+        "witness": {
+          "stationary": [
+            0.1780821917808219,
+            0.2602739726027397,
+            0.19178082191780818,
+            0.09589041095890409,
+            0.1506849315068493,
+            0.1232876712328767
+          ],
+          "tolerance": 0.001
+        }
+      }
+    },
+    {
+      "id": "web_schur_reliability_09",
+      "input": "For the 5-state reliability chain with rows [[0.5, 0.2, 0.2, 0.1, 0.0], [0.2, 0.4, 0.2, 0.1, 0.1], [0.1, 0.2, 0.3, 0.2, 0.2], [0.1, 0.1, 0.2, 0.4, 0.2], [0.0, 0.2, 0.2, 0.2, 0.4]], compute the Schur complement trace via reduce.Trace sequentially onto [0,1,2,3] and then onto [0,1], and verify the Tower Law against tracing directly onto [0,1]. Emit WitnessPayload with kernel, traced_kernel, double_traced_kernel, and direct_traced_kernel and verify with run_markov_go.",
+      "metadata": {
+        "category": "schur_trace",
+        "difficulty": "hard",
+        "expected_min_tools": 3,
+        "is_multi_step": true,
+        "split": "holdout",
+        "tags": [
+          "web:arxiv.org",
+          "schur-complement",
+          "tower-law"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "SliceKernel",
+          "Subchain",
+          "FilteredKernel"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "Trace"
+        ],
+        "required_symbols": [
+          "reduce.Trace"
+        ],
+        "witness": {
+          "tolerance": 0.001,
+          "traced_kernel": [
+            [
+              0.59375,
+              0.4062500000000001
+            ],
+            [
+              0.31500000000000006,
+              0.685
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "web_reducible_absorbing_10",
+      "input": "Analyze the reducible 5-state chain with rows [[0.7, 0.3, 0, 0, 0], [0.4, 0.6, 0, 0, 0], [0, 0, 0.5, 0.5, 0], [0, 0, 0.2, 0.8, 0], [0.2, 0.2, 0.2, 0.2, 0.2]] using solve.ClassifyStates to count closed recurrent classes and confirm that solve.Stationary returns ErrSingularOperator. Emit WitnessPayload with kernel and scalar set to the number of closed recurrent classes (2) and verify with run_markov_go.",
+      "metadata": {
+        "category": "reducible",
+        "difficulty": "hard",
+        "expected_min_tools": 3,
+        "is_multi_step": true,
+        "split": "holdout",
+        "tags": [
+          "web:en.wikipedia.org/wiki/Markov_chain"
+        ]
+      },
+      "target": {
+        "forbidden_anti_terms": [
+          "SteadyState",
+          "EquilibriumVector"
+        ],
+        "require_code_verified": true,
+        "required_answer_substrings": [
+          "ClassifyStates",
+          "ErrSingularOperator"
+        ],
+        "required_symbols": [
+          "solve.ClassifyStates",
+          "solve.Stationary"
+        ],
+        "witness": {
+          "scalar": 2,
+          "tolerance": 0.001
+        }
+      }
+    }
+  ],
+  "schema_version": "1.0.0"
+}

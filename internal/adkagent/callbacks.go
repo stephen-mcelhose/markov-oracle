@@ -19,6 +19,8 @@ const (
 	DefaultMaxToolCalls = 12
 	// DefaultMaxRunRetries caps sandbox run_markov_go attempts per invocation.
 	DefaultMaxRunRetries = 4
+	// DefaultMaxTraverseCalls caps traverse_math_graph calls per invocation to prevent search loops.
+	DefaultMaxTraverseCalls = 4
 )
 
 // GuardrailConfig tunes deterministic ADK callbacks enforced around tool and
@@ -28,6 +30,8 @@ type GuardrailConfig struct {
 	MaxToolCalls int
 	// MaxRunRetries caps run_markov_go calls per invocation (<= 0 uses DefaultMaxRunRetries).
 	MaxRunRetries int
+	// MaxTraverseCalls caps traverse_math_graph calls per invocation (<= 0 uses DefaultMaxTraverseCalls).
+	MaxTraverseCalls int
 	// RequireTraverseBeforeRun blocks run_markov_go until traverse_math_graph has
 	// executed at least once in the current invocation.
 	RequireTraverseBeforeRun bool
@@ -36,6 +40,7 @@ type GuardrailConfig struct {
 type invocationTracker struct {
 	totalCalls      int
 	runCalls        int
+	traverseCalls   int
 	traversed       bool
 	runAttempted    bool
 	lastRunVerified bool
@@ -57,6 +62,9 @@ func newGuardrailState(cfg GuardrailConfig, svc *tools.Service) *guardrailState 
 	}
 	if cfg.MaxRunRetries <= 0 {
 		cfg.MaxRunRetries = DefaultMaxRunRetries
+	}
+	if cfg.MaxTraverseCalls <= 0 {
+		cfg.MaxTraverseCalls = DefaultMaxTraverseCalls
 	}
 	return &guardrailState{
 		cfg:     cfg,
@@ -132,6 +140,18 @@ func (g *guardrailState) beforeToolCallback() llmagent.BeforeToolCallback {
 		toolName := ""
 		if tl != nil {
 			toolName = tl.Name()
+		}
+
+		if toolName == ToolTraverseMathGraph {
+			if tr.traverseCalls >= g.cfg.MaxTraverseCalls {
+				return map[string]any{
+					"error": fmt.Sprintf(
+						"guardrail: exceeded max traverse_math_graph calls (%d) for this turn; proceed directly to check_invariants or run_markov_go with the symbols already discovered",
+						g.cfg.MaxTraverseCalls,
+					),
+				}, nil
+			}
+			tr.traverseCalls++
 		}
 
 		if toolName == ToolRunMarkovGo {

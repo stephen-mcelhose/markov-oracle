@@ -682,3 +682,97 @@ func makeRange(n int) []int {
 	}
 	return out
 }
+
+func TestEvaluate_MFPTAndNegativeWitnesses(t *testing.T) {
+	fVal := false
+	sc2 := 2.0
+
+	type testCase struct {
+		name         string
+		invariantIDs []string
+		witness      *verify.WitnessPayload
+		wantStatus   verify.InvariantStatus
+	}
+
+	testCases := []testCase{
+		{
+			name:         "MUST pass MFPT_First_Step_Equation on exact 2-state chain MFPT",
+			invariantIDs: []string{"urn:markov:inv:solve.MFPTToTarget.Absorbing_Fundamental_Equivalence"},
+			witness: &verify.WitnessPayload{
+				Kernel: [][]float64{{0.5, 0.5}, {0.2, 0.8}},
+				MFPT:   []float64{2.0, 0.0},
+			},
+			wantStatus: verify.StatusPass,
+		},
+		{
+			name:         "MUST fail MFPT_First_Step_Equation on forged MFPT vector",
+			invariantIDs: []string{"mfpt_first_step_equation"},
+			witness: &verify.WitnessPayload{
+				Kernel: [][]float64{{0.5, 0.5}, {0.2, 0.8}},
+				MFPT:   []float64{9.0, 0.0},
+			},
+			wantStatus: verify.StatusFail,
+		},
+		{
+			name:         "MUST pass Left_Eigenvector_Fixed_Point on proven 2-class reducible chain witness",
+			invariantIDs: []string{"Left_Eigenvector_Fixed_Point"},
+			witness: &verify.WitnessPayload{
+				Kernel: [][]float64{
+					{1, 0, 0, 0},
+					{0, 0.5, 0.5, 0},
+					{0, 0.3, 0.7, 0},
+					{0.25, 0.25, 0.25, 0.25},
+				},
+				Scalar: &sc2,
+			},
+			wantStatus: verify.StatusPass,
+		},
+		{
+			name:         "MUST fail Left_Eigenvector_Fixed_Point when irreducible chain falsely claims 2 recurrent classes",
+			invariantIDs: []string{"Left_Eigenvector_Fixed_Point"},
+			witness: &verify.WitnessPayload{
+				Kernel: [][]float64{{0.5, 0.5}, {0.5, 0.5}},
+				Scalar: &sc2,
+			},
+			wantStatus: verify.StatusFail,
+		},
+		{
+			name:         "MUST pass Strong_Lumpability_Residual when boolean=false on genuinely non-lumpable partition",
+			invariantIDs: []string{"Strong_Lumpability_Residual"},
+			witness: &verify.WitnessPayload{
+				Kernel: [][]float64{
+					{0.8, 0.1, 0.1, 0.0},
+					{0.1, 0.2, 0.5, 0.2},
+					{0.2, 0.2, 0.3, 0.3},
+					{0.2, 0.2, 0.3, 0.3},
+				},
+				Partition: [][]int{{0, 1}, {2, 3}},
+				Boolean:   &fVal,
+			},
+			wantStatus: verify.StatusPass,
+		},
+		{
+			name:         "MUST fail Strong_Lumpability_Residual when boolean=false on strongly lumpable partition",
+			invariantIDs: []string{"Strong_Lumpability_Residual"},
+			witness: &verify.WitnessPayload{
+				Kernel: [][]float64{
+					{0.4, 0.2, 0.2, 0.2},
+					{0.3, 0.3, 0.1, 0.3},
+					{0.1, 0.1, 0.5, 0.3},
+					{0.2, 0.0, 0.4, 0.4},
+				},
+				Partition: [][]int{{0, 1}, {2, 3}},
+				Boolean:   &fVal,
+			},
+			wantStatus: verify.StatusFail,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			verdicts := verify.Evaluate(tc.invariantIDs, tc.witness)
+			require.Len(t, verdicts, 1)
+			require.Equal(t, tc.wantStatus, verdicts[0].Status, "message: %s", verdicts[0].Message)
+		})
+	}
+}

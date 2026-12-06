@@ -57,18 +57,25 @@ Executes real Go code against `../markov` and verifies both golden proofs and ad
   5. Mutating Cypher (`CREATE`) rejected with `ErrReadOnly`.
 
 ### 3.4 Suite 4: Transport Parity (`TestEval_TransportParity`)
-Verifies that `internal/tools.Service`, `internal/adkagent`, and `internal/mcpserver` expose identical core tool sets (`traverse_math_graph`, `check_invariants`, `run_markov_go`, `web_fetch`) and produce matching symbol contracts and verified verdicts for the same inputs.
+Verifies that `internal/tools.Service`, `internal/adkagent`, and `internal/mcpserver` expose identical core tool sets (`traverse_math_graph`, `check_invariants`, `run_markov_go`, `web_fetch`, `inspect_self_and_optimize`) and produce matching symbol contracts and verified verdicts for the same inputs.
 
-### 3.5 Suite 5: Live LLM Agent Evals (`evals/live_cases.json`, `TestEvalLive_GeminiAgent`)
+### 3.5 Suite 5: Live LLM Agent Evals & Multi-Tier Benchmarks (`evals/benchmark_100.json`, `evals/live_cases.json`, `TestEvalLive_GeminiAgent`)
 Runs multi-turn natural-language stochastic modeling prompts through `adkagent.New` + `runner.New` against a live Gemini model and real `data/markov.rl` + `sandbox.Runner`.
 Each case is graded on:
 - `ToolOrderOK`: `traverse_math_graph` invoked before any `run_markov_go` call.
 - `SymbolsMatched`: required `markov` symbols queried or referenced.
 - `VerifiedOK`: `run_markov_go` achieved `verified: true` when code execution is required.
-- `WitnessMatchOK`: Ground-truth numerical equality and epsilon bounds on emitted `WitnessPayload` matrices and vectors (e.g. stationary distribution $\pi$, lumped matrices, partitions).
+- `WitnessMatchOK`: Ground-truth numerical equality and epsilon bounds on emitted `WitnessPayload` matrices and vectors (e.g. stationary distribution $\pi$, lumped matrices, partitions, MFPT vectors, reducible scalar class counts).
 - `AntiTermClean`: zero `CONTEXT.md` `_Avoid_` anti-terms in the final response.
 - `KeywordsMatched`: required error sentinels or theorem identifiers grounded in the answer.
 - `MultiTrial`: Supports Pass@k and Pass^k multi-trial reliability evaluation.
+
+### 3.6 Suite 6: Hub-and-Spoke Relate Topology & Self-Improvement Evals (`internal/graph`, `internal/selfimprove`)
+Verifies Relate-native topology and optimization contracts:
+- 6 `(:TopicRouter)` core hubs route entry queries directly to canonical symbols (`[:ROUTES_TO]`).
+- Symbol-scoped `(:Fact)` nodes (`[:APPLIES_TO]`) surface operational pitfalls, idioms, and witness contracts on demand.
+- Cross-session tool provenance `(Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Symbol)` persists into `data/provenance.rl` and exports via `ExportTopologyMermaid`.
+- `solve.MFPTToTarget` and `solve.MFPTDelta` compute empirical baseline MFPT and rank graph/workflow optimizations while hub-spam `prune` suppresses generic constructor noise.
 
 ## 4. Manual & Operational Smoke Checks
 

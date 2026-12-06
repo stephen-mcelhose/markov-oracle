@@ -117,3 +117,66 @@ func TestApplyShortcutSuggestions(t *testing.T) {
 	require.Contains(t, diagram, "sym:solve.Stationary")
 	require.Contains(t, diagram, "sym:reduce.Lump")
 }
+
+func TestApplyOperationalFactsAndTopicRouters(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "facts_routers.rl")
+	db, err := relate.Open(dbPath)
+	require.NoError(t, err)
+	conn, err := db.Connect()
+	require.NoError(t, err)
+	_, err = conn.Query("CREATE (:Symbol {id: 'urn:markov:sym:solve.Stationary', name: 'Stationary', qualified_name: 'solve.Stationary'})")
+	require.NoError(t, err)
+	_, err = conn.Query("CREATE (:Symbol {id: 'urn:markov:sym:reduce.Lump', name: 'Lump', qualified_name: 'reduce.Lump'})")
+	require.NoError(t, err)
+	conn.Close()
+	db.Close()
+
+	factsApplied, err := graph.ApplyOperationalFacts(dbPath, []graph.OperationalFact{
+		{
+			ID:        "urn:markov:fact:test:tol",
+			SymbolURN: "urn:markov:sym:solve.Stationary",
+			Kind:      "pitfall",
+			Text:      "Use tol strictly smaller than eps.",
+			Evidence:  "unit-test",
+		},
+	})
+	require.NoError(t, err)
+	require.Equal(t, 1, factsApplied)
+
+	routersApplied, err := graph.ApplyTopicRouters(dbPath, []graph.TopicRouter{
+		{
+			ID:       "urn:markov:router:test_lump",
+			Name:     "Test Lumpability Hub",
+			Keywords: "kemeny snell quotient",
+			Symbols:  []string{"urn:markov:sym:reduce.Lump"},
+		},
+	})
+	require.NoError(t, err)
+	require.Equal(t, 1, routersApplied)
+
+	routers, err := graph.ListTopicRouters(dbPath)
+	require.NoError(t, err)
+	require.Len(t, routers, 1)
+	require.Equal(t, "Test Lumpability Hub", routers[0].Name)
+
+	ro, err := graph.OpenReadOnly(dbPath)
+	require.NoError(t, err)
+	defer ro.Close()
+
+	card, err := ro.OperatorContext("urn:markov:sym:solve.Stationary")
+	require.NoError(t, err)
+	require.Len(t, card.Facts, 1)
+	require.Equal(t, "pitfall", card.Facts[0].Kind)
+
+	found, err := ro.FindOperators("kemeny snell", 5)
+	require.NoError(t, err)
+	require.NotEmpty(t, found)
+	require.Equal(t, "urn:markov:sym:reduce.Lump", found[0].ID)
+	require.Contains(t, found[0].MatchSource, "router:")
+
+	diagram, err := graph.ExportTopologyMermaid(dbPath, "")
+	require.NoError(t, err)
+	require.Contains(t, diagram, "ROUTES_TO")
+	require.Contains(t, diagram, "Hub: Test Lumpability Hub")
+	require.NotContains(t, diagram, "No learned [:SEE_ALSO] shortcuts yet")
+}

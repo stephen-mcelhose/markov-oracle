@@ -1,0 +1,73 @@
+flowchart LR
+  subgraph CoreRouters["Hub-and-Spoke (:TopicRouter) Core Hubs"]
+    n_urn_markov_router_stationary{{"Hub: Stationary & GTH"}}
+    n_urn_markov_router_stationary -->|ROUTES_TO| n_urn_markov_sym_markov_NewKernel["sym:markov.NewKernel"]
+    n_urn_markov_router_stationary -->|ROUTES_TO| n_urn_markov_sym_solve_Stationary["sym:solve.Stationary"]
+    n_urn_markov_router_lumpability{{"Hub: Spatial Quotienting & Lumpability"}}
+    n_urn_markov_router_lumpability -->|ROUTES_TO| n_urn_markov_sym_solve_Stationary["sym:solve.Stationary"]
+    n_urn_markov_router_lumpability -->|ROUTES_TO| n_urn_markov_sym_reduce_CoarsestPartition["sym:reduce.CoarsestPartition"]
+    n_urn_markov_router_lumpability -->|ROUTES_TO| n_urn_markov_sym_reduce_Lump["sym:reduce.Lump"]
+    n_urn_markov_router_lumpability -->|ROUTES_TO| n_urn_markov_sym_reduce_IsStronglyLumpable["sym:reduce.IsStronglyLumpable"]
+    n_urn_markov_router_censoring{{"Hub: Schur Complement & Temporal Censoring"}}
+    n_urn_markov_router_censoring -->|ROUTES_TO| n_urn_markov_sym_markov_NewKernel["sym:markov.NewKernel"]
+    n_urn_markov_router_censoring -->|ROUTES_TO| n_urn_markov_sym_reduce_Trace["sym:reduce.Trace"]
+    n_urn_markov_router_absorbing{{"Hub: Absorbing Chains & MFPT"}}
+    n_urn_markov_router_absorbing -->|ROUTES_TO| n_urn_markov_sym_solve_MFPTDelta["sym:solve.MFPTDelta"]
+    n_urn_markov_router_absorbing -->|ROUTES_TO| n_urn_markov_sym_solve_MFPTToTarget["sym:solve.MFPTToTarget"]
+    n_urn_markov_router_absorbing -->|ROUTES_TO| n_urn_markov_sym_solve_AbsorbingFundamental["sym:solve.AbsorbingFundamental"]
+    n_urn_markov_router_ergodicity{{"Hub: Communicating Classes & Reducibility"}}
+    n_urn_markov_router_ergodicity -->|ROUTES_TO| n_urn_markov_sym_solve_Stationary["sym:solve.Stationary"]
+    n_urn_markov_router_ergodicity -->|ROUTES_TO| n_urn_markov_sym_solve_ClassifyStates["sym:solve.ClassifyStates"]
+    n_urn_markov_router_validation{{"Hub: Kernel Validation & Contracts"}}
+    n_urn_markov_router_validation -->|ROUTES_TO| n_urn_markov_sym_markov_NewKernel["sym:markov.NewKernel"]
+  end
+  subgraph Provenance["Relate Tool-Call Provenance"]
+    n_sess_023d3e9e_d53e_4aa3_aed3_3f82afc612fa(["023d3e9e-d53e-4aa3-aed3-3f82afc612fa"])
+    n_sess_023d3e9e_d53e_4aa3_aed3_3f82afc612fa --> n_call_023d3e9e_d53e_4aa3_aed3_3f82afc612fa_1["1:traverse_math_graph (committed)"]
+    n_sess_023d3e9e_d53e_4aa3_aed3_3f82afc612fa --> n_call_023d3e9e_d53e_4aa3_aed3_3f82afc612fa_2["2:check_invariants (committed)"]
+    n_sess_023d3e9e_d53e_4aa3_aed3_3f82afc612fa --> n_call_023d3e9e_d53e_4aa3_aed3_3f82afc612fa_3["3:run_markov_go (error)"]
+    n_sess_023d3e9e_d53e_4aa3_aed3_3f82afc612fa --> n_call_023d3e9e_d53e_4aa3_aed3_3f82afc612fa_4["4:run_markov_go (verified)"]
+    n_sess_0b937e23_0ee8_4843_81df_aed71a0339b0(["0b937e23-0ee8-4843-81df-aed71a0339b0"])
+    n_sess_0b937e23_0ee8_4843_81df_aed71a0339b0 --> n_call_0b937e23_0ee8_4843_81df_aed71a0339b0_1["1:traverse_math_graph (committed)"]
+    n_sess_0b937e23_0ee8_4843_81df_aed71a0339b0 --> n_call_0b937e23_0ee8_4843_81df_aed71a0339b0_2["2:run_markov_go (error)"]
+    n_sess_0b937e23_0ee8_4843_81df_aed71a0339b0 --> n_call_0b937e23_0ee8_4843_81df_aed71a0339b0_3["3:run_markov_go (error)"]
+    n_sess_0b937e23_0ee8_4843_81df_aed71a0339b0 --> n_call_0b937e23_0ee8_4843_81df_aed71a0339b0_4["4:run_markov_go (verified)"]
+    n_sess_1157cedd_6a38_4378_93bd_16321807a419(["1157cedd-6a38-4378-93bd-16321807a419"])
+    n_sess_1157cedd_6a38_4378_93bd_16321807a419 --> n_call_1157cedd_6a38_4378_93bd_16321807a419_1["1:traverse_math_graph (committed)"]
+    n_sess_33e987d2_4b86_4298_86f6_01642ee521e8(["33e987d2-4b86-4298-86f6-01642ee521e8"])
+    n_sess_33e987d2_4b86_4298_86f6_01642ee521e8 --> n_call_33e987d2_4b86_4298_86f6_01642ee521e8_1["1:traverse_math_graph (committed)"]
+    n_sess_33e987d2_4b86_4298_86f6_01642ee521e8 --> n_call_33e987d2_4b86_4298_86f6_01642ee521e8_2["2:check_invariants (committed)"]
+    n_sess_33e987d2_4b86_4298_86f6_01642ee521e8 --> n_call_33e987d2_4b86_4298_86f6_01642ee521e8_3["3:run_markov_go (error)"]
+    n_sess_33e987d2_4b86_4298_86f6_01642ee521e8 --> n_call_33e987d2_4b86_4298_86f6_01642ee521e8_4["4:run_markov_go (error)"]
+    n_sess_33e987d2_4b86_4298_86f6_01642ee521e8 --> n_call_33e987d2_4b86_4298_86f6_01642ee521e8_5["5:run_markov_go (verified)"]
+    n_sess_37c094ff_1371_436f_a50a_5cd101572965(["37c094ff-1371-436f-a50a-5cd101572965"])
+    n_sess_37c094ff_1371_436f_a50a_5cd101572965 --> n_call_37c094ff_1371_436f_a50a_5cd101572965_1["1:traverse_math_graph (committed)"]
+    n_sess_3917f063_ae3b_4517_bfbf_4d8b15d9e904(["3917f063-ae3b-4517-bfbf-4d8b15d9e904"])
+    n_sess_3917f063_ae3b_4517_bfbf_4d8b15d9e904 --> n_call_3917f063_ae3b_4517_bfbf_4d8b15d9e904_1["1:traverse_math_graph (committed)"]
+    n_sess_3917f063_ae3b_4517_bfbf_4d8b15d9e904 --> n_call_3917f063_ae3b_4517_bfbf_4d8b15d9e904_2["2:check_invariants (committed)"]
+    n_sess_3917f063_ae3b_4517_bfbf_4d8b15d9e904 --> n_call_3917f063_ae3b_4517_bfbf_4d8b15d9e904_3["3:run_markov_go (verified)"]
+    n_sess_53c1bd14_8ee0_4c9d_b29a_af2e5bd7f8c1(["53c1bd14-8ee0-4c9d-b29a-af2e5bd7f8c1"])
+    n_sess_53c1bd14_8ee0_4c9d_b29a_af2e5bd7f8c1 --> n_call_53c1bd14_8ee0_4c9d_b29a_af2e5bd7f8c1_1["1:traverse_math_graph (committed)"]
+    n_sess_53c1bd14_8ee0_4c9d_b29a_af2e5bd7f8c1 --> n_call_53c1bd14_8ee0_4c9d_b29a_af2e5bd7f8c1_2["2:traverse_math_graph (committed)"]
+    n_sess_53c1bd14_8ee0_4c9d_b29a_af2e5bd7f8c1 --> n_call_53c1bd14_8ee0_4c9d_b29a_af2e5bd7f8c1_3["3:check_invariants (committed)"]
+    n_sess_53c1bd14_8ee0_4c9d_b29a_af2e5bd7f8c1 --> n_call_53c1bd14_8ee0_4c9d_b29a_af2e5bd7f8c1_4["4:run_markov_go (verified)"]
+    n_sess_66c41723_4ca8_4365_b490_f1af699eda18(["66c41723-4ca8-4365-b490-f1af699eda18"])
+    n_sess_66c41723_4ca8_4365_b490_f1af699eda18 --> n_call_66c41723_4ca8_4365_b490_f1af699eda18_1["1:traverse_math_graph (committed)"]
+    n_sess_66c41723_4ca8_4365_b490_f1af699eda18 --> n_call_66c41723_4ca8_4365_b490_f1af699eda18_2["2:traverse_math_graph (committed)"]
+    n_sess_66c41723_4ca8_4365_b490_f1af699eda18 --> n_call_66c41723_4ca8_4365_b490_f1af699eda18_3["3:traverse_math_graph (committed)"]
+    n_sess_66c41723_4ca8_4365_b490_f1af699eda18 --> n_call_66c41723_4ca8_4365_b490_f1af699eda18_4["4:check_invariants (committed)"]
+    n_sess_66c41723_4ca8_4365_b490_f1af699eda18 --> n_call_66c41723_4ca8_4365_b490_f1af699eda18_5["5:run_markov_go (error)"]
+    n_sess_66c41723_4ca8_4365_b490_f1af699eda18 --> n_call_66c41723_4ca8_4365_b490_f1af699eda18_6["6:traverse_math_graph (committed)"]
+    n_sess_66c41723_4ca8_4365_b490_f1af699eda18 --> n_call_66c41723_4ca8_4365_b490_f1af699eda18_7["7:run_markov_go (error)"]
+    n_sess_66c41723_4ca8_4365_b490_f1af699eda18 --> n_call_66c41723_4ca8_4365_b490_f1af699eda18_8["8:run_markov_go (verified)"]
+    n_sess_968c6e6d_19ff_492b_a14a_2bc81c362fe2(["968c6e6d-19ff-492b-a14a-2bc81c362fe2"])
+    n_sess_968c6e6d_19ff_492b_a14a_2bc81c362fe2 --> n_call_968c6e6d_19ff_492b_a14a_2bc81c362fe2_1["1:traverse_math_graph (committed)"]
+    n_sess_968c6e6d_19ff_492b_a14a_2bc81c362fe2 --> n_call_968c6e6d_19ff_492b_a14a_2bc81c362fe2_2["2:traverse_math_graph (committed)"]
+    n_sess_968c6e6d_19ff_492b_a14a_2bc81c362fe2 --> n_call_968c6e6d_19ff_492b_a14a_2bc81c362fe2_3["3:traverse_math_graph (committed)"]
+    n_sess_968c6e6d_19ff_492b_a14a_2bc81c362fe2 --> n_call_968c6e6d_19ff_492b_a14a_2bc81c362fe2_4["4:check_invariants (committed)"]
+    n_sess_968c6e6d_19ff_492b_a14a_2bc81c362fe2 --> n_call_968c6e6d_19ff_492b_a14a_2bc81c362fe2_5["5:run_markov_go (verified)"]
+    n_sess_a0446127_764d_48c1_b09c_1cac255b5421(["a0446127-764d-48c1-b09c-1cac255b5421"])
+    n_sess_a0446127_764d_48c1_b09c_1cac255b5421 --> n_call_a0446127_764d_48c1_b09c_1cac255b5421_1["1:traverse_math_graph (committed)"]
+    n_sess_a0446127_764d_48c1_b09c_1cac255b5421 --> n_call_a0446127_764d_48c1_b09c_1cac255b5421_2["2:check_invariants (committed)"]
+    n_sess_a0446127_764d_48c1_b09c_1cac255b5421 --> n_call_a0446127_764d_48c1_b09c_1cac255b5421_3["3:run_markov_go (verified)"]
+  end

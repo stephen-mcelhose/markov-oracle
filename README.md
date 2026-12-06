@@ -1,175 +1,138 @@
+# Markov-Oracle
 
-# Inspiration
+**A self-optimizing neuro-symbolic Markov chain assistant backed by embedded RelateDB single-file graphs — turning LLM numerical hallucinations into proof-carrying Go verification, and demonstrating empirically that once tooling friction stabilizes, the optimal lever for improving an AI agent converges to optimizing its knowledge graph.**
 
-Large Language Models are surprisingly fragile when writing scientific and mathematical software. If you ask an AI coding assistant to find the steady-state distribution of a nearly-disconnected Markov chain, it will almost always generate standard LU decomposition code—leading to catastrophic numerical cancellation and silently wrong answers. Vector RAG doesn't fix this because mathematical correctness isn't about keyword similarity; it's about strict preconditions, domain constraints, and algebraic invariants.
-While building markov—a finite-state Markov chain solver and model-reduction library in Go—we designed an executable, W3C SHACL-validated JSON-LD knowledge graph (surface.jsonld) that maps every Go operator to its formal LaTeX definitions, domain preconditions (req), sentinel error contracts (err), literature citations (src), and algebraic theorems (⊢). We realized that loading this formal specification into Relate (Neo4j’s embedded graph database) would give an AI agent a local, sub-millisecond mathematical brain.
+> **Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/) ("Context, connected").**
+> - **90.0% (18/20)** verified pass rate on unseen holdout benchmark (**100% on Hard**, **100% ground-truth witness accuracy**, **0% anti-term leaks**, **-38.5% MFPT**).
+> - **80.0% (8/10) full pass / 100% (10/10) sandbox verified** on 10 out-of-distribution web-sourced textbook Markov problems (Ehrenfest urn, Gambler's Ruin, PageRank, Courtois NCD $\varepsilon=10^{-10}$).
 
-see: https://github.com/stephen-mcelhose/markov
+---
 
-# What It Does
+## Use case
 
-Markov-Oracle is a neuro-symbolic math and coding assistant powered by an embedded Relate graph database and a "Bring Your Own Agent" workflow (built with Google ADK / LangChain).
-When a user asks a novel question about stochastic processes—such as "How can I compress this 1,000-state transition matrix without losing steady-state accuracy?"—the agent doesn't guess:
-1. Graph Traversal: It queries Relate to discover the exact mathematical operators (reduce.IsStronglyLumpable, reduce.Lump, solve.Stationary), walking the edges between operators, preconditions, and cited literature.
-2. Constraint Verification: It traverses [:REQUIRES] and [:THROWS] relationships to ensure domain rules (like spectral radius bounds or unichain requirements) are respected before writing a single line of code.
-3. Proof-Carrying Execution: It generates idiomatic Go code backed by the markov library, runs it in a local sandbox, and validates the numerical output against the graph’s [:PROVES] invariants.
+Engineers, SREs, and researchers modeling stochastic systems (service recovery graphs, reliability chains, queuing models, nearly-completely-decomposable systems) face two silent failure modes with standard LLMs:
 
-# How We Built It
+1. **Silent numerical hallucinations**: Plain LLMs fabricate plausible-looking 17-digit probabilities on ill-conditioned chains (e.g., nearly-disconnected Courtois systems with $\varepsilon = 10^{-10}$) or hand-roll unstable LU solvers instead of Grassmann–Taksar–Heyman (GTH).
+2. **Contract & terminology drift**: LLMs invent nonexistent APIs, ignore preconditions (e.g., passing `tol >= eps` or comparing wrapped errors with `==`), and slip into forbidden anti-terms (`SteadyState`, `TransitionTable`, `MergeStates`).
 
-• Embedded Graph Layer (Relate): We parsed our Go AST-checked surface.jsonld schema and mathematical invariants into Relate, modeling Packages, Symbols, Preconditions, Invariants, Errors, and Citations as connected nodes.
-• Agentic Workflow (Google ADK / LangChain): We built a modular, bring-your-own-agent toolset giving the LLM structured Cypher traversal tools (traverse_math_graph, check_invariants) alongside a Go code execution tool.
-• Core Math Engine (markov): Built in Go on top of Gonum, implementing Grassmann–Taksar–Heyman (GTH) subtraction-free solvers, Schur complement censoring, and Kemeny–Snell spatial quotienting.
+**Which relationships matter:**
+- `(TopicRouter)-[:ROUTES_TO]->(Symbol)` — Hub-and-spoke entry routing so a single query lands on canonical operators instead of wandering flat docs.
+- `(Fact)-[:APPLIES_TO]->(Symbol)` — Symbol-scoped operational pitfalls, idioms, and witness contracts learned from prior failures.
+- `(Symbol)-[:REQUIRES]->(Precondition)`, `[:THROWS]->(Error)`, `[:PROVES]->(Invariant)`, `[:GOVERNS]` (RFC 2119 rules & SHACL), and pruned `[:SEE_ALSO]` shortcuts.
+- `(Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Symbol)` — Cross-session execution provenance analyzed as an absorbing Markov chain via `solve.MFPTToTarget` / `solve.MFPTDelta`.
 
-# Why Relate Makes This Possible
+---
 
-Mathematical reasoning requires multi-hop traversal across tightly coupled constraints—something flat text chunks cannot represent. Because Relate runs as an embedded graph database right alongside our Go runtime, the agent can traverse formal theorems, error contracts, and API signatures locally with zero network overhead, turning an LLM from a probabilistic text generator into a verifiable mathematical engine.
+## How it uses Relate
 
-# Dependencies
-
-- Relate
-- Google ADK
-- stephen-mcelhose/markov
-
-# Quickstart
-
-## Prerequisites
-
-Install these dependencies before you run the commands below:
-
-- Go 1.27.3 or newer.
-- A local checkout of `markov` at `../markov`. Override this path with `MARKOV_DIR`.
-- A built `relate` FFI library at `../relate/target/debug`. Override this path with `RELATE_LIB_DIR`.
-- Either `GOOGLE_API_KEY` or `GEMINI_API_KEY` for Gemini API access, or `GOOGLE_CLOUD_PROJECT` and optional `GOOGLE_CLOUD_LOCATION` for Vertex AI, when you run the ADK-Go agent.
-
-## Ingest, verify, and run
-
-1. Ingest the `markov` surface specification, wiki, glossary, runbooks, SHACL shapes, and workspace rules into `data/markov.rl`:
-
-   ```sh
-   make ingest
-   ```
-
-2. Run formatting, `go vet`, and the test suite:
-
-   ```sh
-   make check
-   ```
-
-3. Start the interactive ADK-Go console agent:
-
-   ```sh
-   make run
-   ```
-
-4. Start the stdio MCP server for an external agent client:
-
-   ```sh
-   make mcp
-   ```
-
-# Architecture
-
-One read-only `internal/tools.Service` backs both the ADK-Go agent and the stdio MCP server. Both transports infer JSON schemas from the same `internal/tools` DTO structs.
+- **Mode:** `single file` (`.rl` embedded Relate bundles)
+- **Why this mode:**
+  - **Zero-server, in-process execution** via `github.com/relatedb/relate/clients/go` with sub-10ms Cypher + `FULLTEXT INDEX` traversals.
+  - **Clean safety split**: The live agent opens `data/markov.rl` via `OpenReadOnly` (blocking mutating Cypher at the engine layer), while the offline `train-and-improve` optimizer applies guarded, parameterized `[:SEE_ALSO]`, `(:Fact)`, and `(:TopicRouter)` mutations and persists execution traces to `data/provenance.rl`.
+  - **Portable & inspectable**: Both single-file `.rl` stores are committed directly in this repository so anyone can inspect the knowledge graph and provenance traces immediately with the `relate` CLI.
+- **What the graph models:**
+  - `data/markov.rl` (**511+ nodes, 1,986+ edges**): Go API `Symbol`s, `Package`s, `Precondition`s, `Error`s, `Invariant`s, `WikiPage`s, `Term`s (canonical + `_Avoid_` anti-terms), `SituationalMaxim`s, `Rule`s (RFC 2119 + SHACL), plus **6 `(:TopicRouter)` core hubs** and **5 empirical `(:Fact)` pitfall nodes**.
+  - `data/provenance.rl` (**30 persisted agent sessions**): `(Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Symbol)` audit graph backing Markov MFPT self-optimization.
 
 ```mermaid
 flowchart LR
-	Sources["../markov + ~/.cursor/rules"] --> Ingest["cmd/oracle-ingest"]
-	Ingest --> Store[("data/markov.rl (Relate)")]
-	Store --> Service["internal/tools.Service"]
-	Service --> Sandbox["internal/sandbox + internal/verify"]
-	Service --> ADK["cmd/markov-oracle (ADK-Go)"]
-	Service --> MCP["cmd/markov-oracle-mcp (MCP stdio)"]
+    Prompt["User Prompt"] -->|"FULLTEXT + Hub Entry"| Hub{{"(:TopicRouter)<br/>6 Core Hubs"}}
+    Hub -->|ROUTES_TO| Sym["(:Symbol)<br/>markov Operators"]
+    Fact["(:Fact)<br/>Pitfalls & Idioms"] -->|APPLIES_TO| Sym
+    Sym -->|PROVES| Inv["(:Invariant)<br/>Numerical Checkers"]
+    Sym --> Sandbox["AST-Guarded Go Sandbox<br/>+ WitnessPayload Verifier"]
+    Sandbox -->|Provenance| Prov[("data/provenance.rl<br/>(Session)-[:HAS_CALL]->(ToolCall)")]
+    Prov -->|"Markov MFPTDelta"| Opt["Self-Optimizer<br/>(add_fact / router / prune)"]
+    Opt -.->|"Guarded Cypher"| Hub
 ```
 
-Each runtime exposes five tools:
+---
 
-- `traverse_math_graph` queries Relate in read-only mode using `discover`, `symbol_detail`, `wiki`, `rules`, or `cypher` intents.
-- `check_invariants` resolves operator preconditions, sentinel errors, `PROVES` invariants, and governing rules, and evaluates numerical witness payloads.
-- `run_markov_go` validates imports, lints Go source against repository rules, runs the snippet against `../markov` in a temporary module, and verifies `MARKOV_WITNESS_BEGIN` and `MARKOV_WITNESS_END` JSON output against `PROVES` invariants.
-- `web_fetch` fetches and cleans external web pages and documentation URLs into readable markdown/text.
-- `inspect_self_and_optimize` audits execution provenance logs, models problem-solving steps as a Markov transition kernel, computes Mean First-Pass Time (MFPT) to verified answers, and suggests structural graph reorganizations (shortcuts / `[:SEE_ALSO]` edges).
+## Where the data lives
 
-# CLI usage
+Both persistent single-file Relate databases are committed directly in this repo:
+- **Knowledge & Hub-and-Spoke Graph**: `data/markov.rl`
+- **Agent Execution Provenance Graph**: `data/provenance.rl`
+- **Exported Mermaid Topology**: `docs/learned-topology.mmd`
 
-## Build
+### Inspect the Graphs in 5 Seconds (Zero Go Build Required)
 
-Build all three binaries with Relate linked via `CGO_LDFLAGS`:
+With the [`relate`](https://relatedb.ai/docs/get-started/install) CLI installed:
 
 ```sh
-RELATE_LIB="$(pwd)/../relate/target/debug"
-CGO_LDFLAGS="-L${RELATE_LIB}" go build -o bin/oracle-ingest ./cmd/oracle-ingest
-CGO_LDFLAGS="-L${RELATE_LIB}" go build -o bin/markov-oracle ./cmd/markov-oracle
-CGO_LDFLAGS="-L${RELATE_LIB}" go build -o bin/markov-oracle-mcp ./cmd/markov-oracle-mcp
+# 1. Inspect the 6 Hub-and-Spoke (:TopicRouter) core routing hubs and their spokes:
+relate -d data/markov.rl \
+  "MATCH (r:TopicRouter)-[:ROUTES_TO]->(s:Symbol) RETURN r.name AS hub, collect(s.qualified_name) AS operators ORDER BY hub"
+
+# 2. Inspect symbol-scoped empirical (:Fact) pitfall/idiom nodes learned from experiments:
+relate -d data/markov.rl \
+  "MATCH (f:Fact)-[:APPLIES_TO]->(s:Symbol) RETURN s.qualified_name AS symbol, f.kind AS kind, f.text AS fact"
+
+# 3. Inspect live agent tool-call provenance trajectories in data/provenance.rl:
+relate -d data/provenance.rl \
+  "MATCH (s:Session)-[:HAS_CALL]->(c:ToolCall) RETURN s.id AS session, count(c) AS calls ORDER BY calls DESC LIMIT 10"
 ```
 
-Set `DYLD_LIBRARY_PATH="${RELATE_LIB}"` on macOS, or `LD_LIBRARY_PATH` on Linux, when you run compiled binaries.
+---
 
-## Commands and flags
+## Empirical Results & The Phase Transition
 
-Three binaries ship in `cmd`:
+Rather than assuming graph mutations always win, we ran **3 isolated Arbor-style experimentation worktrees** (`experiments/README.md`) against the same frozen 20-case unseen holdout split (`evals/benchmark_100.json`: 10 Simple, 6 Medium, 4 Hard) and discovered a clear **phase transition**:
 
-- `cmd/oracle-ingest` builds or updates the Relate knowledge graph.
-  - `-markov` sets the path to the `markov` repository root. Default is `../markov`.
-  - `-rules` sets comma-separated directories of optional workspace rules.
-  - `-out` sets the output Relate URI, either a `.rl` bundle or a Parquet directory. Default is `data/markov.rl`.
-- `cmd/markov-oracle` runs the ADK-Go agent in console mode by default, or in web UI mode with `web api webui`.
-  - `-db` sets the path to the read-only Relate database. Default is `ORACLE_DB_PATH` or `data/markov.rl`.
-  - `-markov` sets the path to the local `markov` checkout. Default is `ORACLE_MARKOV_DIR` or `../markov`.
-  - `-model` sets the Gemini model name. Default is `GEMINI_MODEL_NAME` or `gemini-2.5-flash`.
-- `cmd/markov-oracle-mcp` serves `traverse_math_graph`, `check_invariants`, `run_markov_go`, `web_fetch`, and `inspect_self_and_optimize` as MCP JSON-RPC over stdio. All diagnostics write to stderr.
-  - `-db` sets the path to the read-only Relate database. Default is `ORACLE_DB_PATH` or `data/markov.rl`.
-  - `-markov` sets the path to the local `markov` checkout. Default is `ORACLE_MARKOV_DIR` or `../markov`.
+1. **Early Phase — Path 1 (`exp/path-1-curriculum-loop`, 74 runs)**: Tooling/boilerplate friction dominated (`suggest_tool: 0.95` > `suggest_graph: 0.61`). Curriculum-only `[:SEE_ALSO]` edges cut MFPT `-24.3%` but plateaued at **60–65%** due to `markov.NewKernel` hub-star spam.
+2. **Crossover — Path 2 (`exp/path-2-workflow-evolution`)**: Adding Relate `(:Fact)` nodes + deterministic sandbox `witness_helper.go` cut boilerplate/import errors by **-100%**, collapsing `suggest_tool` (`0.95 → 0.39`) and making **`suggest_graph` (`0.78`) the #1 dominant strategy**.
+3. **Graph-Driven Convergence — Path 2.1 (`exp/path-2-1-hub-and-spoke`)**: Reorganizing Relate into **6 `(:TopicRouter)` Core Hubs + hub-spam `prune` + deterministic verifiers** jumped unseen holdout to **90.0% (18/20)** and **100% Hard (4/4)**.
 
-## Make targets
+| Experiment Path | Frozen Holdout (20) | Simple (10) | Medium (6) | Hard (4) | Witness Accuracy | Baseline MFPT |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Path 1 Stage 0 (Baseline) | 13/20 (65.0%) | 7/10 | 3/6 | 3/4 | 20/20 (100%) | 8.19 steps |
+| Path 1 Stage 4 (Curriculum Only) | 12/20 (60.0%) | 6/10 | 4/6 | 2/4 | 15/20 (75%) | 6.20 steps |
+| Path 2 (Workflow + `(:Fact)`) | 12/20 (60.0%) | 7/10 | 3/6 | 2/4 | 17/20 (85%) | 6.34 steps |
+| **Path 2.1 (Hub-and-Spoke)** | **18/20 (90.0%)** | **9/10 (90%)** | **5/6 (83.3%)** | **4/4 (100%)** | **20/20 (100%)** | **5.04 (-38.5%)** |
 
-Use these `Makefile` targets for common workflows:
+### Out-of-Distribution Kill-Shot: 10 Novel Web-Sourced Markov Problems
+On 10 classic literature problems (`experiments/hub-and-spoke-converge/novel_web_cases.json`: Oz Weather, Ehrenfest Urn, Gambler's Ruin, PageRank $\alpha=0.85$, $C_4$ Lumpability, Service MFPT, Courtois NCD $\varepsilon=10^{-10}$, Reliability Schur Trace):
+- **Markov-Oracle**: **8/10 (80%) full pass**, **10/10 (100%) sandbox verified**, **9/10 (90%) exact witness**, **10/10 (100%) anti-term clean**, MFPT **4.67 steps**.
+- **Courtois 6-State NCD ($\varepsilon = 10^{-10}$) Side-by-Side**:
+  - **Exact Ground Truth (GTH)**: `[0.1781, 0.2603, 0.1918, 0.0959, 0.1507, 0.1233]`
+  - **Plain Gemini (28.5s)**: Confidently fabricated `[0.1910, 0.2455, 0.2048, 0.1024, 0.1463, 0.1097]` (**~1.4% error on every state**)
+  - **Markov-Oracle (16.6s, 4 tools)**: Exact `[0.1781, 0.2603, 0.1918, 0.0959, 0.1507, 0.1233]`, verified to residual `< 1e-12`.
 
-- `make ingest` runs `cmd/oracle-ingest` into `$(DB_PATH)`.
-- `make build` compiles `bin/oracle-ingest`, `bin/markov-oracle`, and `bin/markov-oracle-mcp`.
-- `make run` starts `cmd/markov-oracle` in console mode against `$(DB_PATH)` and `$(MARKOV_DIR)`.
-- `make web` starts `cmd/markov-oracle` with the ADK-Go web API and Web UI on `$(PORT)` (default `8080`).
-- `make mcp` starts `cmd/markov-oracle-mcp` against `$(DB_PATH)` and `$(MARKOV_DIR)`.
-- `make eval` runs the deterministic neuro-symbolic eval suite in `internal/eval`.
-- `make eval-live` runs the live Gemini agent eval suite in `evals/live_cases.json` (requires `GOOGLE_API_KEY`, `GEMINI_API_KEY`, or `GOOGLE_CLOUD_PROJECT`).
-- `make check` runs the `gofmt` check, `go vet ./...`, and `go test -count=1 ./...`.
-- `make bench` runs Go benchmarks with `-benchmem`.
+---
 
-# MCP client setup
+## Setup and run
 
-Build `bin/markov-oracle-mcp` and run `make ingest` first. Use absolute paths in your client configuration so the server locates the Relate library, the `.rl` database, and the `markov` checkout from any working directory.
+### Prerequisites
+- Go 1.24+
+- Pre-built Relate FFI library (`../relate/target/debug/librelate_ffi.dylib` or `librelate_ffi.so`; see [Relate build docs](https://github.com/relatedb/relate))
+- Sibling checkouts `../markov`, `../relate`, `../adk-go` (referenced via `replace` in `go.mod` until upstream semver tags publish)
+- Gemini credentials in `.env` (copy `.env.example`): `GOOGLE_API_KEY` **or** `GOOGLE_CLOUD_PROJECT` + `GOOGLE_CLOUD_LOCATION`
 
-## Cursor
-
-Add `markov-oracle` to `.cursor/mcp.json` for one project, or to `~/.cursor/mcp.json` for all projects:
-
-```json
-{
-	"mcpServers": {
-		"markov-oracle": {
-			"command": "/abs/path/to/markov-oracle/bin/markov-oracle-mcp",
-			"args": [
-				"-db",
-				"/abs/path/to/markov-oracle/data/markov.rl",
-				"-markov",
-				"/abs/path/to/markov"
-			],
-			"env": {
-				"DYLD_LIBRARY_PATH": "/abs/path/to/relate/target/debug"
-			}
-		}
-	}
-}
-```
-
-## Claude Code
-
-Add the same server definition to `.mcp.json` at your repository root, or register it with the CLI:
-
+### Build, Test & Run
 ```sh
-claude mcp add markov-oracle \
-	-e DYLD_LIBRARY_PATH=/abs/path/to/relate/target/debug \
-	-- /abs/path/to/markov-oracle/bin/markov-oracle-mcp \
-	-db /abs/path/to/markov-oracle/data/markov.rl \
-	-markov /abs/path/to/markov
+# 1. Verify formatting, vet, and all 15 Go test packages:
+make check
+
+# 2. Build oracle-ingest, markov-oracle (ADK CLI/Web), and markov-oracle-mcp (stdio MCP):
+make build
+
+# 3. Launch the interactive ADK Web UI (http://localhost:8080):
+make web
+
+# 4. Run a single ad-hoc prompt via CLI:
+DYLD_LIBRARY_PATH="$(pwd)/../relate/target/debug" ./bin/markov-oracle \
+  "Compute the stationary distribution of [[0.7,0.3],[0.4,0.6]] using solve.Stationary and verify with run_markov_go."
+
+# 5. Export the Relate Hub-and-Spoke + Provenance topology as Mermaid:
+DYLD_LIBRARY_PATH="$(pwd)/../relate/target/debug" ./bin/markov-oracle \
+  export-graph --provenance-db=data/provenance.rl
+
+# 6. Run MCP stdio server:
+make mcp
 ```
 
+### Key Documentation
+- [`experiments/README.md`](experiments/README.md) — Full Arbor experiment index, standardized `TEMPLATE.md`, findings, and structured run logs
+- [`docs/learned-topology.mmd`](docs/learned-topology.mmd) — Exported Relate Hub-and-Spoke + Provenance Mermaid graph
+- [`docs/test-plan.md`](docs/test-plan.md) — Verification layers & eval suites
+- [`docs/research/hackathon-rubric.md`](docs/research/hackathon-rubric.md) — Relate Hackathon rubric & alignment checklist

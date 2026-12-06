@@ -50,6 +50,8 @@ type trainConfig struct {
 	iterations      int
 	minTrajectories int
 	applyCypher     bool
+	seedFacts       bool
+	provenanceDB    string
 	evalHoldout     bool
 	failFast        bool
 	maxFailures     int
@@ -144,6 +146,8 @@ func parseTrainFlags(args []string, errOut io.Writer) (trainConfig, error) {
 	fs.IntVar(&tc.iterations, "iterations", tc.iterations, "number of training/optimization iterations")
 	fs.IntVar(&tc.minTrajectories, "min-trajectories", tc.minTrajectories, "minimum trajectory threshold before applying graph mutations")
 	fs.BoolVar(&tc.applyCypher, "apply-cypher", false, "apply top-K guarded [:SEE_ALSO] edges to Relate DB")
+	fs.BoolVar(&tc.seedFacts, "seed-facts", false, "seed empirical (:Fact)-[:APPLIES_TO]->(:Symbol) operational facts into Relate DB before running")
+	fs.StringVar(&tc.provenanceDB, "provenance-db", "", "optional Relate DB path to persist (Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Symbol) provenance")
 	fs.BoolVar(&tc.evalHoldout, "eval-holdout", false, "evaluate holdout split before and after applying shortcuts to measure empirical delta")
 	fs.BoolVar(&tc.failFast, "fail-fast", false, "stop execution early after the first failed case")
 	fs.IntVar(&tc.maxFailures, "max-failures", 0, "stop execution early after N failed cases (0 = disabled)")
@@ -216,6 +220,17 @@ func runTrainAndImprove(ctx context.Context, cfg cliConfig, llm model.LLM, args 
 	if err != nil {
 		return fmt.Errorf("load benchmark dataset: %w", err)
 	}
+	if tc.seedFacts {
+		seeded, sErr := graph.ApplyOperationalFacts(cfg.dbPath, graph.DefaultEmpiricalFacts())
+		if sErr != nil {
+			return fmt.Errorf("seed operational facts into %q: %w", cfg.dbPath, sErr)
+		}
+		routersSeeded, rErr := graph.ApplyTopicRouters(cfg.dbPath, graph.DefaultTopicRouters())
+		if rErr != nil {
+			return fmt.Errorf("seed topic routers into %q: %w", cfg.dbPath, rErr)
+		}
+		fmt.Fprintf(errOut, "[train-and-improve] seeded %d (:Fact) node(s) and %d (:TopicRouter) hub edge(s) into %s\n", seeded, routersSeeded, cfg.dbPath)
+	}
 	selected := eval.FilterCases(allCases, tc.optimizeFor, tc.split)
 	if tc.limit > 0 && tc.limit < len(selected) {
 		selected = selected[:tc.limit]
@@ -279,7 +294,6 @@ func runTrainAndImprove(ctx context.Context, cfg cliConfig, llm model.LLM, args 
 			iterIdx, tc.iterations, len(selected), tc.evalMode, tc.optimizeFor, tc.split)
 
 		var oracleSC eval.Scorecard
-		var baselineGrades []eval.CaseGrade
 
 		if tc.evalMode == "oracle" || tc.evalMode == "compare" {
 			var batchErr error
@@ -293,88 +307,22 @@ func runTrainAndImprove(ctx context.Context, cfg cliConfig, llm model.LLM, args 
 		}
 
 		if tc.evalMode == "baseline" || tc.evalMode == "compare" {
-			baselineFails := 0
-			for i, c := range selected {
-				sid := fmt.Sprintf("baseline-iter%d-%s-%d", iterIdx, c.ID, time.Now().UTC().UnixNano())
-				turnTimeout := tc.caseTimeout
-				if turnTimeout <= 0 {
-					turnTimeout = 45 * time.Second
-				}
-				turnCtx, cancel := context.WithTimeout(ctx, turnTimeout)
-				start := time.Now()
-				ans, _, runErr := executeAgentTurn(turnCtx, plainAgent, "markov-oracle-baseline", sid, c.Prompt)
-				cancel()
-				if runErr != nil {
-					fmt.Fprintf(errOut, "  [baseline %d/%d] %s ERROR: %v\n", i+1, len(selected), c.ID, runErr)
-					ans = ""
-				}
-				g := eval.GradeBaselineAnswer(c, ans, time.Since(start))
-				baselineGrades = append(baselineGrades, g)
-				fmt.Fprintf(errOut, "  [baseline %d/%d] %s pass=%v symbols=%v anti_terms=%v dur=%s\n",
-					i+1, len(selected), c.ID, g.Passed, g.SymbolsOK, g.AntiTermsOK, g.Duration.Round(time.Millisecond))
-				if !g.Passed {
-					baselineFails++
-					if tc.maxFailures > 0 && baselineFails >= tc.maxFailures {
-						fmt.Fprintf(errOut, "[train-and-improve] early bail: baseline reached %d failure(s); stopping baseline early (%d/%d evaluated)\n",
-							baselineFails, len(baselineGrades), len(selected))
-						break
-					}
-				}
+			sc := runBaselineEvalBatch(ctx, plainAgent, selected, iterIdx, tc.caseTimeout, tc.maxFailures, errOut)
+			if sc.Total > 0 {
+				summary.BaselineScorecard = &sc
+				fmt.Fprintln(out, "\n=== Plain-LLM Baseline Scorecard ===")
+				fmt.Fprint(out, eval.FormatScorecard(sc))
 			}
-		}
-
-		if len(baselineGrades) > 0 {
-			sc := eval.BuildScorecard(baselineGrades)
-			summary.BaselineScorecard = &sc
-			fmt.Fprintln(out, "\n=== Plain-LLM Baseline Scorecard ===")
-			fmt.Fprint(out, eval.FormatScorecard(sc))
 		}
 
 		if tc.evalMode == "oracle" || tc.evalMode == "compare" {
-			opts := selfimprove.StrictAnalyzeOptions()
-			opts.MinTrajectories = tc.minTrajectories
-			if existing, lErr := graph.ListOptimizerShortcuts(cfg.dbPath); lErr == nil {
-				opts.ExistingShortcuts = existing
-			}
-
-			optReport, optErr := selfimprove.AnalyzeTrajectoriesWithOptions(provStore.Trajectories(), opts)
+			optReport, optErr := runSelfImprovementCycle(cfg.dbPath, tc, provStore, out, errOut, iterIdx)
 			if optErr != nil {
-				return fmt.Errorf("analyze trajectories: %w", optErr)
+				return optErr
 			}
 			summary.Optimization = optReport
-
-			fmt.Fprintf(out, "\n=== Self-Improvement Analysis (Iteration %d) ===\n", iterIdx)
-			fmt.Fprintf(out, "Trajectories: %d (min=%d, insufficient_sample_size=%v)\n",
-				optReport.TrajectoryCount, optReport.MinTrajectories, optReport.InsufficientSampleSize)
-			fmt.Fprintf(out, "Baseline MFPT: %.4f steps | Entropy Rate: %.4f bits\n",
-				optReport.BaselineMFPT, optReport.EntropyRateBits)
-			fmt.Fprintf(out, "Dominant Strategy: %s | Breakdown: %v\n",
-				optReport.DominantStrategy, optReport.StrategyBreakdown)
-			fmt.Fprintf(out, "Ranked Suggestions: %d | Advisory Prunes: %d\n",
-				len(optReport.Suggestions), len(optReport.PruneSuggestions))
-
-			if len(optReport.RankedImprovements) > 0 {
-				fmt.Fprintf(out, "\nRanked Improvement Strategies:\n")
-				for rank, imp := range optReport.RankedImprovements {
-					fmt.Fprintf(out, "  #%d [%s] %s (score=%.2f)\n", rank+1, imp.Strategy, imp.Title, imp.Score)
-					fmt.Fprintf(out, "      Target:  %s\n", imp.Target)
-					fmt.Fprintf(out, "      Impact:  %s\n", imp.ExpectedImpact)
-					fmt.Fprintf(out, "      Context: %s\n", imp.Rationale)
-				}
-			}
-
-			if tc.applyCypher {
-				if optReport.InsufficientSampleSize {
-					fmt.Fprintf(errOut, "[train-and-improve] --apply-cypher skipped: insufficient_sample_size (%d < %d)\n",
-						optReport.TrajectoryCount, optReport.MinTrajectories)
-				} else if len(optReport.Suggestions) > 0 {
-					applied, appErr := graph.ApplyShortcutSuggestions(cfg.dbPath, optReport.Suggestions)
-					if appErr != nil {
-						return fmt.Errorf("apply cypher shortcuts: %w", appErr)
-					}
-					summary.AppliedShortcuts += applied
-					fmt.Fprintf(out, "Applied %d [:SEE_ALSO] shortcut edge(s) to %s\n", applied, cfg.dbPath)
-				}
+			if optReport != nil && tc.applyCypher && !optReport.InsufficientSampleSize {
+				summary.AppliedShortcuts += len(optReport.Suggestions)
 			}
 		}
 	}
@@ -411,6 +359,110 @@ func runTrainAndImprove(ctx context.Context, cfg cliConfig, llm model.LLM, args 
 		fmt.Fprintf(errOut, "[train-and-improve] wrote JSON report to %s\n", tc.outPath)
 	}
 	return nil
+}
+
+func runBaselineEvalBatch(
+	ctx context.Context,
+	plainAgent agent.Agent,
+	selected []eval.LiveCase,
+	iterIdx int,
+	caseTimeout time.Duration,
+	maxFailures int,
+	errOut io.Writer,
+) eval.Scorecard {
+	var baselineGrades []eval.CaseGrade
+	baselineFails := 0
+	turnTimeout := caseTimeout
+	if turnTimeout <= 0 {
+		turnTimeout = 45 * time.Second
+	}
+
+	for i, c := range selected {
+		sid := fmt.Sprintf("baseline-iter%d-%s-%d", iterIdx, c.ID, time.Now().UTC().UnixNano())
+		turnCtx, cancel := context.WithTimeout(ctx, turnTimeout)
+		start := time.Now()
+		ans, _, runErr := executeAgentTurn(turnCtx, plainAgent, "markov-oracle-baseline", sid, c.Prompt)
+		cancel()
+		if runErr != nil {
+			fmt.Fprintf(errOut, "  [baseline %d/%d] %s ERROR: %v\n", i+1, len(selected), c.ID, runErr)
+			ans = ""
+		}
+		g := eval.GradeBaselineAnswer(c, ans, time.Since(start))
+		baselineGrades = append(baselineGrades, g)
+		fmt.Fprintf(errOut, "  [baseline %d/%d] %s pass=%v symbols=%v anti_terms=%v dur=%s\n",
+			i+1, len(selected), c.ID, g.Passed, g.SymbolsOK, g.AntiTermsOK, g.Duration.Round(time.Millisecond))
+		if !g.Passed {
+			baselineFails++
+			if maxFailures > 0 && baselineFails >= maxFailures {
+				fmt.Fprintf(errOut, "[train-and-improve] early bail: baseline reached %d failure(s); stopping baseline early (%d/%d evaluated)\n",
+					baselineFails, len(baselineGrades), len(selected))
+				break
+			}
+		}
+	}
+	return eval.BuildScorecard(baselineGrades)
+}
+
+func runSelfImprovementCycle(
+	dbPath string,
+	tc trainConfig,
+	provStore *provenance.Store,
+	out, errOut io.Writer,
+	iterIdx int,
+) (*selfimprove.OptimizationReport, error) {
+	opts := selfimprove.StrictAnalyzeOptions()
+	opts.MinTrajectories = tc.minTrajectories
+	if existing, lErr := graph.ListOptimizerShortcuts(dbPath); lErr == nil {
+		opts.ExistingShortcuts = existing
+	}
+
+	optReport, optErr := selfimprove.AnalyzeTrajectoriesWithOptions(provStore.Trajectories(), opts)
+	if optErr != nil {
+		return nil, fmt.Errorf("analyze trajectories: %w", optErr)
+	}
+
+	fmt.Fprintf(out, "\n=== Self-Improvement Analysis (Iteration %d) ===\n", iterIdx)
+	fmt.Fprintf(out, "Trajectories: %d (min=%d, insufficient_sample_size=%v)\n",
+		optReport.TrajectoryCount, optReport.MinTrajectories, optReport.InsufficientSampleSize)
+	fmt.Fprintf(out, "Baseline MFPT: %.4f steps | Entropy Rate: %.4f bits\n",
+		optReport.BaselineMFPT, optReport.EntropyRateBits)
+	fmt.Fprintf(out, "Dominant Strategy: %s | Breakdown: %v\n",
+		optReport.DominantStrategy, optReport.StrategyBreakdown)
+	fmt.Fprintf(out, "Ranked Suggestions: %d | Advisory Prunes: %d\n",
+		len(optReport.Suggestions), len(optReport.PruneSuggestions))
+
+	if len(optReport.RankedImprovements) > 0 {
+		fmt.Fprintf(out, "\nRanked Improvement Strategies:\n")
+		for rank, imp := range optReport.RankedImprovements {
+			fmt.Fprintf(out, "  #%d [%s] %s (score=%.2f)\n", rank+1, imp.Strategy, imp.Title, imp.Score)
+			fmt.Fprintf(out, "      Target:  %s\n", imp.Target)
+			fmt.Fprintf(out, "      Impact:  %s\n", imp.ExpectedImpact)
+			fmt.Fprintf(out, "      Context: %s\n", imp.Rationale)
+		}
+	}
+
+	if tc.applyCypher {
+		if optReport.InsufficientSampleSize {
+			fmt.Fprintf(errOut, "[train-and-improve] --apply-cypher skipped: insufficient_sample_size (%d < %d)\n",
+				optReport.TrajectoryCount, optReport.MinTrajectories)
+		} else if len(optReport.Suggestions) > 0 {
+			applied, appErr := graph.ApplyShortcutSuggestions(dbPath, optReport.Suggestions)
+			if appErr != nil {
+				return nil, fmt.Errorf("apply cypher shortcuts: %w", appErr)
+			}
+			fmt.Fprintf(out, "Applied %d [:SEE_ALSO] shortcut edge(s) to %s\n", applied, dbPath)
+		}
+	}
+
+	if strings.TrimSpace(tc.provenanceDB) != "" {
+		trajs := provStore.Trajectories()
+		if pErr := graph.PersistTrajectoriesToFile(tc.provenanceDB, trajs); pErr != nil {
+			fmt.Fprintf(errOut, "[train-and-improve] warning: persist Relate provenance to %q: %v\n", tc.provenanceDB, pErr)
+		} else {
+			fmt.Fprintf(errOut, "[train-and-improve] persisted %d trajectories to Relate provenance DB %s\n", len(trajs), tc.provenanceDB)
+		}
+	}
+	return optReport, nil
 }
 
 func executeAgentTurn(ctx context.Context, ag agent.Agent, appName, userID, prompt string) (string, []eval.ToolTraceEvent, error) {

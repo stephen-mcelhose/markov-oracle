@@ -1,0 +1,52 @@
+flowchart LR
+  subgraph Provenance["Relate Tool-Call Provenance"]
+    n_sess_010f79e1_3444_4b7c_81de_50bcc6a54d6c(["010f79e1-3444-4b7c-81de-50bcc6a54d6c"])
+    n_sess_010f79e1_3444_4b7c_81de_50bcc6a54d6c --> n_call_010f79e1_3444_4b7c_81de_50bcc6a54d6c_1["1:traverse_math_graph (committed)"]
+    n_sess_010f79e1_3444_4b7c_81de_50bcc6a54d6c --> n_call_010f79e1_3444_4b7c_81de_50bcc6a54d6c_2["2:run_markov_go (error)"]
+    n_sess_010f79e1_3444_4b7c_81de_50bcc6a54d6c --> n_call_010f79e1_3444_4b7c_81de_50bcc6a54d6c_3["3:run_markov_go (error)"]
+    n_sess_010f79e1_3444_4b7c_81de_50bcc6a54d6c --> n_call_010f79e1_3444_4b7c_81de_50bcc6a54d6c_4["4:run_markov_go (verified)"]
+    n_sess_0f8f2f88_db53_4fa1_8556_5f39bf45cfb7(["0f8f2f88-db53-4fa1-8556-5f39bf45cfb7"])
+    n_sess_0f8f2f88_db53_4fa1_8556_5f39bf45cfb7 --> n_call_0f8f2f88_db53_4fa1_8556_5f39bf45cfb7_1["1:traverse_math_graph (committed)"]
+    n_sess_0f8f2f88_db53_4fa1_8556_5f39bf45cfb7 --> n_call_0f8f2f88_db53_4fa1_8556_5f39bf45cfb7_2["2:check_invariants (committed)"]
+    n_sess_0f8f2f88_db53_4fa1_8556_5f39bf45cfb7 --> n_call_0f8f2f88_db53_4fa1_8556_5f39bf45cfb7_3["3:run_markov_go (verified)"]
+    n_sess_1b2d1f98_5ec9_486d_b067_74b48060f9ab(["1b2d1f98-5ec9-486d-b067-74b48060f9ab"])
+    n_sess_1b2d1f98_5ec9_486d_b067_74b48060f9ab --> n_call_1b2d1f98_5ec9_486d_b067_74b48060f9ab_1["1:traverse_math_graph (committed)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa(["30458bdc-0ce5-4c26-b6a4-18c78e0150fa"])
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_1["1:traverse_math_graph (committed)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_2["2:traverse_math_graph (committed)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_3["3:traverse_math_graph (committed)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_4["4:traverse_math_graph (committed)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_5["5:traverse_math_graph (error)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_6["6:traverse_math_graph (error)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_7["7:traverse_math_graph (error)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_8["8:traverse_math_graph (committed)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_9["9:traverse_math_graph (committed)"]
+    n_sess_30458bdc_0ce5_4c26_b6a4_18c78e0150fa --> n_call_30458bdc_0ce5_4c26_b6a4_18c78e0150fa_10["10:traverse_math_graph (committed)"]
+    n_sess_38c0351d_38f9_44c0_af79_bb25ef4bf256(["38c0351d-38f9-44c0-af79-bb25ef4bf256"])
+    n_sess_38c0351d_38f9_44c0_af79_bb25ef4bf256 --> n_call_38c0351d_38f9_44c0_af79_bb25ef4bf256_1["1:traverse_math_graph (committed)"]
+    n_sess_38c0351d_38f9_44c0_af79_bb25ef4bf256 --> n_call_38c0351d_38f9_44c0_af79_bb25ef4bf256_2["2:traverse_math_graph (error)"]
+    n_sess_38c0351d_38f9_44c0_af79_bb25ef4bf256 --> n_call_38c0351d_38f9_44c0_af79_bb25ef4bf256_3["3:check_invariants (committed)"]
+    n_sess_38c0351d_38f9_44c0_af79_bb25ef4bf256 --> n_call_38c0351d_38f9_44c0_af79_bb25ef4bf256_4["4:run_markov_go (error)"]
+    n_sess_38c0351d_38f9_44c0_af79_bb25ef4bf256 --> n_call_38c0351d_38f9_44c0_af79_bb25ef4bf256_5["5:run_markov_go (verified)"]
+    n_sess_477a05e9_59e0_4dde_9785_fd5ff92494e1(["477a05e9-59e0-4dde-9785-fd5ff92494e1"])
+    n_sess_477a05e9_59e0_4dde_9785_fd5ff92494e1 --> n_call_477a05e9_59e0_4dde_9785_fd5ff92494e1_1["1:traverse_math_graph (committed)"]
+    n_sess_4cdedf43_5444_4e97_bac6_8c1139bbcb95(["4cdedf43-5444-4e97-bac6-8c1139bbcb95"])
+    n_sess_4cdedf43_5444_4e97_bac6_8c1139bbcb95 --> n_call_4cdedf43_5444_4e97_bac6_8c1139bbcb95_1["1:traverse_math_graph (committed)"]
+    n_sess_4cdedf43_5444_4e97_bac6_8c1139bbcb95 --> n_call_4cdedf43_5444_4e97_bac6_8c1139bbcb95_2["2:check_invariants (committed)"]
+    n_sess_4cdedf43_5444_4e97_bac6_8c1139bbcb95 --> n_call_4cdedf43_5444_4e97_bac6_8c1139bbcb95_3["3:run_markov_go (verified)"]
+    n_sess_5de12da1_cc39_4ae6_ae23_2b0f798ba768(["5de12da1-cc39-4ae6-ae23-2b0f798ba768"])
+    n_sess_5de12da1_cc39_4ae6_ae23_2b0f798ba768 --> n_call_5de12da1_cc39_4ae6_ae23_2b0f798ba768_1["1:traverse_math_graph (committed)"]
+    n_sess_5de12da1_cc39_4ae6_ae23_2b0f798ba768 --> n_call_5de12da1_cc39_4ae6_ae23_2b0f798ba768_2["2:check_invariants (committed)"]
+    n_sess_5de12da1_cc39_4ae6_ae23_2b0f798ba768 --> n_call_5de12da1_cc39_4ae6_ae23_2b0f798ba768_3["3:run_markov_go (verified)"]
+    n_sess_60046027_4c79_414f_be00_004f81bc4f5e(["60046027-4c79-414f-be00-004f81bc4f5e"])
+    n_sess_60046027_4c79_414f_be00_004f81bc4f5e --> n_call_60046027_4c79_414f_be00_004f81bc4f5e_1["1:traverse_math_graph (committed)"]
+    n_sess_60046027_4c79_414f_be00_004f81bc4f5e --> n_call_60046027_4c79_414f_be00_004f81bc4f5e_2["2:check_invariants (committed)"]
+    n_sess_60046027_4c79_414f_be00_004f81bc4f5e --> n_call_60046027_4c79_414f_be00_004f81bc4f5e_3["3:run_markov_go (error)"]
+    n_sess_60046027_4c79_414f_be00_004f81bc4f5e --> n_call_60046027_4c79_414f_be00_004f81bc4f5e_4["4:run_markov_go (error)"]
+    n_sess_60046027_4c79_414f_be00_004f81bc4f5e --> n_call_60046027_4c79_414f_be00_004f81bc4f5e_5["5:run_markov_go (error)"]
+    n_sess_60046027_4c79_414f_be00_004f81bc4f5e --> n_call_60046027_4c79_414f_be00_004f81bc4f5e_6["6:run_markov_go (error)"]
+    n_sess_67c6662e_8a67_4292_8567_1b9efdf43989(["67c6662e-8a67-4292-8567-1b9efdf43989"])
+    n_sess_67c6662e_8a67_4292_8567_1b9efdf43989 --> n_call_67c6662e_8a67_4292_8567_1b9efdf43989_1["1:traverse_math_graph (committed)"]
+    n_sess_67c6662e_8a67_4292_8567_1b9efdf43989 --> n_call_67c6662e_8a67_4292_8567_1b9efdf43989_2["2:check_invariants (committed)"]
+    n_sess_67c6662e_8a67_4292_8567_1b9efdf43989 --> n_call_67c6662e_8a67_4292_8567_1b9efdf43989_3["3:run_markov_go (verified)"]
+  end

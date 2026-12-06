@@ -114,6 +114,20 @@ func TestGuardrails(t *testing.T) {
 			wantToolErrSubstr: "code execution already verified",
 		},
 		{
+			name: "MUST block traverse_math_graph once MaxTraverseCalls is reached",
+			guardrails: adkagent.GuardrailConfig{
+				MaxToolCalls:     10,
+				MaxTraverseCalls: 2,
+			},
+			script: []*genai.Content{
+				modelFunctionCall("c1", adkagent.ToolTraverseMathGraph, map[string]any{"intent": "discover", "query": "a"}),
+				modelFunctionCall("c2", adkagent.ToolTraverseMathGraph, map[string]any{"intent": "discover", "query": "b"}),
+				modelFunctionCall("c3", adkagent.ToolTraverseMathGraph, map[string]any{"intent": "discover", "query": "c"}),
+				genai.NewContentFromText("Proceeding now.", genai.RoleModel),
+			},
+			wantToolErrSubstr: "exceeded max traverse_math_graph calls (2)",
+		},
+		{
 			name:        "MUST NOT append guardrail notice when verified run and clean prose succeed",
 			antiTerms:   []string{"SteadyState"},
 			runVerified: true,

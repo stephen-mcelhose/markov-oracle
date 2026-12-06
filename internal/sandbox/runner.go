@@ -197,8 +197,66 @@ func (r *Runner) populateWorkspace(tmpDir, code string) (bool, error) {
 	if err := os.WriteFile(filepath.Join(tmpDir, "main.go"), []byte(code), 0o600); err != nil {
 		return false, fmt.Errorf("write sandbox main.go: %w", err)
 	}
+	if err := os.WriteFile(filepath.Join(tmpDir, "witness_helper.go"), []byte(sandboxWitnessHelperSrc), 0o600); err != nil {
+		return false, fmt.Errorf("write sandbox witness_helper.go: %w", err)
+	}
 	return hasGoSum, nil
 }
+
+const sandboxWitnessHelperSrc = `package main
+
+import (
+	"encoding/json"
+	"fmt"
+
+	"github.com/stephen-mcelhose/markov"
+	"gonum.org/v1/gonum/mat"
+)
+
+// NewKernelFromRows constructs a *markov.Kernel from a 2D row-major float64 slice.
+func NewKernelFromRows(rows [][]float64) (*markov.Kernel, error) {
+	n := len(rows)
+	if n == 0 {
+		return nil, markov.ErrNotStochastic
+	}
+	flat := make([]float64, 0, n*n)
+	for _, r := range rows {
+		if len(r) != n {
+			return nil, markov.ErrNotStochastic
+		}
+		flat = append(flat, r...)
+	}
+	return markov.NewKernel(mat.NewDense(n, n, flat), nil)
+}
+
+// MatTo2D converts a *mat.Dense matrix into a 2D [][]float64 slice for WitnessPayload JSON.
+func MatTo2D(m *mat.Dense) [][]float64 {
+	if m == nil {
+		return nil
+	}
+	r, c := m.Dims()
+	out := make([][]float64, r)
+	for i := 0; i < r; i++ {
+		out[i] = make([]float64, c)
+		for j := 0; j < c; j++ {
+			out[i][j] = m.At(i, j)
+		}
+	}
+	return out
+}
+
+// EmitWitness prints payload as JSON between exact MARKOV_WITNESS_BEGIN and MARKOV_WITNESS_END lines.
+func EmitWitness(payload any) {
+	b, err := json.Marshal(payload)
+	if err != nil {
+		fmt.Printf("marshal witness error: %v\n", err)
+		return
+	}
+	fmt.Println("MARKOV_WITNESS_BEGIN")
+	fmt.Println(string(b))
+	fmt.Println("MARKOV_WITNESS_END")
+}
+`
 
 func detectMarkovModuleVersions(markovDir string) (goVer, gonumVer string) {
 	goVer = defaultGoVersion

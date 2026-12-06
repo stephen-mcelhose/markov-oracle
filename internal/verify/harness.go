@@ -61,6 +61,9 @@ type WitnessPayload struct {
 	TransientSubmatrix [][]float64 `json:"transient_submatrix,omitempty"`
 	Horizon            int         `json:"horizon,omitempty"`
 	Boolean            *bool       `json:"boolean,omitempty"`
+	Scalar             *float64    `json:"scalar,omitempty"`
+	MFPT               []float64   `json:"mfpt,omitempty"`
+	Error              string      `json:"error,omitempty"`
 	ClaimedInvariants  []string    `json:"claimed_invariants,omitempty"`
 }
 
@@ -154,6 +157,8 @@ var checkerRegistry = map[string]checkerEntry{
 	"tower_law":                          {name: "Tower_Law", fn: checkTowerLaw},
 	"fundamental_matrix_identity":        {name: "Fundamental_Matrix_Identity", fn: checkFundamentalMatrixIdentity},
 	"two_sided_inverse_identity":         {name: "Fundamental_Matrix_Identity", fn: checkFundamentalMatrixIdentity},
+	"absorbing_fundamental_equivalence":  {name: "MFPT_First_Step_Equation", fn: checkMFPTFirstStep},
+	"mfpt_first_step_equation":           {name: "MFPT_First_Step_Equation", fn: checkMFPTFirstStep},
 }
 
 // Evaluate runs registered numerical checkers for each invariant ID against w.
