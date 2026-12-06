@@ -30,6 +30,7 @@ type SymbolContract struct {
 	Throws        []graph.ErrorRef     `json:"throws,omitempty"`
 	Invariants    []graph.InvariantRef `json:"invariants,omitempty"`
 	Rules         []graph.RuleHit      `json:"rules,omitempty"`
+	Facts         []graph.FactRef      `json:"facts,omitempty"`
 }
 
 // CheckInvariantsOutput bundles resolved symbol contracts, governing rules and
@@ -119,6 +120,7 @@ func (s *Service) CheckInvariants(ctx context.Context, in CheckInvariantsInput) 
 			Throws:        card.Throws,
 			Invariants:    card.Invariants,
 			Rules:         card.Rules,
+			Facts:         card.Facts,
 		})
 		for _, r := range card.Rules {
 			ruleByID[r.ID] = r

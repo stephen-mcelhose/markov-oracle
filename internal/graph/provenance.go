@@ -209,3 +209,27 @@ func LoadTrajectories(db *relate.Database) ([]provenance.SessionTrajectory, erro
 	}
 	return out, nil
 }
+
+// PersistTrajectoriesToFile opens (or creates) a writable Relate database at dbPath
+// and persists all provided SessionTrajectories as (Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Entity).
+func PersistTrajectoriesToFile(dbPath string, trajs []provenance.SessionTrajectory) error {
+	trimmed := strings.TrimSpace(dbPath)
+	if trimmed == "" || len(trajs) == 0 {
+		return nil
+	}
+	db, err := relate.Open(trimmed)
+	if err != nil {
+		return fmt.Errorf("graph: open provenance db %q: %w", trimmed, err)
+	}
+	defer db.Close()
+
+	for _, traj := range trajs {
+		if len(traj.Calls) == 0 {
+			continue
+		}
+		if err := PersistTrajectory(db, traj); err != nil {
+			return err
+		}
+	}
+	return nil
+}

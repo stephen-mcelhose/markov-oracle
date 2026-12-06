@@ -1,12 +1,23 @@
 bin/
-data/*.rl
 data/*.bak
 data/*.json
 data/*.jsonl
 data/markov/
 *.test
 *.out
-.env
 .DS_Store
 .worktrees/
+
+# Secrets & local environment files (never commit real credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*service-account*.json
+*service_account*.json
+secrets/
 

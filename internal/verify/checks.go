@@ -103,7 +103,26 @@ func checkDistributionConservation(_ string, w *WitnessPayload, tol float64) Inv
 	return passVerdict(maxRes, tol)
 }
 
+func verifyReducibleWitness(w *WitnessPayload, tol float64) (InvariantVerdict, bool) {
+	if len(w.Kernel) == 0 || len(w.Stationary) > 0 || w.Scalar == nil || *w.Scalar < 2 {
+		return InvariantVerdict{}, false
+	}
+	n, err := validateSquareMatrix(w.Kernel)
+	if err != nil {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("kernel: %v", err)), true
+	}
+	closed := countClosedRecurrentClasses(w.Kernel, n, tol)
+	want := int(math.Round(*w.Scalar))
+	if closed >= 2 && closed == want {
+		return passVerdict(0, tol), true
+	}
+	return failVerdict(math.Abs(float64(closed-want)), tol, fmt.Sprintf("claimed %d closed recurrent classes, found %d", want, closed)), true
+}
+
 func checkLeftEigenvectorFixedPoint(_ string, w *WitnessPayload, tol float64) InvariantVerdict {
+	if v, handled := verifyReducibleWitness(w, tol); handled {
+		return v
+	}
 	if len(w.Kernel) == 0 || len(w.Stationary) == 0 {
 		return missingVerdict(tol, "requires kernel and stationary")
 	}
@@ -127,6 +146,9 @@ func checkLeftEigenvectorFixedPoint(_ string, w *WitnessPayload, tol float64) In
 }
 
 func checkMultiStepInvariance(_ string, w *WitnessPayload, tol float64) InvariantVerdict {
+	if v, handled := verifyReducibleWitness(w, tol); handled {
+		return v
+	}
 	if len(w.Kernel) == 0 || len(w.Stationary) == 0 {
 		return missingVerdict(tol, "requires kernel and stationary")
 	}
@@ -264,6 +286,13 @@ func checkStrongLumpability(_ string, w *WitnessPayload, tol float64) InvariantV
 		if commRes := maxAbsDiff(pv, vPhat); commRes > maxRes {
 			maxRes = commRes
 		}
+	}
+
+	if w.Boolean != nil && !*w.Boolean {
+		if !isFinite(maxRes) || maxRes > tol {
+			return passVerdict(0, tol)
+		}
+		return failVerdict(maxRes, tol, "witness claimed boolean=false but strong lumpability residual is within tolerance")
 	}
 
 	if !isFinite(maxRes) || maxRes > tol {
@@ -702,4 +731,110 @@ func maxAbsDiffIdentity(a [][]float64) float64 {
 		}
 	}
 	return maxVal
+}
+
+// checkMFPTFirstStep verifies the first-step Mean First-Passage Time linear system:
+// m[target] == 0 and m[i] == 1 + sum_{j != target} P[i][j] * m[j] for all i != target.
+func checkMFPTFirstStep(_ string, w *WitnessPayload, tol float64) InvariantVerdict {
+	if len(w.Kernel) == 0 || len(w.MFPT) == 0 {
+		return missingVerdict(tol, "requires kernel and mfpt")
+	}
+	n, err := validateSquareMatrix(w.Kernel)
+	if err != nil {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("kernel: %v", err))
+	}
+	if err := validateVector(w.MFPT); err != nil {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("mfpt: %v", err))
+	}
+	if len(w.MFPT) != n {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("mfpt length %d does not match kernel dimension %d", len(w.MFPT), n))
+	}
+
+	// Locate target state(s) where m[target] ≈ 0.
+	targetIdx := -1
+	for i, m := range w.MFPT {
+		if m < -tol {
+			return failVerdict(-m, tol, fmt.Sprintf("mfpt[%d] = %.3e is negative", i, m))
+		}
+		if math.Abs(m) <= tol {
+			targetIdx = i
+		}
+	}
+	if targetIdx == -1 {
+		return failVerdict(math.Inf(1), tol, "no target state with mfpt[target] == 0 found")
+	}
+
+	maxRes := 0.0
+	for i := 0; i < n; i++ {
+		if i == targetIdx {
+			continue
+		}
+		rhs := 1.0
+		for j := 0; j < n; j++ {
+			if j == targetIdx {
+				continue
+			}
+			rhs += w.Kernel[i][j] * w.MFPT[j]
+		}
+		if d := math.Abs(w.MFPT[i] - rhs); d > maxRes {
+			maxRes = d
+		}
+	}
+	if !isFinite(maxRes) || maxRes > tol {
+		return failVerdict(maxRes, tol, fmt.Sprintf("MFPT first-step residual %.3e exceeds %.3e", maxRes, tol))
+	}
+	return passVerdict(maxRes, tol)
+}
+
+// countClosedRecurrentClasses computes the number of closed communicating classes
+// (strongly connected components with no outgoing edge to another SCC) in P.
+func countClosedRecurrentClasses(P [][]float64, n int, tol float64) int {
+	reach := make([][]bool, n)
+	for i := 0; i < n; i++ {
+		reach[i] = make([]bool, n)
+		reach[i][i] = true
+		queue := []int{i}
+		for len(queue) > 0 {
+			u := queue[0]
+			queue = queue[1:]
+			for v := 0; v < n; v++ {
+				if !reach[i][v] && P[u][v] > tol {
+					reach[i][v] = true
+					queue = append(queue, v)
+				}
+			}
+		}
+	}
+	visited := make([]bool, n)
+	closedCount := 0
+	for i := 0; i < n; i++ {
+		if visited[i] {
+			continue
+		}
+		var scc []int
+		inSCC := make([]bool, n)
+		for j := 0; j < n; j++ {
+			if reach[i][j] && reach[j][i] {
+				visited[j] = true
+				inSCC[j] = true
+				scc = append(scc, j)
+			}
+		}
+		isClosed := true
+		for _, u := range scc {
+			for v := 0; v < n; v++ {
+				if !inSCC[v] && P[u][v] > tol {
+					isClosed = false
+					break
+				}
+			}
+			if !isClosed {
+				break
+			}
+		}
+		if isClosed {
+			closedCount++
+		}
+	}
+	return closedCount
 }

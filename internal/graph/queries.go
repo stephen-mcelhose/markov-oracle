@@ -81,6 +81,15 @@ type ShortcutRef struct {
 	CreatedBy     string  `json:"created_by,omitempty"`
 }
 
+// FactRef identifies an operational fact, pitfall, or idiom attached to a symbol
+// via (f:Fact)-[:APPLIES_TO]->(s:Symbol).
+type FactRef struct {
+	ID       string `json:"id"`
+	Kind     string `json:"kind"`
+	Text     string `json:"text"`
+	Evidence string `json:"evidence,omitempty"`
+}
+
 // OperatorCard is the complete multi-hop context assembled for one symbol.
 type OperatorCard struct {
 	ID                string                `json:"id"`
@@ -104,6 +113,7 @@ type OperatorCard struct {
 	InvariantSections []InvariantSectionRef `json:"invariant_sections,omitempty"`
 	ShapeConstraints  []ShapeHit            `json:"shape_constraints,omitempty"`
 	RelatedShortcuts  []ShortcutRef         `json:"related_shortcuts,omitempty"`
+	Facts             []FactRef             `json:"facts,omitempty"`
 }
 
 // KnowledgeHit is a ranked search result across wiki, glossary, persona, and runbook nodes.
@@ -366,6 +376,29 @@ RETURN s.id, s.package_name, s.name, s.qualified_name, s.kind, s.signature, s.de
 			}
 		}
 
+		// 3.5. Core Hub-and-Spoke (:TopicRouter)-[:ROUTES_TO]->(:Symbol) entry search.
+		if rtRes, rtErr := conn.QueryParams(`
+MATCH (r:TopicRouter)-[:ROUTES_TO]->(s:Symbol)
+WHERE toLower(r.name) CONTAINS $q
+   OR toLower(r.keywords) CONTAINS $q
+   OR (size($tokens) > 0 AND ANY(tok IN $tokens WHERE toLower(r.keywords) CONTAINS tok OR toLower(r.name) CONTAINS tok))
+RETURN s.id, s.package_name, s.name, s.qualified_name, s.kind, s.signature, s.def, r.name
+`, map[string]any{"q": lowerQ, "tokens": tokens}); rtErr == nil && rtRes != nil {
+			for _, row := range rtRes.Rows {
+				record(OperatorSummary{
+					ID:            asString(row[0]),
+					Package:       asString(row[1]),
+					Name:          asString(row[2]),
+					QualifiedName: asString(row[3]),
+					Kind:          asString(row[4]),
+					Signature:     asString(row[5]),
+					Def:           asString(row[6]),
+					MatchSource:   "router:" + asString(row[7]),
+					Score:         9.5,
+				})
+			}
+		}
+
 		// 4. Expand 1-hop learned/curated [:SEE_ALSO] shortcuts from matched seed symbols.
 		if len(hits) > 0 {
 			seedIDs := make([]string, 0, len(hits))
@@ -493,7 +526,8 @@ RETURN
   [(sec:InvariantSection)-[:GOVERNS]->(s) | [sec.id, sec.section_number, sec.title, sec.property_test_prefix]] AS sym_secs,
   [(s)-[:PROVES]->(i:Invariant)<-[:GOVERNS]-(sec:InvariantSection) | [sec.id, sec.section_number, sec.title, sec.property_test_prefix]] AS inv_secs,
   [(sc:ShapeConstraint)-[:CONSTRAINS]->(s) | [sc.id, sc.shape_name, sc.target_class, sc.path, sc.pattern, sc.min_count, sc.max_count, sc.message, sc.source_file]] AS shapes,
-  [(s)-[r:SEE_ALSO]->(rel:Symbol) | [rel.id, rel.qualified_name, rel.signature, r.weight, r.created_by]] AS see_also
+  [(s)-[r:SEE_ALSO]->(rel:Symbol) | [rel.id, rel.qualified_name, rel.signature, r.weight, r.created_by]] AS see_also,
+  [(f:Fact)-[:APPLIES_TO]->(s) | [f.id, f.kind, f.text, f.evidence]] AS facts
 `, params)
 		if err != nil {
 			return fmt.Errorf("graph: query operator context for %q: %w", c.ID, err)
@@ -673,6 +707,28 @@ RETURN
 						}
 						return c.RelatedShortcuts[i].ID < c.RelatedShortcuts[j].ID
 					})
+				}
+			}
+			if len(cr) > 15 {
+				if list, ok := cr[15].([]any); ok {
+					seenFact := make(map[string]FactRef)
+					for _, item := range list {
+						if tup, ok := item.([]any); ok && len(tup) >= 4 {
+							f := FactRef{
+								ID:       asString(tup[0]),
+								Kind:     asString(tup[1]),
+								Text:     asString(tup[2]),
+								Evidence: asString(tup[3]),
+							}
+							if f.ID != "" && f.Text != "" {
+								seenFact[f.ID] = f
+							}
+						}
+					}
+					for _, f := range seenFact {
+						c.Facts = append(c.Facts, f)
+					}
+					sort.Slice(c.Facts, func(i, j int) bool { return c.Facts[i].ID < c.Facts[j].ID })
 				}
 			}
 		}
