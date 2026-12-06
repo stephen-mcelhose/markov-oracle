@@ -2,7 +2,7 @@
 FROM rust:1.85-bookworm AS rust-builder
 WORKDIR /src/relate
 RUN apt-get update && apt-get install -y --no-install-recommends clang llvm libclang-dev pkg-config cmake git ca-certificates && rm -rf /var/lib/apt/lists/*
-RUN git clone --depth 1 https://github.com/relatedb/relate.git .
+RUN git clone https://github.com/relatedb/relate.git . && git checkout 78738a27b4e292829e6785e9b9ec6b19da5c1588
 RUN cargo build --release -p relate-ffi
 
 FROM golang:1.24-bookworm AS go-builder

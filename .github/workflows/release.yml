@@ -28,10 +28,11 @@ jobs:
         with:
           path: markov-oracle
 
-      - name: Checkout Relate
+      - name: Checkout Relate (pinned commit matching local development)
         uses: actions/checkout@v4
         with:
           repository: relatedb/relate
+          ref: 78738a27b4e292829e6785e9b9ec6b19da5c1588
           path: relate
 
       - name: Checkout markov
