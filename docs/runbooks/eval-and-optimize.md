@@ -1,12 +1,12 @@
-# Runbook: Running Benchmarks, Side-by-Side Comparisons & Self-Optimization (`train-and-improve`)
+# Runbook: Running Benchmarks, Side-by-Side Comparisons & Trace-Guided Graph Optimization (`train-and-improve`)
 
-This runbook guides you through running Markov-Oracle's automated evaluation suite, comparing proof-carrying neuro-symbolic execution against Plain Gemini, measuring Mean First-Passage Time (MFPT), and applying guarded Relate graph optimizations.
+This runbook guides you through running Markov-Oracle's automated evaluation suite, comparing proof-carrying neuro-symbolic execution against Plain Gemini, measuring Mean First-Passage Time (MFPT), and applying Offline Trace-Guided Graph Refinement to Relate.
 
 ---
 
 ## 1. Goal & Mental Model
 
-### How the Evaluation & Self-Optimization Loop Works
+### How Trace-Guided Graph Optimization Works
 Markov-Oracle evaluates every benchmark prompt against a strict rubric (**tool order**, **required symbols**, **sandbox `verified: true`**, **ground-truth numerical witness match**, and **zero `_Avoid_` anti-term violations**), records each session into Relate provenance, and uses `markov/solve.MFPTToTarget` to recommend graph improvements.
 
 ```mermaid
@@ -18,7 +18,7 @@ flowchart LR
     BASE --> GRADE
     GRADE --> REPORT["JSON Scorecard + MFPT Report<br/>(--out=data/report.json)"]
     ORACLE -->|"--provenance-db"| PROV[("data/provenance.rl")]
-    PROV -->|"N >= 3 guard"| OPT["Self-Optimizer<br/>(MFPTDelta / --apply-cypher)"]
+    PROV -->|"N >= 3 guard"| OPT["Offline Trace-Guided Graph Refinement<br/>(MFPTDelta / --apply-cypher)"]
 ```
 
 ### Datasets Available in This Repo
@@ -157,9 +157,9 @@ jq '{
 
 ---
 
-### Step 5: Persist Provenance & Apply Guarded Graph Optimization (`--apply-cypher`)
+### Step 5: Persist Provenance & Apply Offline Trace-Guided Graph Refinement (`--apply-cypher`)
 
-**Purpose**: Run a training slice, persist live tool-call trajectories to a Relate provenance database, compute `solve.MFPTToTarget` / `MFPTDelta`, and apply guarded `[:SEE_ALSO]` shortcuts (only when trajectory support $N \ge 3$).
+**Purpose**: Run a training slice and persist live tool-call trajectories to a Relate provenance database. Through Offline Trace-Guided Graph Refinement, we analyze session logs in `data/provenance.rl` via `solve.MFPTToTarget` / `MFPTDelta` to prune bottleneck edges and apply guarded `[:SEE_ALSO]` shortcuts (only when trajectory support $N \ge 3$).
 
 > **Tip:** Point `--db` and `--provenance-db` to temporary copies (e.g. `/tmp/markov_exp.rl`) so you don't mutate the committed baseline `data/markov.rl`.
 

@@ -1,6 +1,6 @@
 # Markov-Oracle
 
-**A self-optimizing neuro-symbolic Markov chain assistant backed by embedded RelateDB single-file graphs — turning LLM numerical hallucinations into proof-carrying Go verification, and demonstrating empirically that once tooling friction stabilizes, the optimal lever for improving an AI agent converges to optimizing its knowledge graph.**
+**A neuro-symbolic Markov chain assistant using Trace-Guided Topological Optimization backed by embedded RelateDB single-file graphs — turning LLM numerical hallucinations into proof-carrying Go verification, and demonstrating empirically that once tooling friction stabilizes, the optimal lever for improving an AI agent converges to optimizing its knowledge graph.**
 
 > **Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/) ("Context, connected").**
 > - **90.0% (18/20)** verified pass rate on unseen holdout benchmark (**100% on Hard**, **100% ground-truth witness accuracy**, **0% anti-term leaks**, **-38.5% MFPT**).
@@ -28,11 +28,11 @@ Engineers, SREs, and researchers modeling stochastic systems (service recovery g
 - **Mode:** `single file` (`.rl` embedded Relate bundles)
 - **Why this mode:**
   - **Zero-server, in-process execution** via `github.com/relatedb/relate/clients/go` with sub-10ms Cypher + `FULLTEXT INDEX` traversals.
-  - **Clean safety split**: The live agent opens `data/markov.rl` via `OpenReadOnly` (blocking mutating Cypher at the engine layer), while the offline `train-and-improve` optimizer applies guarded, parameterized `[:SEE_ALSO]`, `(:Fact)`, and `(:TopicRouter)` mutations and persists execution traces to `data/provenance.rl`.
+  - **Clean safety split**: The live agent opens `data/markov.rl` via `OpenReadOnly` (blocking mutating Cypher at the engine layer). Through Offline Trace-Guided Graph Refinement, we analyze session logs in `data/provenance.rl` to prune bottleneck edges and apply guarded, parameterized `[:SEE_ALSO]`, `(:Fact)`, and `(:TopicRouter)` mutations via `train-and-improve`.
   - **Portable & inspectable**: Both single-file `.rl` stores are committed directly in this repository so anyone can inspect the knowledge graph and provenance traces immediately with the `relate` CLI.
 - **What the graph models:**
   - `data/markov.rl` (**511+ nodes, 1,986+ edges**): Go API `Symbol`s, `Package`s, `Precondition`s, `Error`s, `Invariant`s, `WikiPage`s, `Term`s (canonical + `_Avoid_` anti-terms), `SituationalMaxim`s, `Rule`s (RFC 2119 + SHACL), plus **6 `(:TopicRouter)` core hubs** and **5 empirical `(:Fact)` pitfall nodes**.
-  - `data/provenance.rl` (**30 persisted agent sessions**): `(Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Symbol)` audit graph backing Markov MFPT self-optimization.
+  - `data/provenance.rl` (**30 persisted agent sessions**): `(Session)-[:HAS_CALL]->(ToolCall)` audit graph backing Offline Trace-Guided Graph Refinement via Markov MFPT.
 
 ```mermaid
 flowchart LR
@@ -42,7 +42,7 @@ flowchart LR
     Sym -->|PROVES| Inv["(:Invariant)<br/>Numerical Checkers"]
     Sym --> Sandbox["AST-Guarded Go Sandbox<br/>+ WitnessPayload Verifier"]
     Sandbox -->|Provenance| Prov[("data/provenance.rl<br/>(Session)-[:HAS_CALL]->(ToolCall)")]
-    Prov -->|"Markov MFPTDelta"| Opt["Self-Optimizer<br/>(add_fact / router / prune)"]
+    Prov -->|"Markov MFPTDelta"| Opt["Offline Trace-Guided Graph Refinement<br/>(add_fact / router / prune)"]
     Opt -.->|"Guarded Cypher"| Hub
 ```
 
