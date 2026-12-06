@@ -1,10 +1,9 @@
-# Multi-stage Dockerfile: builds Rust librelate_ffi on Linux x86_64/arm64, then compiles Go binaries
+# Multi-stage Dockerfile: builds Rust relate-ffi on Linux x86_64, then compiles Go binaries
 FROM rust:1.85-bookworm AS rust-builder
 WORKDIR /src/relate
-# Clone or copy Relate repository
-RUN apt-get update && apt-get install -y --no-install-recommends clang llvm libclang-dev pkg-config cmake && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends clang llvm libclang-dev pkg-config cmake git ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN git clone --depth 1 https://github.com/relatedb/relate.git .
-RUN cargo build --release -p relate_ffi
+RUN cargo build --release -p relate-ffi
 
 FROM golang:1.24-bookworm AS go-builder
 WORKDIR /src/markov-oracle
