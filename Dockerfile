@@ -9,9 +9,9 @@ FROM golang:1.24-bookworm AS go-builder
 WORKDIR /src/markov-oracle
 COPY --from=rust-builder /src/relate /src/relate
 
-# Clone markov and adk-go for local replace directives
-RUN git clone --depth 1 https://github.com/stephen-mcelhose/markov.git /src/markov
-RUN git clone --depth 1 https://github.com/google/adk-go.git /src/adk-go
+# Clone markov and adk-go pinned to exact compatible commits
+RUN git clone https://github.com/stephen-mcelhose/markov.git /src/markov && cd /src/markov && git checkout v0.1.0
+RUN git clone https://github.com/google/adk-go.git /src/adk-go && cd /src/adk-go && git checkout da1d6a560463aba60c28bee44ab1ece320c29c83
 
 COPY . .
 

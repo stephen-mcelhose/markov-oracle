@@ -35,16 +35,18 @@ jobs:
           ref: 78738a27b4e292829e6785e9b9ec6b19da5c1588
           path: relate
 
-      - name: Checkout markov
+      - name: Checkout markov (pinned commit matching local development)
         uses: actions/checkout@v4
         with:
           repository: stephen-mcelhose/markov
+          ref: v0.1.0
           path: markov
 
-      - name: Checkout adk-go
+      - name: Checkout adk-go (pinned commit matching local development)
         uses: actions/checkout@v4
         with:
           repository: google/adk-go
+          ref: da1d6a560463aba60c28bee44ab1ece320c29c83
           path: adk-go
 
       - name: Set up Rust
@@ -71,7 +73,6 @@ jobs:
           fi
           
           cd markov-oracle
-          go mod tidy
           go build -o bin/oracle-ingest ./cmd/oracle-ingest
           go build -o bin/markov-oracle ./cmd/markov-oracle
           go build -o bin/markov-oracle-mcp ./cmd/markov-oracle-mcp
