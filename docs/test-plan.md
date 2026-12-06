@@ -70,7 +70,7 @@ Each case is graded on:
 - `KeywordsMatched`: required error sentinels or theorem identifiers grounded in the answer.
 - `MultiTrial`: Supports Pass@k and Pass^k multi-trial reliability evaluation.
 
-### 3.6 Suite 6: Hub-and-Spoke Relate Topology & Self-Improvement Evals (`internal/graph`, `internal/selfimprove`)
+### 3.6 Suite 6: Hub-and-Spoke Relate Topology & Trace-Guided Graph Optimization Evals (`internal/graph`, `internal/selfimprove`)
 Verifies Relate-native topology and optimization contracts:
 - 6 `(:TopicRouter)` core hubs route entry queries directly to canonical symbols (`[:ROUTES_TO]`).
 - Symbol-scoped `(:Fact)` nodes (`[:APPLIES_TO]`) surface operational pitfalls, idioms, and witness contracts on demand.
@@ -89,7 +89,7 @@ Run these before releasing or after changing `Makefile`, `cmd/*`, or `../relate`
 ## 5. Known Boundaries & Operational Controls
 
 - **Live Credentials & Dotenv**: `make eval-live`, `make web`, and CLI execution load environment variables automatically from `.env` via `internal/dotenv` (supporting `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, `GEMINI_MODEL_NAME`, `GOOGLE_API_KEY`, and `GEMINI_API_KEY`). Without credentials, `TestEvalLive_GeminiAgent` skips cleanly while rubric grading and ground-truth witness assertion logic remain 100% verified offline by `TestEval_LiveCasesManifestAndGrading`.
-- **Self-Improvement Decoupling**: Stochastic trajectory optimization and Relate schema suggestions are performed via `internal/selfimprove` and administrative CLI commands (`markov-oracle train-and-improve`), keeping runtime conversational agent context lean and free of tool sprawl.
+- **Trace-Guided Graph Optimization Decoupling**: Through Offline Trace-Guided Graph Refinement, we analyze session logs in `data/provenance.rl` to prune bottleneck edges and generate Relate schema suggestions via `internal/selfimprove` and administrative CLI commands (`markov-oracle train-and-improve`), keeping runtime conversational agent context lean and free of tool sprawl.
 - **Premature Optimization Protection**: Graph structural reorganizations proposed by `internal/selfimprove` enforce sample-size thresholds ($N \ge 3$ trajectories) to prevent overfitting to sparse exploratory traces.
 - **Worktree Isolation**: Repository worktrees live under `.worktrees/`, which is ignored in `.gitignore` to prevent unstaged submodule/worktree tracking artifacts.
 - **Relate Library Paths**: Default builds resolve `../relate/target/debug/librelate_ffi.dylib`. Override with `RELATE_LIB_DIR=../relate/target/release` for optimized production binaries.

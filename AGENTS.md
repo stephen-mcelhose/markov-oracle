@@ -25,7 +25,7 @@ Create structured, reproducible evaluation corpora across difficulty and complex
 - **Multi-Step Chains**: At least 10% of questions in every tier must require multi-step reasoning (e.g. discover operator $\to$ check invariants $\to$ sandbox code execution with `WitnessPayload` $\to$ numerical verification).
 - **Rubric Grading**: Test for tool call order, required symbols, verified numerical output, and absence of forbidden anti-terms.
 
-### Stage 4: Empirical Evaluation & Continuous Self-Improvement
+### Stage 4: Empirical Evaluation & Trace-Guided Graph Optimization
 - Run automated benchmarks across single-session and cross-session runs.
 - Audit tool-call provenance `(Session)-[:HAS_CALL]->(ToolCall)-[:TOUCHED]->(Entity)`.
 - Apply absorbing Markov chain math (`solve.MFPTToTarget`) to measure Mean First-Passage Time to verified solutions.

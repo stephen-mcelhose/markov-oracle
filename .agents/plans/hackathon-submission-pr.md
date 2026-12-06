@@ -7,7 +7,7 @@
 
 ## 1. Core Story & Narrative Arc (Focused for Neo4j Judges)
 
-> **One-Line Pitch**: *Markov-Oracle is a self-optimizing neuro-symbolic math agent backed by embedded RelateDB single-file graphs — demonstrating empirically that once tooling friction stabilizes, the optimal strategy for improving an AI agent converges to optimizing its knowledge graph (65% → 90% unseen holdout, 100% Hard, -38.5% MFPT).*
+> **One-Line Pitch**: *Markov-Oracle is a neuro-symbolic Markov chain assistant using Trace-Guided Topological Optimization backed by embedded RelateDB single-file graphs — demonstrating empirically that once tooling friction stabilizes, the optimal strategy for improving an AI agent converges to optimizing its knowledge graph (65% → 90% unseen holdout, 100% Hard, -38.5% MFPT).*
 
 ### The Core Empirical Finding (Anchor Thesis for Judges)
 - **Phase Transition in Agent Optimization**: We didn't assume graph optimization always wins — we measured it with Markov MFPT across 94+ live trajectories:
