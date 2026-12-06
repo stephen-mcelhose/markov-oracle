@@ -62,7 +62,7 @@ func run(ctx context.Context, args []string, errOut io.Writer) error {
 	cfg, remainingArgs, err := parseLeadingFlags(args, errOut)
 	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintf(errOut, "\nCLI modes:\n  markov-oracle [--session=<id>] \"<prompt>\"\n  markov-oracle train-and-improve --optimize-for=[simple|medium|hard|all] [--split=train|holdout|all] [--mode=oracle|baseline|compare] [--dataset=evals/benchmark_100.json] [--apply-cypher] [--eval-holdout]\n  markov-oracle export-graph [--provenance-db=<path>]\n")
+			fmt.Fprintf(errOut, "\nCLI modes:\n  markov-oracle [--session=<id>] \"<prompt>\"\n  markov-oracle train-and-improve --optimize-for=[simple|medium|hard|all] [--split=train|holdout|all] [--mode=oracle|baseline|compare] [--dataset=evals/benchmark_100.json] [--apply-cypher] [--eval-holdout]\n  markov-oracle export-graph [--provenance-db=<path>] [--markdown] [--big] [--direction=LR|TD] [--max-sessions=N]\n")
 			fmt.Fprintf(errOut, "\nLauncher modes:\n%s\n", l.CommandLineSyntax())
 			return flag.ErrHelp
 		}

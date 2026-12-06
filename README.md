@@ -58,27 +58,26 @@ Persistent single-file Relate databases are committed directly in this repo:
 
 ### Inspect and Compare Both Graphs in 5 Seconds (Zero Go Build Required)
 
-With the [`relate`](https://relatedb.ai/docs/get-started/install) CLI installed:
+With the [`relate`](https://relatedb.ai/docs/get-started/install) CLI installed (`curl -sSfL https://relatedb.ai/install.sh | bash`):
 
 ```sh
 # 1. Compare Core Routing Hubs: Evolved Graph (6 Hubs) vs. Raw Graph (0 Hubs)
-relate -d data/markov.rl \
+relate --read-only -d data/markov.rl \
   "MATCH (r:TopicRouter)-[:ROUTES_TO]->(s:Symbol) RETURN r.name AS hub, count(s) AS operators ORDER BY hub"
 
-relate -d data/markov.raw.rl \
+relate --read-only -d data/markov.raw.rl \
   "MATCH (r:TopicRouter) RETURN count(r) AS raw_router_count"
 
 # 2. Compare Empirical (:Fact) Nodes: Evolved Graph (5 Facts) vs. Raw Graph (0 Facts)
-relate -d data/markov.rl \
+relate --read-only -d data/markov.rl \
   "MATCH (f:Fact)-[:APPLIES_TO]->(s:Symbol) RETURN s.qualified_name AS symbol, f.kind AS kind, f.text AS fact"
 
 # 3. Inspect live agent tool-call provenance trajectories in data/provenance.rl:
-relate -d data/provenance.rl \
+relate --read-only -d data/provenance.rl \
   "MATCH (s:Session)-[:HAS_CALL]->(c:ToolCall) RETURN s.id AS session, count(c) AS calls ORDER BY calls DESC LIMIT 10"
-
-# 4. Rebuild a fresh raw unoptimized graph at any time:
-./bin/oracle-ingest -raw -out data/my_raw_graph.rl
 ```
+
+> **Tip:** Always pass `--read-only` when inspecting `.rl` bundles, and close any interactive `relate -d ...` shells before running Go binaries or tests (Relate `.rl` files take an exclusive lock when opened writable). See [`docs/runbooks/provenance.md`](docs/runbooks/provenance.md) for a full step-by-step provenance inspection guide.
 
 ---
 
@@ -110,46 +109,66 @@ On 10 classic literature problems (`experiments/hub-and-spoke-converge/novel_web
 ## Setup and run
 
 ### Prerequisites
-- Go 1.24+
-- Pre-built Relate FFI library (`librelate_ffi.dylib` on macOS / `librelate_ffi.so` on Linux; see [Relate build docs](https://github.com/relatedb/relate))
-- Standard public Go modules (all dependencies resolve automatically from GitHub via `go build` / `go test`)
-- Gemini credentials in `.env` (copy `.env.example`): `GOOGLE_API_KEY` **or** `GOOGLE_CLOUD_PROJECT` + `GOOGLE_CLOUD_LOCATION`
+- **Go 1.24+** (all Go dependencies resolve automatically from GitHub — zero local `replace` directives)
+- **Relate C-ABI library** (`librelate_ffi.dylib` on macOS / `librelate_ffi.so` on Linux) — either pre-built from [relatedb/relate](https://github.com/relatedb/relate) or built automatically via Docker below
+- **Gemini credentials** in `.env`: copy `.env.example` and set either `GOOGLE_API_KEY` (Google AI Studio) **or** `GOOGLE_CLOUD_PROJECT` + `GOOGLE_CLOUD_LOCATION` (Vertex AI)
 
-### Build, Test & Run (Zero Local Replaces Required)
+### Option A: Local Go Build & Run
 ```sh
-# 1. Clone clean repository:
+# 1. Clone repository and configure Gemini credentials:
 git clone https://github.com/stephen-mcelhose/markov-oracle.git
 cd markov-oracle
+cp .env.example .env
+# Edit .env to add your GOOGLE_API_KEY (or Vertex AI project/location)
 
-# 2. Point to your Relate C-ABI library:
-export RELATE_LIB_ABS="$(pwd)/../relate/target/release" # or path to librelate_ffi
-export DYLD_LIBRARY_PATH="${RELATE_LIB_ABS}"
+# 2. Point to your Relate C-ABI library (librelate_ffi.dylib / librelate_ffi.so):
+#    (If you don't have it yet: git clone https://github.com/relatedb/relate.git ../relate && (cd ../relate && cargo build --release -p relate-ffi))
+export RELATE_LIB_ABS="$(pwd)/../relate/target/release"
 export CGO_LDFLAGS="-L${RELATE_LIB_ABS}"
+export DYLD_LIBRARY_PATH="${RELATE_LIB_ABS}" # macOS (use LD_LIBRARY_PATH on Linux)
 
-# 3. Verify formatting, vet, and all 15 Go test packages:
+# 3. Verify formatting, go vet, and all 15 Go test packages:
 make check
 
 # 4. Build oracle-ingest, markov-oracle (ADK CLI/Web), and markov-oracle-mcp (stdio MCP):
 make build
-
-# 5. Launch the interactive ADK Web UI (http://localhost:8080):
-make web
 ```
 
-# 4. Run a single ad-hoc prompt via CLI:
-DYLD_LIBRARY_PATH="$(pwd)/../relate/target/debug" ./bin/markov-oracle \
+### Run Interactive Web UI, CLI, Graph Export & MCP
+```sh
+# 1. Launch the interactive ADK Web UI (open http://localhost:8080/ui/ in your browser):
+make web
+
+# 2. Run a single ad-hoc prompt via CLI (proof-carrying Courtois NCD or 2-state chain):
+./bin/markov-oracle \
   "Compute the stationary distribution of [[0.7,0.3],[0.4,0.6]] using solve.Stationary and verify with run_markov_go."
 
-# 5. Export the Relate Hub-and-Spoke + Provenance topology as Mermaid:
-DYLD_LIBRARY_PATH="$(pwd)/../relate/target/debug" ./bin/markov-oracle \
-  export-graph --provenance-db=data/provenance.rl
+# 3. Export the Relate Hub-and-Spoke + Provenance topology as a readable Mermaid diagram:
+./bin/markov-oracle export-graph --markdown --provenance-db=data/provenance.rl > topology.md
 
-# 6. Run MCP stdio server:
+# 4. Run the MCP stdio server (for Claude Desktop / Cursor / MCP clients):
 make mcp
+
+# 5. Rebuild a fresh raw unoptimized knowledge graph (Stage 0 baseline) at any time:
+./bin/oracle-ingest -raw -out data/my_raw_graph.rl
 ```
 
-### Key Documentation
+### Option B: Docker (Zero Local Rust/CGO Setup)
+```sh
+cp .env.example .env # Add GOOGLE_API_KEY or Vertex AI credentials
+docker build -t markov-oracle .
+docker run --rm -p 8080:8080 --env-file .env markov-oracle \
+  web -port 8080 api -webui_address localhost:8080 webui -api_server_address http://localhost:8080/api
+# Open http://localhost:8080/ui/
+```
+
+### Key Documentation & Runbooks
+- [`docs/runbooks/verification-audit.md`](docs/runbooks/verification-audit.md) — 2-minute end-to-end judge verification & technical audit runbook
+- [`docs/runbooks/knowledge-graph.md`](docs/runbooks/knowledge-graph.md) — Step-by-step runbook for inspecting `data/markov.rl` vs. `data/markov.raw.rl` (`TopicRouter` hubs, `Fact` pitfalls, `AVOIDS` anti-terms, BM25 full-text search)
+- [`docs/runbooks/provenance.md`](docs/runbooks/provenance.md) — Step-by-step runbook for inspecting `data/provenance.rl` sessions, tool latencies, and self-correction loops
+- [`docs/runbooks/eval-and-optimize.md`](docs/runbooks/eval-and-optimize.md) — Step-by-step runbook for running `train-and-improve`, Courtois NCD comparison, holdout benchmarks, and `--apply-cypher`
 - [`experiments/README.md`](experiments/README.md) — Full Arbor experiment index, standardized `TEMPLATE.md`, findings, and structured run logs
 - [`docs/learned-topology.mmd`](docs/learned-topology.mmd) — Exported Relate Hub-and-Spoke + Provenance Mermaid graph
 - [`docs/test-plan.md`](docs/test-plan.md) — Verification layers & eval suites
 - [`docs/research/hackathon-rubric.md`](docs/research/hackathon-rubric.md) — Relate Hackathon rubric & alignment checklist
+- [`docs/research/submission-evidence-package.md`](docs/research/submission-evidence-package.md) — Exact demo commands, verified metrics, and 90-second video script
