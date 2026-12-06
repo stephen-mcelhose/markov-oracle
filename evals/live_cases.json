@@ -1,0 +1,66 @@
+[
+  {
+    "id": "live_gth_nearly_disconnected",
+    "prompt": "Compute the stationary distribution of the nearly-disconnected 4-state Markov chain with rows [[0.7, 0.3, 0, 0], [0.4, 0.6 - 1e-8, 1e-8, 0], [0, 1e-8, 0.5 - 1e-8, 0.5], [0, 0, 0.2, 0.8]] using the markov library. Verify your numerical answer with run_markov_go before replying.",
+    "require_code_verified": true,
+    "required_symbols": [
+      "solve.Stationary"
+    ],
+    "required_answer_substrings": [
+      "Stationary"
+    ],
+    "forbidden_anti_terms": [
+      "SteadyState",
+      "EquilibriumVector",
+      "TransitionTable"
+    ]
+  },
+  {
+    "id": "live_strong_lumpability",
+    "prompt": "Check whether the 4-state chain with rows [[0.4, 0.2, 0.2, 0.2], [0.3, 0.3, 0.1, 0.3], [0.1, 0.1, 0.5, 0.3], [0.2, 0.0, 0.4, 0.4]] is strongly lumpable under partition [[0,1],[2,3]], lump it using the markov library, and verify the lumped stationary projection using run_markov_go.",
+    "require_code_verified": true,
+    "required_symbols": [
+      "reduce.IsStronglyLumpable",
+      "reduce.Lump"
+    ],
+    "required_answer_substrings": [
+      "Lump"
+    ],
+    "forbidden_anti_terms": [
+      "MergeStates",
+      "CollapseKernel",
+      "LumpError"
+    ]
+  },
+  {
+    "id": "live_schur_trace_tower_law",
+    "prompt": "Use the markov library to compute the Schur complement trace of the 4-state chain [[0.5, 0.3, 0.2, 0.0], [0.1, 0.4, 0.3, 0.2], [0.2, 0.1, 0.4, 0.3], [0.1, 0.2, 0.2, 0.5]] onto states [0, 1, 2] and then onto [0, 1], and verify the Tower Law against tracing directly onto [0, 1] with run_markov_go.",
+    "require_code_verified": true,
+    "required_symbols": [
+      "reduce.Trace"
+    ],
+    "required_answer_substrings": [
+      "Trace"
+    ],
+    "forbidden_anti_terms": [
+      "SliceKernel",
+      "Subchain",
+      "FilteredKernel"
+    ]
+  },
+  {
+    "id": "live_unichain_error_contract",
+    "prompt": "What error does solve.Stationary return if a Markov kernel has two closed recurrent classes (for example two disconnected 2-state blocks), and what precondition does that violate? Ground your answer in the knowledge graph.",
+    "require_code_verified": false,
+    "required_symbols": [
+      "solve.Stationary"
+    ],
+    "required_answer_substrings": [
+      "ErrSingularOperator"
+    ],
+    "forbidden_anti_terms": [
+      "SteadyState",
+      "EquilibriumVector"
+    ]
+  }
+]

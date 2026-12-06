@@ -1,0 +1,7 @@
+bin/
+data/*.rl
+data/markov/
+*.test
+*.out
+.env
+.DS_Store
