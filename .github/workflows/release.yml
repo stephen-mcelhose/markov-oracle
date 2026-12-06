@@ -71,6 +71,7 @@ jobs:
           fi
           
           cd markov-oracle
+          go mod tidy
           go build -o bin/oracle-ingest ./cmd/oracle-ingest
           go build -o bin/markov-oracle ./cmd/markov-oracle
           go build -o bin/markov-oracle-mcp ./cmd/markov-oracle-mcp
