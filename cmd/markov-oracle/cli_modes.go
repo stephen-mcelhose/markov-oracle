@@ -97,10 +97,20 @@ func runExportGraph(cfg cliConfig, args []string, out, errOut io.Writer) error {
 	fs := flag.NewFlagSet("markov-oracle export-graph", flag.ContinueOnError)
 	fs.SetOutput(errOut)
 	provDB := fs.String("provenance-db", "", "optional Relate provenance database path")
+	wrapMD := fs.Bool("markdown", false, "wrap diagram in ```mermaid code block for previewing in markdown files")
+	big := fs.Bool("big", false, "add sizing directives (useMaxWidth: false, 16px font) so diagram renders large and readable")
+	direction := fs.String("direction", "LR", "graph direction: LR (left-to-right), TD / TB (top-down)")
+	maxSessions := fs.Int("max-sessions", 10, "maximum provenance sessions to include in diagram")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	diagram, err := graph.ExportTopologyMermaid(cfg.dbPath, *provDB)
+	opts := graph.ExportTopologyOptions{
+		WrapMarkdown: *wrapMD,
+		Big:          *big || *wrapMD,
+		Direction:    *direction,
+		MaxSessions:  *maxSessions,
+	}
+	diagram, err := graph.ExportTopologyMermaidWithOptions(cfg.dbPath, *provDB, opts)
 	if err != nil {
 		return err
 	}
