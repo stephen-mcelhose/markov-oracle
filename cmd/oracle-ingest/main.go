@@ -101,6 +101,10 @@ func run(markovDir string, ruleDirs []string, outURI string) error {
 				replayed = n
 			}
 		}
+		// Idempotently seed Hub-and-Spoke (:TopicRouter) core hubs and (:Fact) pitfalls.
+		_, _ = graph.ApplyTopicRouters(outURI, graph.DefaultTopicRouters())
+		_, _ = graph.ApplyOperationalFacts(outURI, graph.DefaultEmpiricalFacts())
+
 		ro, err = graph.OpenReadOnly(outURI)
 		if err != nil {
 			return fmt.Errorf("reopen read-only %q: %w", outURI, err)
