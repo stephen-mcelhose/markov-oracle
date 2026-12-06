@@ -1,6 +1,6 @@
 SHELL := /bin/zsh
 
-RELATE_LIB_DIR ?= ../relate/target/debug
+RELATE_LIB_DIR ?= ../relate/target/release
 RELATE_LIB_ABS := $(abspath $(RELATE_LIB_DIR))
 MARKOV_DIR ?= ../markov
 RULES_DIR ?= $(HOME)/.cursor/rules
