@@ -50,27 +50,34 @@ flowchart LR
 
 ## Where the data lives
 
-Both persistent single-file Relate databases are committed directly in this repo:
-- **Knowledge & Hub-and-Spoke Graph**: `data/markov.rl`
-- **Agent Execution Provenance Graph**: `data/provenance.rl`
+Persistent single-file Relate databases are committed directly in this repo:
+- **Evolved Hub-and-Spoke Graph (90% Holdout)**: `data/markov.rl` (6 `(:TopicRouter)` core hubs + 5 empirical `(:Fact)` nodes + pruned `[:SEE_ALSO]` shortcuts)
+- **Initial Raw Unoptimized Graph (Stage 0 Baseline)**: `data/markov.raw.rl` (pure base knowledge graph without routers or learned shortcuts)
+- **Agent Execution Provenance Graph**: `data/provenance.rl` (30 persisted live tool-call sessions)
 - **Exported Mermaid Topology**: `docs/learned-topology.mmd`
 
-### Inspect the Graphs in 5 Seconds (Zero Go Build Required)
+### Inspect and Compare Both Graphs in 5 Seconds (Zero Go Build Required)
 
 With the [`relate`](https://relatedb.ai/docs/get-started/install) CLI installed:
 
 ```sh
-# 1. Inspect the 6 Hub-and-Spoke (:TopicRouter) core routing hubs and their spokes:
+# 1. Compare Core Routing Hubs: Evolved Graph (6 Hubs) vs. Raw Graph (0 Hubs)
 relate -d data/markov.rl \
-  "MATCH (r:TopicRouter)-[:ROUTES_TO]->(s:Symbol) RETURN r.name AS hub, collect(s.qualified_name) AS operators ORDER BY hub"
+  "MATCH (r:TopicRouter)-[:ROUTES_TO]->(s:Symbol) RETURN r.name AS hub, count(s) AS operators ORDER BY hub"
 
-# 2. Inspect symbol-scoped empirical (:Fact) pitfall/idiom nodes learned from experiments:
+relate -d data/markov.raw.rl \
+  "MATCH (r:TopicRouter) RETURN count(r) AS raw_router_count"
+
+# 2. Compare Empirical (:Fact) Nodes: Evolved Graph (5 Facts) vs. Raw Graph (0 Facts)
 relate -d data/markov.rl \
   "MATCH (f:Fact)-[:APPLIES_TO]->(s:Symbol) RETURN s.qualified_name AS symbol, f.kind AS kind, f.text AS fact"
 
 # 3. Inspect live agent tool-call provenance trajectories in data/provenance.rl:
 relate -d data/provenance.rl \
   "MATCH (s:Session)-[:HAS_CALL]->(c:ToolCall) RETURN s.id AS session, count(c) AS calls ORDER BY calls DESC LIMIT 10"
+
+# 4. Rebuild a fresh raw unoptimized graph at any time:
+./bin/oracle-ingest -raw -out data/my_raw_graph.rl
 ```
 
 ---

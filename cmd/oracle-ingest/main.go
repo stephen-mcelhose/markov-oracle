@@ -20,9 +20,10 @@ func main() {
 	markovDir := flag.String("markov", "../markov", "path to markov repository root")
 	rulesFlag := flag.String("rules", "", "comma-separated directories of optional workspace rules")
 	outURI := flag.String("out", "data/markov.rl", "output Relate database URI (.rl bundle or Parquet directory)")
+	rawMode := flag.Bool("raw", false, "build raw unoptimized knowledge graph without (:TopicRouter) hubs, (:Fact) nodes, or preserved shortcuts")
 	flag.Parse()
 
-	if err := run(*markovDir, parseCommaDirs(*rulesFlag), *outURI); err != nil {
+	if err := run(*markovDir, parseCommaDirs(*rulesFlag), *outURI, *rawMode); err != nil {
 		fmt.Fprintf(os.Stderr, "oracle-ingest: %v\n", err)
 		os.Exit(1)
 	}
@@ -42,7 +43,7 @@ func parseCommaDirs(raw string) []string {
 	return dirs
 }
 
-func run(markovDir string, ruleDirs []string, outURI string) error {
+func run(markovDir string, ruleDirs []string, outURI string, rawMode bool) error {
 	surfacePath := filepath.Join(markovDir, "docs", "surface", "surface.jsonld")
 	surface, err := schema.ParseSurfaceFile(surfacePath)
 	if err != nil {
@@ -55,18 +56,20 @@ func run(markovDir string, ruleDirs []string, outURI string) error {
 	}
 
 	// Preserve any previously learned oracle_optimizer [:SEE_ALSO] edges so
-	// running `make ingest` does not wipe accumulated graph optimizations.
+	// running `make ingest` does not wipe accumulated graph optimizations unless -raw is set.
 	var preservedShortcuts []selfimprove.GraphReorganizationSuggestion
 	if outURI != ":memory:" {
-		if _, statErr := os.Stat(outURI); statErr == nil {
-			if existing, lErr := graph.ListOptimizerShortcuts(outURI); lErr == nil {
-				for _, sc := range existing {
-					preservedShortcuts = append(preservedShortcuts, selfimprove.GraphReorganizationSuggestion{
-						FromEntity:   sc.FromEntity,
-						ToEntity:     sc.ToEntity,
-						ProposedEdge: "SEE_ALSO",
-						Params:       map[string]any{"weight": sc.Weight},
-					})
+		if !rawMode {
+			if _, statErr := os.Stat(outURI); statErr == nil {
+				if existing, lErr := graph.ListOptimizerShortcuts(outURI); lErr == nil {
+					for _, sc := range existing {
+						preservedShortcuts = append(preservedShortcuts, selfimprove.GraphReorganizationSuggestion{
+							FromEntity:   sc.FromEntity,
+							ToEntity:     sc.ToEntity,
+							ProposedEdge: "SEE_ALSO",
+							Params:       map[string]any{"weight": sc.Weight},
+						})
+					}
 				}
 			}
 		}
@@ -101,9 +104,11 @@ func run(markovDir string, ruleDirs []string, outURI string) error {
 				replayed = n
 			}
 		}
-		// Idempotently seed Hub-and-Spoke (:TopicRouter) core hubs and (:Fact) pitfalls.
-		_, _ = graph.ApplyTopicRouters(outURI, graph.DefaultTopicRouters())
-		_, _ = graph.ApplyOperationalFacts(outURI, graph.DefaultEmpiricalFacts())
+		if !rawMode {
+			// Idempotently seed Hub-and-Spoke (:TopicRouter) core hubs and (:Fact) pitfalls.
+			_, _ = graph.ApplyTopicRouters(outURI, graph.DefaultTopicRouters())
+			_, _ = graph.ApplyOperationalFacts(outURI, graph.DefaultEmpiricalFacts())
+		}
 
 		ro, err = graph.OpenReadOnly(outURI)
 		if err != nil {
