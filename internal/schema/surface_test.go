@@ -90,13 +90,53 @@ func TestParseSurface(t *testing.T) {
 			wantErr: schema.ErrInvalidSurface,
 		},
 		{
+			name:    "MUST reject non-string root metadata fields",
+			input:   `{"@id": 123, "@type": "SurfaceGraph", "module": "github.com/stephen-mcelhose/markov"}`,
+			wantErr: schema.ErrInvalidSurface,
+		},
+		{
 			name:    "MUST reject unknown symbol @type",
 			input:   strings.Replace(minimalValidSurface("layer1"), `"@type": "Function"`, `"@type": "Macro"`, 1),
 			wantErr: schema.ErrInvalidSurface,
 		},
 		{
+			name:    "MUST reject empty source citation",
+			input:   strings.Replace(minimalValidSurface("layer1"), `"citation": "Kemeny & Snell (1976)"`, `"citation": "   "`, 1),
+			wantErr: schema.ErrInvalidSurface,
+		},
+		{
+			name:    "MUST reject malformed File object",
+			input:   strings.Replace(minimalValidSurface("layer1"), `"path": "errors.go"`, `"path": 42`, 1),
+			wantErr: schema.ErrInvalidSurface,
+		},
+		{
+			name:    "MUST reject duplicate file path within a package",
+			input:   strings.Replace(minimalValidSurface("layer1"), `"path": "kernel.go"`, `"path": "errors.go"`, 1),
+			wantErr: schema.ErrInvalidSurface,
+		},
+		{
+			name:    "MUST error on dangling dependsOn IRI",
+			input:   strings.Replace(minimalValidSurface("layer1"), `"dir": ".",`, `"dir": ".", "dependsOn": ["urn:markov:pkg:missing"],`, 1),
+			wantErr: schema.ErrDanglingReference,
+		},
+		{
+			name:    "MUST error on dangling receiverType IRI",
+			input:   strings.Replace(minimalValidSurface("layer1"), `"def":`, `"receiverType": "urn:markov:sym:markov.Missing", "def":`, 1),
+			wantErr: schema.ErrDanglingReference,
+		},
+		{
 			name:    "MUST error on dangling delegatesTo IRI",
 			input:   strings.Replace(minimalValidSurface("layer1"), `"def":`, `"delegatesTo": "urn:markov:sym:markov.Missing", "def":`, 1),
+			wantErr: schema.ErrDanglingReference,
+		},
+		{
+			name:    "MUST error on dangling symbol reference IRI",
+			input:   strings.Replace(minimalValidSurface("layer1"), `"urn:markov:sym:markov.Kernel"`, `"urn:markov:sym:markov.Missing"`, 1),
+			wantErr: schema.ErrDanglingReference,
+		},
+		{
+			name:    "MUST error on dangling invariant reference IRI",
+			input:   strings.Replace(minimalValidSurface("layer1"), `"name": "Row",`, `"name": "Row", "references": ["urn:markov:sym:markov.Missing"],`, 1),
 			wantErr: schema.ErrDanglingReference,
 		},
 		{
