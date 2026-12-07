@@ -18,7 +18,12 @@ var (
 	ErrSyntax = errors.New("syntax error")
 	// ErrTimeout indicates sandbox execution exceeded its configured timeout.
 	ErrTimeout = errors.New("sandbox execution timed out")
+	// ErrCodeTooLarge indicates sandboxed Go source exceeds MaxCodeBytes.
+	ErrCodeTooLarge = errors.New("sandbox source code exceeds size limit")
 )
+
+// MaxCodeBytes caps untrusted Go source length accepted by the sandbox.
+const MaxCodeBytes = 256 * 1024
 
 var allowedStdlibImports = map[string]struct{}{
 	"bufio":         {},
@@ -69,7 +74,7 @@ func AllowedImport(importPath string) bool {
 			return false
 		}
 		for _, seg := range strings.Split(rest, "/") {
-			if seg == "" || seg == "internal" {
+			if seg == "" || seg == "." || seg == ".." || seg == "internal" {
 				return false
 			}
 		}
@@ -79,21 +84,24 @@ func AllowedImport(importPath string) bool {
 }
 
 var disallowedDirectivePrefixes = []string{
-	"//go:linkname",
-	"//go:cgo_",
-	"//go:embed",
-	"//go:wasm",
-	"//go:nosplit",
-	"//go:noescape",
+	"//go:",
+	"//+build",
+	"//export ",
+	"//export\t",
+	"//line ",
+	"/*line ",
 }
 
 // ValidateImports parses src with go/parser (full syntax + comments) and
 // rejects any import outside the sandbox allowlist or forbidden compiler directive.
 func ValidateImports(src string) error {
+	if len(src) > MaxCodeBytes {
+		return fmt.Errorf("%w: %d bytes > %d", ErrCodeTooLarge, len(src), MaxCodeBytes)
+	}
 	fset := token.NewFileSet()
 	fullFile, err := parser.ParseFile(fset, "main.go", src, parser.ParseComments)
 	if err != nil {
-		return fmt.Errorf("%w: %v", ErrSyntax, err)
+		return fmt.Errorf("%w: %w", ErrSyntax, err)
 	}
 	for _, imp := range fullFile.Imports {
 		importPath, err := strconv.Unquote(imp.Path.Value)
@@ -109,7 +117,7 @@ func ValidateImports(src string) error {
 			trimmed := strings.TrimSpace(c.Text)
 			for _, prefix := range disallowedDirectivePrefixes {
 				if strings.HasPrefix(trimmed, prefix) {
-					return fmt.Errorf("%w: %s", ErrDisallowedDirective, prefix)
+					return fmt.Errorf("%w: %s", ErrDisallowedDirective, strings.TrimSpace(prefix))
 				}
 			}
 		}

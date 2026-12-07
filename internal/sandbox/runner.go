@@ -82,12 +82,10 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (*RunResult, error) {
 	if err := ValidateImports(req.Code); err != nil {
 		return nil, err
 	}
-
 	violations, err := LintSource(req.Code, req.AntiTerms)
 	if err != nil {
 		return nil, err
 	}
-
 	if r.cfg.MarkovDir == "" {
 		return nil, errors.New("sandbox runner requires non-empty Config.MarkovDir")
 	}
@@ -103,6 +101,17 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (*RunResult, error) {
 		return nil, err
 	}
 
+	res, err := r.execGoRun(ctx, tmpDir, hasGoSum, violations)
+	if err != nil {
+		return res, err
+	}
+	if err := evaluateOutput(req, res); err != nil {
+		return res, err
+	}
+	return res, nil
+}
+
+func (r *Runner) execGoRun(ctx context.Context, tmpDir string, hasGoSum bool, violations []RuleViolation) (*RunResult, error) {
 	runCtx, cancel := context.WithTimeout(ctx, r.cfg.Timeout)
 	defer cancel()
 
@@ -129,13 +138,11 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (*RunResult, error) {
 
 	start := time.Now()
 	runErr := cmd.Run()
-	elapsed := time.Since(start)
-
 	res := &RunResult{
 		Stdout:         stdoutBuf.String(),
 		Stderr:         stderrBuf.String(),
 		Truncated:      stdoutBuf.truncated || stderrBuf.truncated,
-		Duration:       elapsed,
+		Duration:       time.Since(start),
 		RuleViolations: violations,
 	}
 
@@ -156,10 +163,13 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (*RunResult, error) {
 			return res, fmt.Errorf("execute sandbox: %w", runErr)
 		}
 	}
+	return res, nil
+}
 
+func evaluateOutput(req RunRequest, res *RunResult) error {
 	witness, found, witnessErr := verify.ExtractWitness(res.Stdout)
 	if found && witnessErr != nil {
-		return res, witnessErr
+		return witnessErr
 	}
 	res.Witness = witness
 
@@ -168,7 +178,7 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (*RunResult, error) {
 		res.Verdicts = verify.Evaluate(claimed, witness)
 	}
 	res.Verified = computeVerified(res.ExitCode, res.RuleViolations, claimed, res.Verdicts)
-	return res, nil
+	return nil
 }
 
 func (r *Runner) populateWorkspace(tmpDir, code string) (bool, error) {
@@ -285,8 +295,8 @@ func minimalEnv() []string {
 			env = append(env, k+"="+v)
 		}
 	}
-	// Disable outbound module/checksum fetches and cgo inside the sandbox.
-	env = append(env, "GOPROXY=off", "GOSUMDB=off", "CGO_ENABLED=0")
+	// Disable outbound module/checksum fetches, workspace discovery, and cgo inside the sandbox.
+	env = append(env, "GOPROXY=off", "GOSUMDB=off", "GOWORK=off", "CGO_ENABLED=0")
 	return env
 }
 

@@ -31,6 +31,19 @@ var (
 	reRFC2119TestName = regexp.MustCompile(`(MUST|SHOULD|MAY|SHALL)([A-Z_0-9]|$)`)
 )
 
+type antiHitKey struct {
+	lower string
+	line  int
+}
+
+type sourceLinter struct {
+	fset       *token.FileSet
+	antiLookup map[string]string
+	seenDocs   map[*ast.CommentGroup]struct{}
+	seenAnti   map[antiHitKey]struct{}
+	violations []RuleViolation
+}
+
 // LintSource inspects Go source AST and doc comments for repository rule violations:
 //   - raw LaTeX commands in Go doc comments (error)
 //   - RFC 2119 keywords in func Test* identifiers (error)
@@ -39,109 +52,114 @@ func LintSource(src string, antiTerms []string) ([]RuleViolation, error) {
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, "main.go", src, parser.ParseComments)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrSyntax, err)
+		return nil, fmt.Errorf("%w: %w", ErrSyntax, err)
 	}
 
-	antiLookup := buildAntiTermLookup(antiTerms)
-
-	var violations []RuleViolation
-	seenDocs := make(map[*ast.CommentGroup]struct{})
-	checkDoc := func(doc *ast.CommentGroup) {
-		if doc == nil {
-			return
-		}
-		if _, done := seenDocs[doc]; done {
-			return
-		}
-		seenDocs[doc] = struct{}{}
-		for _, c := range doc.List {
-			if match := reRawLaTeX.FindString(c.Text); match != "" {
-				violations = append(violations, RuleViolation{
-					RuleID:   RuleNoRawLaTeXInGoDoc,
-					Severity: SeverityError,
-					Line:     fset.Position(c.Pos()).Line,
-					Message:  fmt.Sprintf("Go doc comment contains raw LaTeX token %q; use Unicode math", strings.TrimSpace(match)),
-				})
-			}
-		}
+	l := &sourceLinter{
+		fset:       fset,
+		antiLookup: buildAntiTermLookup(antiTerms),
+		seenDocs:   make(map[*ast.CommentGroup]struct{}),
+		seenAnti:   make(map[antiHitKey]struct{}),
 	}
+	l.checkDoc(file.Doc)
+	ast.Inspect(file, l.inspectNode)
+	return l.violations, nil
+}
 
-	type antiHitKey struct {
-		lower string
-		line  int
-	}
-	seenAnti := make(map[antiHitKey]struct{})
-	checkIdent := func(ident *ast.Ident, kind string) {
-		if ident == nil || ident.Name == "" || ident.Name == "_" || len(antiLookup) == 0 {
-			return
-		}
-		lower := strings.ToLower(ident.Name)
-		canonical, bad := antiLookup[lower]
-		if !bad {
-			return
-		}
-		line := fset.Position(ident.Pos()).Line
-		key := antiHitKey{lower: lower, line: line}
-		if _, dup := seenAnti[key]; dup {
-			return
-		}
-		seenAnti[key] = struct{}{}
-		violations = append(violations, RuleViolation{
-			RuleID:   RuleAvoidAntiTerm,
-			Severity: SeverityWarning,
-			Line:     line,
-			Message:  fmt.Sprintf("declared %s identifier %q matches avoided term %q", kind, ident.Name, canonical),
-		})
-	}
-
-	checkDoc(file.Doc)
-
-	ast.Inspect(file, func(n ast.Node) bool {
-		switch node := n.(type) {
-		case *ast.FuncDecl:
-			checkDoc(node.Doc)
-			if node.Recv == nil && strings.HasPrefix(node.Name.Name, "Test") {
-				if match := reRFC2119TestName.FindStringSubmatch(node.Name.Name); len(match) > 1 {
-					violations = append(violations, RuleViolation{
-						RuleID:   RuleNoRFC2119InTestName,
-						Severity: SeverityError,
-						Line:     fset.Position(node.Name.Pos()).Line,
-						Message:  fmt.Sprintf("test function %q contains RFC 2119 keyword %q; keep RFC 2119 keywords in sub-test names only", node.Name.Name, match[1]),
-					})
-				}
-			}
-			checkIdent(node.Name, "func")
-		case *ast.GenDecl:
-			checkDoc(node.Doc)
-			for _, spec := range node.Specs {
-				switch s := spec.(type) {
-				case *ast.TypeSpec:
-					checkDoc(s.Doc)
-					checkIdent(s.Name, "type")
-				case *ast.ValueSpec:
-					checkDoc(s.Doc)
-					if node.Tok == token.VAR {
-						for _, name := range s.Names {
-							checkIdent(name, "var")
-						}
-					}
-				}
-			}
-		case *ast.Field:
-			checkDoc(node.Doc)
-		case *ast.AssignStmt:
-			if node.Tok == token.DEFINE {
-				for _, lhs := range node.Lhs {
-					if ident, ok := lhs.(*ast.Ident); ok {
-						checkIdent(ident, "var")
-					}
+func (l *sourceLinter) inspectNode(n ast.Node) bool {
+	switch node := n.(type) {
+	case *ast.FuncDecl:
+		l.lintFuncDecl(node)
+	case *ast.GenDecl:
+		l.lintGenDecl(node)
+	case *ast.Field:
+		l.checkDoc(node.Doc)
+	case *ast.AssignStmt:
+		if node.Tok == token.DEFINE {
+			for _, lhs := range node.Lhs {
+				if ident, ok := lhs.(*ast.Ident); ok {
+					l.checkIdent(ident, "var")
 				}
 			}
 		}
-		return true
+	}
+	return true
+}
+
+func (l *sourceLinter) lintFuncDecl(node *ast.FuncDecl) {
+	l.checkDoc(node.Doc)
+	if node.Recv == nil && strings.HasPrefix(node.Name.Name, "Test") {
+		if match := reRFC2119TestName.FindStringSubmatch(node.Name.Name); len(match) > 1 {
+			l.violations = append(l.violations, RuleViolation{
+				RuleID:   RuleNoRFC2119InTestName,
+				Severity: SeverityError,
+				Line:     l.fset.Position(node.Name.Pos()).Line,
+				Message:  fmt.Sprintf("test function %q contains RFC 2119 keyword %q; keep RFC 2119 keywords in sub-test names only", node.Name.Name, match[1]),
+			})
+		}
+	}
+	l.checkIdent(node.Name, "func")
+}
+
+func (l *sourceLinter) lintGenDecl(node *ast.GenDecl) {
+	l.checkDoc(node.Doc)
+	for _, spec := range node.Specs {
+		switch s := spec.(type) {
+		case *ast.TypeSpec:
+			l.checkDoc(s.Doc)
+			l.checkIdent(s.Name, "type")
+		case *ast.ValueSpec:
+			l.checkDoc(s.Doc)
+			if node.Tok == token.VAR {
+				for _, name := range s.Names {
+					l.checkIdent(name, "var")
+				}
+			}
+		}
+	}
+}
+
+func (l *sourceLinter) checkDoc(doc *ast.CommentGroup) {
+	if doc == nil {
+		return
+	}
+	if _, done := l.seenDocs[doc]; done {
+		return
+	}
+	l.seenDocs[doc] = struct{}{}
+	for _, c := range doc.List {
+		if match := reRawLaTeX.FindString(c.Text); match != "" {
+			l.violations = append(l.violations, RuleViolation{
+				RuleID:   RuleNoRawLaTeXInGoDoc,
+				Severity: SeverityError,
+				Line:     l.fset.Position(c.Pos()).Line,
+				Message:  fmt.Sprintf("Go doc comment contains raw LaTeX token %q; use Unicode math", strings.TrimSpace(match)),
+			})
+		}
+	}
+}
+
+func (l *sourceLinter) checkIdent(ident *ast.Ident, kind string) {
+	if ident == nil || ident.Name == "" || ident.Name == "_" || len(l.antiLookup) == 0 {
+		return
+	}
+	lower := strings.ToLower(ident.Name)
+	canonical, bad := l.antiLookup[lower]
+	if !bad {
+		return
+	}
+	line := l.fset.Position(ident.Pos()).Line
+	key := antiHitKey{lower: lower, line: line}
+	if _, dup := l.seenAnti[key]; dup {
+		return
+	}
+	l.seenAnti[key] = struct{}{}
+	l.violations = append(l.violations, RuleViolation{
+		RuleID:   RuleAvoidAntiTerm,
+		Severity: SeverityWarning,
+		Line:     line,
+		Message:  fmt.Sprintf("declared %s identifier %q matches avoided term %q", kind, ident.Name, canonical),
 	})
-
-	return violations, nil
 }
 
 func buildAntiTermLookup(antiTerms []string) map[string]string {

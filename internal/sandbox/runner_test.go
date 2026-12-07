@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -66,6 +67,26 @@ func TestValidateImports(t *testing.T) {
 			name:    "MUST reject invalid Go syntax with ErrSyntax",
 			src:     "package main\nfunc main( {\n",
 			wantErr: sandbox.ErrSyntax,
+		},
+		{
+			name:    "MUST reject go:embed compiler directive",
+			src:     "package main\n//go:embed /etc/passwd\nfunc main() {}\n",
+			wantErr: sandbox.ErrDisallowedDirective,
+		},
+		{
+			name:    "MUST reject go:generate compiler directive",
+			src:     "package main\n//go:generate sh -c id\nfunc main() {}\n",
+			wantErr: sandbox.ErrDisallowedDirective,
+		},
+		{
+			name:    "MUST reject go:build compiler directive",
+			src:     "//go:build linux\npackage main\nfunc main() {}\n",
+			wantErr: sandbox.ErrDisallowedDirective,
+		},
+		{
+			name:    "MUST reject oversized source exceeding MaxCodeBytes",
+			src:     "package main\nfunc main() {}\n//" + strings.Repeat("a", sandbox.MaxCodeBytes),
+			wantErr: sandbox.ErrCodeTooLarge,
 		},
 		{
 			name: "MUST allow safe stdlib, gonum numerical packages, and markov subpackages",
@@ -373,6 +394,19 @@ func TestRunnerRun(t *testing.T) {
 			},
 		},
 		{
+			name: "MUST mark Verified false when claimed invariants are symbolic_only",
+			req: sandbox.RunRequest{
+				Code:              "package main\nimport \"fmt\"\nfunc main() {\n\tfmt.Println(\"MARKOV_WITNESS_BEGIN\")\n\tfmt.Println(`{\"tol\":1e-9,\"kernel\":[[0.5,0.5],[0.5,0.5]]}`)\n\tfmt.Println(\"MARKOV_WITNESS_END\")\n}\n",
+				ClaimedInvariants: []string{"Unregistered_Symbolic_Invariant"},
+			},
+			wantExitCode: 0,
+			wantVerified: false,
+			assertExtra: func(t *testing.T, res *sandbox.RunResult) {
+				require.Len(t, res.Verdicts, 1)
+				require.Equal(t, verify.StatusSymbolicOnly, res.Verdicts[0].Status)
+			},
+		},
+		{
 			name: "MUST verify live 4-state lumpable and GTH stationary markov witness",
 			req: sandbox.RunRequest{
 				Code: liveLumpAndStationarySnippet(),
@@ -407,7 +441,7 @@ func TestRunnerRun(t *testing.T) {
 			})
 			require.NoError(t, err)
 
-			res, err := runner.Run(context.Background(), tc.req)
+			res, err := runner.Run(t.Context(), tc.req)
 			if tc.wantErr != nil {
 				require.ErrorIs(t, err, tc.wantErr)
 				return
