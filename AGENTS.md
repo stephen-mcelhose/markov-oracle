@@ -61,3 +61,4 @@ When operating as Markov-Oracle inside an interactive session or evaluation loop
 - **Go Table-Driven Tests**: Define `type testCase struct` inside test functions; use `t.Context()` for test contexts; use `github.com/stretchr/testify/require` for fail-fast assertions.
 - **RFC 2119 Language**: Use uppercase RFC 2119 keywords in `testCase.name` (never in `TestFoo` function names).
 - **Quality Gate**: `make check` (`gofmt -w -s`, `go vet ./...`, `go test -count=1 ./...`) MUST pass cleanly with zero errors before committing.
+- **Code Review Rubric**: Every PR and submodule review MUST follow [`docs/code-review-rubric.md`](docs/code-review-rubric.md).
