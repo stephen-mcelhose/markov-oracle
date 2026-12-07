@@ -105,6 +105,18 @@ func TestExtractWitness(t *testing.T) {
 			wantFound: true,
 			wantErr:   verify.ErrMalformedWitness,
 		},
+		{
+			name:      "MUST return ErrMalformedWitness when multiple witness blocks appear in stdout",
+			stdout:    "MARKOV_WITNESS_BEGIN\n{\"tol\":1e-9}\nMARKOV_WITNESS_END\nMARKOV_WITNESS_BEGIN\n{\"tol\":1e-8}\nMARKOV_WITNESS_END\n",
+			wantFound: true,
+			wantErr:   verify.ErrMalformedWitness,
+		},
+		{
+			name:      "MUST return ErrMalformedWitness when begin marker is nested inside block",
+			stdout:    "MARKOV_WITNESS_BEGIN\nMARKOV_WITNESS_BEGIN\n{\"tol\":1e-9}\nMARKOV_WITNESS_END\n",
+			wantFound: true,
+			wantErr:   verify.ErrMalformedWitness,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -766,6 +778,67 @@ func TestEvaluate_MFPTAndNegativeWitnesses(t *testing.T) {
 			},
 			wantStatus: verify.StatusFail,
 		},
+		{
+			name:         "MUST NOT let boolean=false overload Row_Stochasticity on a valid stochastic kernel",
+			invariantIDs: []string{"Row_Stochasticity"},
+			witness: &verify.WitnessPayload{
+				Kernel:  [][]float64{{0.7, 0.3}, {0.4, 0.6}},
+				Boolean: &fVal,
+			},
+			wantStatus: verify.StatusPass,
+		},
+		{
+			name:         "MUST return missing_witness for Row_Stochasticity when boolean=false and no matrix is provided",
+			invariantIDs: []string{"Row_Stochasticity"},
+			witness: &verify.WitnessPayload{
+				Boolean: &fVal,
+			},
+			wantStatus: verify.StatusMissingWitness,
+		},
+		{
+			name:         "MUST pass Row_Stochasticity when is_row_stochastic=false on a genuinely non-stochastic matrix",
+			invariantIDs: []string{"Row_Stochasticity"},
+			witness: &verify.WitnessPayload{
+				Kernel:          [][]float64{{0.5, 0.6}, {0.5, 0.5}},
+				IsRowStochastic: &fVal,
+			},
+			wantStatus: verify.StatusPass,
+		},
+		{
+			name:         "MUST fail Row_Stochasticity when is_row_stochastic=false on a valid stochastic matrix",
+			invariantIDs: []string{"Row_Stochasticity"},
+			witness: &verify.WitnessPayload{
+				Kernel:          [][]float64{{0.7, 0.3}, {0.4, 0.6}},
+				IsRowStochastic: &fVal,
+			},
+			wantStatus: verify.StatusFail,
+		},
+		{
+			name:         "MUST fail Row_Stochasticity on NaN or ragged matrices",
+			invariantIDs: []string{"Row_Stochasticity"},
+			witness: &verify.WitnessPayload{
+				Kernel: [][]float64{{math.NaN(), 1.0}, {0.5, 0.5}},
+			},
+			wantStatus: verify.StatusFail,
+		},
+		{
+			name:         "MUST fail Left_Eigenvector_Fixed_Point when Scalar is NaN",
+			invariantIDs: []string{"Left_Eigenvector_Fixed_Point"},
+			witness: &verify.WitnessPayload{
+				Kernel: [][]float64{{0.5, 0.5}, {0.5, 0.5}},
+				Scalar: new(math.NaN()),
+			},
+			wantStatus: verify.StatusFail,
+		},
+		{
+			name:         "MUST fail Left_Eigenvector_Fixed_Point when Scalar is +Inf",
+			invariantIDs: []string{"Left_Eigenvector_Fixed_Point"},
+			witness: &verify.WitnessPayload{
+				Kernel: [][]float64{{0.5, 0.5}, {0.5, 0.5}},
+				Scalar: new(math.Inf(1)),
+			},
+			wantStatus: verify.StatusFail,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -773,6 +846,27 @@ func TestEvaluate_MFPTAndNegativeWitnesses(t *testing.T) {
 			verdicts := verify.Evaluate(tc.invariantIDs, tc.witness)
 			require.Len(t, verdicts, 1)
 			require.Equal(t, tc.wantStatus, verdicts[0].Status, "message: %s", verdicts[0].Message)
+		})
+	}
+}
+
+func TestEffectiveHorizonClamping(t *testing.T) {
+	type testCase struct {
+		name    string
+		horizon int
+		want    int
+	}
+
+	testCases := []testCase{
+		{name: "MUST default when non-positive", horizon: 0, want: verify.DefaultHorizon},
+		{name: "MUST preserve positive horizon within bound", horizon: 12, want: 12},
+		{name: "MUST clamp horizon exceeding MaxHorizon", horizon: verify.MaxHorizon + 500, want: verify.MaxHorizon},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			w := &verify.WitnessPayload{Horizon: tc.horizon}
+			require.Equal(t, tc.want, w.EffectiveHorizon())
 		})
 	}
 }

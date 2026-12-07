@@ -37,6 +37,8 @@ const (
 	DefaultTolerance = 1e-9
 	// DefaultHorizon is the default multi-step horizon when WitnessPayload.Horizon <= 0.
 	DefaultHorizon = 3
+	// MaxHorizon caps multi-step matrix power loops to bound CPU cost on untrusted witnesses.
+	MaxHorizon = 1000
 )
 
 // ErrMalformedWitness indicates a witness block was delimited or supplied with invalid JSON.
@@ -61,6 +63,7 @@ type WitnessPayload struct {
 	TransientSubmatrix [][]float64 `json:"transient_submatrix,omitempty"`
 	Horizon            int         `json:"horizon,omitempty"`
 	Boolean            *bool       `json:"boolean,omitempty"`
+	IsRowStochastic    *bool       `json:"is_row_stochastic,omitempty"`
 	Scalar             *float64    `json:"scalar,omitempty"`
 	MFPT               []float64   `json:"mfpt,omitempty"`
 	Error              string      `json:"error,omitempty"`
@@ -75,10 +78,13 @@ func (w *WitnessPayload) EffectiveTol() float64 {
 	return w.Tol
 }
 
-// EffectiveHorizon returns w.Horizon when positive, otherwise DefaultHorizon.
+// EffectiveHorizon returns w.Horizon clamped to [1, MaxHorizon], or DefaultHorizon when <= 0.
 func (w *WitnessPayload) EffectiveHorizon() int {
 	if w == nil || w.Horizon <= 0 {
 		return DefaultHorizon
+	}
+	if w.Horizon > MaxHorizon {
+		return MaxHorizon
 	}
 	return w.Horizon
 }
@@ -101,14 +107,15 @@ func ParseWitness(raw []byte) (*WitnessPayload, error) {
 	}
 	var payload WitnessPayload
 	if err := json.Unmarshal([]byte(trimmed), &payload); err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrMalformedWitness, err)
+		return nil, fmt.Errorf("%w: %w", ErrMalformedWitness, err)
 	}
 	return &payload, nil
 }
 
-// ExtractWitness extracts and decodes the WitnessPayload delimited by
+// ExtractWitness extracts and decodes the single WitnessPayload delimited by
 // MARKOV_WITNESS_BEGIN and MARKOV_WITNESS_END in stdout.
-// Returns (nil, false, nil) when neither marker is present.
+// Returns (nil, false, nil) when neither marker is present, and ErrMalformedWitness
+// when markers are unpaired, nested, or repeated.
 func ExtractWitness(stdout string) (*WitnessPayload, bool, error) {
 	beginIdx := strings.Index(stdout, WitnessBeginMarker)
 	if beginIdx < 0 {
@@ -124,8 +131,16 @@ func ExtractWitness(stdout string) (*WitnessPayload, bool, error) {
 		return nil, true, fmt.Errorf("%w: missing %s", ErrMalformedWitness, WitnessEndMarker)
 	}
 
-	raw := strings.TrimSpace(afterBegin[:endIdx])
-	payload, err := ParseWitness([]byte(raw))
+	body := afterBegin[:endIdx]
+	if strings.Contains(body, WitnessBeginMarker) {
+		return nil, true, fmt.Errorf("%w: nested %s inside witness block", ErrMalformedWitness, WitnessBeginMarker)
+	}
+	afterEnd := afterBegin[endIdx+len(WitnessEndMarker):]
+	if strings.Contains(afterEnd, WitnessBeginMarker) || strings.Contains(afterEnd, WitnessEndMarker) {
+		return nil, true, fmt.Errorf("%w: multiple witness blocks found in stdout", ErrMalformedWitness)
+	}
+
+	payload, err := ParseWitness([]byte(strings.TrimSpace(body)))
 	if err != nil {
 		return nil, true, err
 	}
