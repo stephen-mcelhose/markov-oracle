@@ -15,12 +15,25 @@ import (
 
 func resolveMarkovDir(tb testing.TB) string {
 	tb.Helper()
-	dir, err := filepath.Abs(filepath.Join("..", "..", "..", "markov"))
-	require.NoError(tb, err)
-	if _, err := os.Stat(filepath.Join(dir, "go.mod")); err != nil {
-		tb.Skipf("local markov checkout not found at %s: %v", dir, err)
+	if envDir := os.Getenv("MARKOV_DIR"); envDir != "" {
+		abs, err := filepath.Abs(envDir)
+		require.NoError(tb, err)
+		if _, err := os.Stat(filepath.Join(abs, "go.mod")); err == nil {
+			return abs
+		}
 	}
-	return dir
+	for _, rel := range []string{
+		filepath.Join("..", "..", "..", "markov"),
+		filepath.Join("..", "..", "..", "..", "..", "markov"),
+	} {
+		dir, err := filepath.Abs(rel)
+		require.NoError(tb, err)
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return dir
+		}
+	}
+	tb.Skip("local markov checkout not found; set MARKOV_DIR to run live sandbox tests")
+	return ""
 }
 
 func TestValidateImports(t *testing.T) {
