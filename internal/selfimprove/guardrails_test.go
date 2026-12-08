@@ -250,3 +250,26 @@ func TestImprovementStrategies_FourWayScoringAndDominance(t *testing.T) {
 		})
 	}
 }
+
+func TestImprovementStrategyValid(t *testing.T) {
+	type testCase struct {
+		name     string
+		strategy selfimprove.ImprovementStrategy
+		want     bool
+	}
+
+	testCases := []testCase{
+		{name: "suggest_tool is valid", strategy: selfimprove.StrategySuggestTool, want: true},
+		{name: "suggest_prompt is valid", strategy: selfimprove.StrategySuggestPrompt, want: true},
+		{name: "suggest_workflow is valid", strategy: selfimprove.StrategySuggestWorkflow, want: true},
+		{name: "suggest_graph is valid", strategy: selfimprove.StrategySuggestGraph, want: true},
+		{name: "MUST reject unknown strategy", strategy: selfimprove.ImprovementStrategy("unknown"), want: false},
+		{name: "MUST reject empty strategy", strategy: "", want: false},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.want, tc.strategy.Valid())
+		})
+	}
+}
