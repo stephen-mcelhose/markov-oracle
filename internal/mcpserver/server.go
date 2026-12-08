@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stephen-mcelhose/markov-oracle/internal/provenance"
@@ -41,7 +42,11 @@ func New(svc *tools.Service) (*mcp.Server, error) {
 		Name:    ServerName,
 		Version: ServerVersion,
 	}, nil)
+	registerTools(server, svc)
+	return server, nil
+}
 
+func registerTools(server *mcp.Server, svc *tools.Service) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: ToolTraverseMathGraph,
 		Description: "Traverse the read-only markov knowledge graph: discover operators and wiki pages, " +
@@ -103,13 +108,11 @@ func New(svc *tools.Service) (*mcp.Server, error) {
 		}
 		return nil, out, nil
 	})
-
-	return server, nil
 }
 
 func withMCPSession(ctx context.Context, req *mcp.CallToolRequest) context.Context {
 	if req != nil && req.Session != nil {
-		if sid := req.Session.ID(); sid != "" {
+		if sid := strings.TrimSpace(req.Session.ID()); sid != "" {
 			return provenance.WithSessionID(ctx, sid)
 		}
 	}

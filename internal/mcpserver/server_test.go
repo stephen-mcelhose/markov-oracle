@@ -97,7 +97,7 @@ func (f *fakeCodeRunner) Run(ctx context.Context, req sandbox.RunRequest) (*sand
 
 func connectInMemoryClient(tb testing.TB, svc *tools.Service) *mcp.ClientSession {
 	tb.Helper()
-	ctx := context.Background()
+	ctx := tb.Context()
 
 	server, err := mcpserver.New(svc)
 	require.NoError(tb, err)
@@ -189,7 +189,7 @@ func TestMCPServer_ListTools(t *testing.T) {
 
 	cs := connectInMemoryClient(t, svc)
 
-	listRes, err := cs.ListTools(context.Background(), nil)
+	listRes, err := cs.ListTools(t.Context(), nil)
 	require.NoError(t, err)
 	require.Len(t, listRes.Tools, 5)
 
@@ -382,7 +382,7 @@ func TestMCPServer_CallTools(t *testing.T) {
 
 			cs := connectInMemoryClient(t, svc)
 
-			res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{
+			res, err := cs.CallTool(t.Context(), &mcp.CallToolParams{
 				Name:      tc.toolName,
 				Arguments: tc.args,
 			})
@@ -403,12 +403,25 @@ func TestMCPServer_CallTools(t *testing.T) {
 
 func realMarkovDir(tb testing.TB) string {
 	tb.Helper()
-	dir, err := filepath.Abs(filepath.Join("..", "..", "..", "markov"))
-	require.NoError(tb, err)
-	if _, err := os.Stat(filepath.Join(dir, "docs", "surface", "surface.jsonld")); err != nil {
-		tb.Skipf("sibling markov repo not present at %s: %v", dir, err)
+	if envDir := os.Getenv("MARKOV_DIR"); envDir != "" {
+		abs, err := filepath.Abs(envDir)
+		require.NoError(tb, err)
+		if _, err := os.Stat(filepath.Join(abs, "docs", "surface", "surface.jsonld")); err == nil {
+			return abs
+		}
 	}
-	return dir
+	for _, rel := range []string{
+		filepath.Join("..", "..", "..", "markov"),
+		filepath.Join("..", "..", "..", "..", "..", "markov"),
+	} {
+		dir, err := filepath.Abs(rel)
+		require.NoError(tb, err)
+		if _, err := os.Stat(filepath.Join(dir, "docs", "surface", "surface.jsonld")); err == nil {
+			return dir
+		}
+	}
+	tb.Skip("sibling markov repo not present; set MARKOV_DIR to run end-to-end test")
+	return ""
 }
 
 func optionalCursorRuleDirs() []string {
@@ -513,7 +526,7 @@ func TestMCPServer_LiveRealRelateAndSandbox(t *testing.T) {
 	require.NoError(t, err)
 
 	cs := connectInMemoryClient(t, svc)
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// 1. Traverse symbol_detail for solve.Stationary.
 	symRes, err := cs.CallTool(ctx, &mcp.CallToolParams{
@@ -599,7 +612,7 @@ func BenchmarkMCPTraverseCall(b *testing.B) {
 	require.NoError(b, err)
 
 	cs := connectInMemoryClient(b, svc)
-	ctx := context.Background()
+	ctx := b.Context()
 	params := &mcp.CallToolParams{
 		Name: mcpserver.ToolTraverseMathGraph,
 		Arguments: map[string]any{
