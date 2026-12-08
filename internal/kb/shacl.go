@@ -37,13 +37,11 @@ func ParseSHACLDir(docsDir, baseDir string) ([]ShapeConstraint, error) {
 		if err != nil {
 			return fmt.Errorf("read SHACL file %q: %w", p, err)
 		}
-		sourceFile := p
+		sourceFile := filepath.ToSlash(p)
 		if baseDir != "" {
 			if rel, relErr := filepath.Rel(baseDir, p); relErr == nil {
 				sourceFile = filepath.ToSlash(rel)
 			}
-		} else {
-			sourceFile = filepath.ToSlash(p)
 		}
 		parsed, err := ParseSHACL(sourceFile, string(raw))
 		if err != nil {
@@ -60,133 +58,144 @@ func ParseSHACLDir(docsDir, baseDir string) ([]ShapeConstraint, error) {
 	return constraints, nil
 }
 
+type shaclParser struct {
+	source         string
+	constraints    []ShapeConstraint
+	curShapeName   string
+	curTargetClass string
+	inProp         bool
+	curProp        *ShapeConstraint
+	seenIDs        map[string]int
+	shapeCount     int
+}
+
 // ParseSHACL scans a W3C SHACL Turtle document using the focused block scanner
 // convention from markov/tools/surface, returning one ShapeConstraint per
 // sh:property [ ... ] block.
 func ParseSHACL(sourceFile, ttl string) ([]ShapeConstraint, error) {
 	norm := strings.ReplaceAll(ttl, "\r\n", "\n")
-	lines := strings.Split(norm, "\n")
-
-	var (
-		constraints    []ShapeConstraint
-		curShapeName   string
-		curTargetClass string
-		inProp         bool
-		curProp        *ShapeConstraint
-		seenIDs        = make(map[string]int)
-		shapeCount     int
-	)
-
-	cleanSource := filepath.ToSlash(sourceFile)
-
-	for lineNum, raw := range lines {
-		line := strings.TrimSpace(raw)
-		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "@prefix") {
-			continue
-		}
-
-		if !inProp {
-			if m := reShapeHeader.FindStringSubmatch(line); m != nil {
-				curShapeName = m[1]
-				curTargetClass = ""
-				shapeCount++
-				continue
-			}
-		}
-		if curShapeName == "" {
-			continue
-		}
-
-		if strings.HasPrefix(line, "sh:property") && strings.Contains(line, "[") {
-			if inProp {
-				return nil, fmt.Errorf("%w: %s:%d: nested sh:property block", ErrInvalidSHACL, cleanSource, lineNum+1)
-			}
-			inProp = true
-			curProp = &ShapeConstraint{
-				ShapeName:   curShapeName,
-				TargetClass: curTargetClass,
-				SourceFile:  cleanSource,
-			}
-			continue
-		}
-
-		if inProp {
-			if strings.HasPrefix(line, "]") {
-				if curProp.Path == "" {
-					return nil, fmt.Errorf("%w: %s:%d: sh:property block missing sh:path", ErrInvalidSHACL, cleanSource, lineNum+1)
-				}
-				baseID := fmt.Sprintf("urn:markov:shacl:%s.%s", curProp.ShapeName, curProp.Path)
-				seenIDs[baseID]++
-				if seenIDs[baseID] == 1 {
-					curProp.ID = baseID
-				} else {
-					curProp.ID = fmt.Sprintf("%s.%d", baseID, seenIDs[baseID])
-				}
-				constraints = append(constraints, *curProp)
-				curProp = nil
-				inProp = false
-				if strings.HasSuffix(line, ".") {
-					curShapeName = ""
-					curTargetClass = ""
-				}
-				continue
-			}
-
-			if m := reShPath.FindStringSubmatch(line); m != nil {
-				curProp.Path = m[1]
-			}
-			if m := reShMinCount.FindStringSubmatch(line); m != nil {
-				v, err := strconv.Atoi(m[1])
-				if err != nil {
-					return nil, fmt.Errorf("%w: %s:%d: invalid sh:minCount: %v", ErrInvalidSHACL, cleanSource, lineNum+1, err)
-				}
-				curProp.MinCount = &v
-			}
-			if m := reShMaxCount.FindStringSubmatch(line); m != nil {
-				v, err := strconv.Atoi(m[1])
-				if err != nil {
-					return nil, fmt.Errorf("%w: %s:%d: invalid sh:maxCount: %v", ErrInvalidSHACL, cleanSource, lineNum+1, err)
-				}
-				curProp.MaxCount = &v
-			}
-			if m := reShPattern.FindStringSubmatch(line); m != nil {
-				unescaped := unescapeTurtleString(m[1])
-				if _, err := regexp.Compile(unescaped); err != nil {
-					return nil, fmt.Errorf("%w: %s:%d: invalid sh:pattern %q: %v", ErrInvalidSHACL, cleanSource, lineNum+1, m[1], err)
-				}
-				curProp.Pattern = unescaped
-			}
-			if m := reShMessage.FindStringSubmatch(line); m != nil {
-				curProp.Message = unescapeTurtleString(m[1])
-			}
-			continue
-		}
-
-		// Shape-level declarations outside sh:property [ ... ].
-		if m := reTargetClass.FindStringSubmatch(line); m != nil {
-			curTargetClass = m[1]
-		}
-		if m := reShPattern.FindStringSubmatch(line); m != nil {
-			unescaped := unescapeTurtleString(m[1])
-			if _, err := regexp.Compile(unescaped); err != nil {
-				return nil, fmt.Errorf("%w: %s:%d: invalid shape sh:pattern %q: %v", ErrInvalidSHACL, cleanSource, lineNum+1, m[1], err)
-			}
-		}
-		if strings.HasSuffix(line, ".") {
-			curShapeName = ""
-			curTargetClass = ""
-		}
+	p := &shaclParser{
+		source:  filepath.ToSlash(sourceFile),
+		seenIDs: make(map[string]int),
 	}
 
-	if inProp {
-		return nil, fmt.Errorf("%w: %s: unclosed sh:property block", ErrInvalidSHACL, cleanSource)
+	for lineNum, raw := range strings.Split(norm, "\n") {
+		if err := p.processLine(lineNum+1, strings.TrimSpace(raw)); err != nil {
+			return nil, err
+		}
 	}
-	if shapeCount == 0 {
-		return nil, fmt.Errorf("%w: %s: no SHACL NodeShapes parsed", ErrInvalidSHACL, cleanSource)
+	if p.inProp {
+		return nil, fmt.Errorf("%w: %s: unclosed sh:property block", ErrInvalidSHACL, p.source)
+	}
+	if p.shapeCount == 0 {
+		return nil, fmt.Errorf("%w: %s: no SHACL NodeShapes parsed", ErrInvalidSHACL, p.source)
 	}
 
-	sort.Slice(constraints, func(i, j int) bool { return constraints[i].ID < constraints[j].ID })
-	return constraints, nil
+	sort.Slice(p.constraints, func(i, j int) bool { return p.constraints[i].ID < p.constraints[j].ID })
+	return p.constraints, nil
+}
+
+func (p *shaclParser) processLine(lineNo int, line string) error {
+	if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "@prefix") {
+		return nil
+	}
+	if !p.inProp {
+		if m := reShapeHeader.FindStringSubmatch(line); m != nil {
+			p.curShapeName = m[1]
+			p.curTargetClass = ""
+			p.shapeCount++
+			return nil
+		}
+	}
+	if p.curShapeName == "" {
+		return nil
+	}
+
+	if strings.HasPrefix(line, "sh:property") && strings.Contains(line, "[") {
+		if p.inProp {
+			return fmt.Errorf("%w: %s:%d: nested sh:property block", ErrInvalidSHACL, p.source, lineNo)
+		}
+		p.inProp = true
+		p.curProp = &ShapeConstraint{
+			ShapeName:   p.curShapeName,
+			TargetClass: p.curTargetClass,
+			SourceFile:  p.source,
+		}
+		return nil
+	}
+	if p.inProp {
+		return p.parsePropertyLine(lineNo, line)
+	}
+
+	// Shape-level declarations outside sh:property [ ... ].
+	if m := reTargetClass.FindStringSubmatch(line); m != nil {
+		p.curTargetClass = m[1]
+	}
+	if m := reShPattern.FindStringSubmatch(line); m != nil {
+		if _, err := regexp.Compile(unescapeTurtleString(m[1])); err != nil {
+			return fmt.Errorf("%w: %s:%d: invalid shape sh:pattern %q: %w", ErrInvalidSHACL, p.source, lineNo, m[1], err)
+		}
+	}
+	if strings.HasSuffix(line, ".") {
+		p.curShapeName = ""
+		p.curTargetClass = ""
+	}
+	return nil
+}
+
+func (p *shaclParser) parsePropertyLine(lineNo int, line string) error {
+	if strings.HasPrefix(line, "]") {
+		return p.closeProperty(lineNo, line)
+	}
+	if m := reShPath.FindStringSubmatch(line); m != nil {
+		p.curProp.Path = m[1]
+	}
+	if m := reShMinCount.FindStringSubmatch(line); m != nil {
+		v, err := strconv.Atoi(m[1])
+		if err != nil {
+			return fmt.Errorf("%w: %s:%d: invalid sh:minCount: %w", ErrInvalidSHACL, p.source, lineNo, err)
+		}
+		p.curProp.MinCount = &v
+	}
+	if m := reShMaxCount.FindStringSubmatch(line); m != nil {
+		v, err := strconv.Atoi(m[1])
+		if err != nil {
+			return fmt.Errorf("%w: %s:%d: invalid sh:maxCount: %w", ErrInvalidSHACL, p.source, lineNo, err)
+		}
+		p.curProp.MaxCount = &v
+	}
+	if m := reShPattern.FindStringSubmatch(line); m != nil {
+		unescaped := unescapeTurtleString(m[1])
+		if _, err := regexp.Compile(unescaped); err != nil {
+			return fmt.Errorf("%w: %s:%d: invalid sh:pattern %q: %w", ErrInvalidSHACL, p.source, lineNo, m[1], err)
+		}
+		p.curProp.Pattern = unescaped
+	}
+	if m := reShMessage.FindStringSubmatch(line); m != nil {
+		p.curProp.Message = unescapeTurtleString(m[1])
+	}
+	return nil
+}
+
+func (p *shaclParser) closeProperty(lineNo int, line string) error {
+	if p.curProp.Path == "" {
+		return fmt.Errorf("%w: %s:%d: sh:property block missing sh:path", ErrInvalidSHACL, p.source, lineNo)
+	}
+	baseID := fmt.Sprintf("urn:markov:shacl:%s.%s", p.curProp.ShapeName, p.curProp.Path)
+	p.seenIDs[baseID]++
+	if p.seenIDs[baseID] == 1 {
+		p.curProp.ID = baseID
+	} else {
+		p.curProp.ID = fmt.Sprintf("%s.%d", baseID, p.seenIDs[baseID])
+	}
+	p.constraints = append(p.constraints, *p.curProp)
+	p.curProp = nil
+	p.inProp = false
+	if strings.HasSuffix(line, ".") {
+		p.curShapeName = ""
+		p.curTargetClass = ""
+	}
+	return nil
 }
 
 func unescapeTurtleString(raw string) string {

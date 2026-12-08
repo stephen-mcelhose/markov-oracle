@@ -984,11 +984,21 @@ func TestProperty_KBClosedModalityAndUniqueIDs(t *testing.T) {
 
 func realMarkovDir(t testing.TB) string {
 	t.Helper()
-	dir := filepath.Join("..", "..", "..", "markov")
-	if _, err := os.Stat(filepath.Join(dir, "docs", "surface", "surface.jsonld")); err != nil {
-		t.Skipf("sibling markov repo not present at %s: %v", dir, err)
+	if envDir := os.Getenv("MARKOV_DIR"); envDir != "" {
+		if _, err := os.Stat(filepath.Join(envDir, "docs", "surface", "surface.jsonld")); err == nil {
+			return envDir
+		}
 	}
-	return dir
+	for _, dir := range []string{
+		filepath.Join("..", "..", "..", "markov"),
+		filepath.Join("..", "..", "..", "..", "..", "markov"),
+	} {
+		if _, err := os.Stat(filepath.Join(dir, "docs", "surface", "surface.jsonld")); err == nil {
+			return dir
+		}
+	}
+	t.Skip("sibling markov repo not present; set MARKOV_DIR to run real bundle test")
+	return ""
 }
 
 func optionalCursorRuleDirs() []string {

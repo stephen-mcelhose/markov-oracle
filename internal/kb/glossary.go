@@ -95,23 +95,7 @@ func ParseGlossary(content string, surface *schema.SurfaceGraph, wikiPages []Wik
 			continue
 		}
 		if m := reAvoidLine.FindStringSubmatch(line); m != nil {
-			for _, part := range strings.Split(m[1], ",") {
-				avoid := strings.TrimSpace(part)
-				if avoid == "" {
-					continue
-				}
-				curTerm.AvoidTerms = append(curTerm.AvoidTerms, avoid)
-				antiID := "urn:markov:antiterm:" + toKebabSlug(avoid)
-				at, exists := antiByID[antiID]
-				if !exists {
-					at = &AntiTerm{
-						ID:   antiID,
-						Name: avoid,
-					}
-					antiByID[antiID] = at
-				}
-				at.AvoidedBy = append(at.AvoidedBy, curTerm.ID)
-			}
+			recordAvoidTerms(curTerm, m[1], antiByID)
 			continue
 		}
 		defLines = append(defLines, line)
@@ -128,6 +112,23 @@ func ParseGlossary(content string, surface *schema.SurfaceGraph, wikiPages []Wik
 	sort.Slice(antiTerms, func(i, j int) bool { return antiTerms[i].ID < antiTerms[j].ID })
 
 	return terms, antiTerms
+}
+
+func recordAvoidTerms(curTerm *Term, rawCSV string, antiByID map[string]*AntiTerm) {
+	for _, part := range strings.Split(rawCSV, ",") {
+		avoid := strings.TrimSpace(part)
+		if avoid == "" {
+			continue
+		}
+		curTerm.AvoidTerms = append(curTerm.AvoidTerms, avoid)
+		antiID := "urn:markov:antiterm:" + toKebabSlug(avoid)
+		at, exists := antiByID[antiID]
+		if !exists {
+			at = &AntiTerm{ID: antiID, Name: avoid}
+			antiByID[antiID] = at
+		}
+		at.AvoidedBy = append(at.AvoidedBy, curTerm.ID)
+	}
 }
 
 func primaryTermIdentifier(name string) string {
