@@ -1,6 +1,7 @@
 package provenance_test
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -61,7 +62,50 @@ func TestFileStore_CrossSessionPersistence(t *testing.T) {
 	require.Equal(t, []string{"urn:markov:sym:reduce.Trace"}, trajs[1].Calls[0].TouchedURNs)
 }
 
-func TestFileStore_InvalidPath(t *testing.T) {
-	_, err := provenance.NewFileStore("   ", 10)
-	require.Error(t, err)
+func TestFileStore_ErrorContracts(t *testing.T) {
+	type testCase struct {
+		name string
+		run  func(t *testing.T)
+	}
+
+	testCases := []testCase{
+		{
+			name: "MUST reject blank ledger path",
+			run: func(t *testing.T) {
+				_, err := provenance.NewFileStore("   ", 10)
+				require.Error(t, err)
+			},
+		},
+		{
+			name: "MUST return error when existing ledger contains corrupt JSON",
+			run: func(t *testing.T) {
+				p := filepath.Join(t.TempDir(), "corrupt.jsonl")
+				require.NoError(t, os.WriteFile(p, []byte("{\"session_id\":\"s1\"}\n{bad-json\n"), 0o600))
+				_, err := provenance.NewFileStore(p, 10)
+				require.Error(t, err)
+			},
+		},
+		{
+			name: "MUST surface ledger append error via RecordErr and LastWriteError",
+			run: func(t *testing.T) {
+				p := filepath.Join(t.TempDir(), "ledger.jsonl")
+				s, err := provenance.NewFileStore(p, 10)
+				require.NoError(t, err)
+
+				// Replace file path with a directory so subsequent append fails.
+				require.NoError(t, os.Mkdir(p, 0o755))
+				err = s.RecordErr(provenance.ToolCallRecord{
+					SessionID: "s1",
+					ToolName:  "run_markov_go",
+					Status:    provenance.StatusVerified,
+				})
+				require.Error(t, err)
+				require.ErrorIs(t, s.LastWriteError(), err)
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, tc.run)
+	}
 }

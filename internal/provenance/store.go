@@ -50,6 +50,16 @@ const (
 	defaultMaxCallsPerSession = 500
 )
 
+// Valid reports whether s is one of the five closed CallStatus values.
+func (s CallStatus) Valid() bool {
+	switch s {
+	case StatusCommitted, StatusRead, StatusRolledBack, StatusVerified, StatusError:
+		return true
+	default:
+		return false
+	}
+}
+
 // ToolCallRecord captures the provenance of a single tool invocation,
 // tracking what knowledge nodes were touched (read or generated).
 type ToolCallRecord struct {
@@ -84,6 +94,7 @@ type Store struct {
 	maxSessions        int
 	maxCallsPerSession int
 	ledgerPath         string
+	lastWriteErr       error
 }
 
 // NewStore initializes a thread-safe provenance store with bounded history and session capacity.
@@ -100,16 +111,35 @@ func NewStore(maxHistory int) *Store {
 }
 
 // Record appends a tool call to the session trajectory, global history, and
-// durable ledger (when configured via NewFileStore).
+// durable ledger (when configured via NewFileStore). Any ledger write failure
+// is retained and inspectable via LastWriteError.
 func (s *Store) Record(rec ToolCallRecord) {
+	_ = s.RecordErr(rec)
+}
+
+// RecordErr appends a tool call to the session trajectory, global history, and
+// durable ledger (when configured via NewFileStore), returning any ledger write error.
+func (s *Store) RecordErr(rec ToolCallRecord) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	normalized := s.recordInMemory(rec)
-	s.appendToLedger(normalized)
+	err := s.appendToLedger(normalized)
+	s.lastWriteErr = err
+	return err
 }
 
+// LastWriteError returns the error from the most recent durable ledger append, if any.
+func (s *Store) LastWriteError() error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.lastWriteErr
+}
+
+// recordInMemory appends rec to bounded in-memory trajectories and history.
+// Caller MUST hold s.mu.
 func (s *Store) recordInMemory(rec ToolCallRecord) ToolCallRecord {
+	rec = cloneRecord(rec)
 	if rec.Timestamp.IsZero() {
 		rec.Timestamp = time.Now().UTC()
 	}
@@ -168,7 +198,10 @@ func (s *Store) Trajectories() []SessionTrajectory {
 			continue
 		}
 		copied := *t
-		copied.Calls = append([]ToolCallRecord(nil), t.Calls...)
+		copied.Calls = make([]ToolCallRecord, len(t.Calls))
+		for i, c := range t.Calls {
+			copied.Calls[i] = cloneRecord(c)
+		}
 		out = append(out, copied)
 	}
 	return out
@@ -184,6 +217,15 @@ func (s *Store) History(limit int) []ToolCallRecord {
 	}
 	start := len(s.history) - limit
 	out := make([]ToolCallRecord, limit)
-	copy(out, s.history[start:])
+	for i, c := range s.history[start:] {
+		out[i] = cloneRecord(c)
+	}
 	return out
+}
+
+func cloneRecord(rec ToolCallRecord) ToolCallRecord {
+	if len(rec.TouchedURNs) > 0 {
+		rec.TouchedURNs = append([]string(nil), rec.TouchedURNs...)
+	}
+	return rec
 }
