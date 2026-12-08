@@ -235,11 +235,22 @@ func TestProperty_SurfaceReferentialIntegrity(t *testing.T) {
 
 func realSurfacePath(t testing.TB) string {
 	t.Helper()
-	p := filepath.Join("..", "..", "..", "markov", "docs", "surface", "surface.jsonld")
-	if _, err := os.Stat(p); err != nil {
-		t.Skipf("sibling markov repo not present at %s: %v", p, err)
+	if envDir := os.Getenv("MARKOV_DIR"); envDir != "" {
+		p := filepath.Join(envDir, "docs", "surface", "surface.jsonld")
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
 	}
-	return p
+	for _, rel := range []string{
+		filepath.Join("..", "..", "..", "markov", "docs", "surface", "surface.jsonld"),
+		filepath.Join("..", "..", "..", "..", "..", "markov", "docs", "surface", "surface.jsonld"),
+	} {
+		if _, err := os.Stat(rel); err == nil {
+			return rel
+		}
+	}
+	t.Skip("sibling markov repo not present; set MARKOV_DIR to run real surface test")
+	return ""
 }
 
 func TestParseRealMarkovSurface(t *testing.T) {
