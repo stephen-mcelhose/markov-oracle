@@ -20,13 +20,12 @@ import (
 )
 
 type fakeGraphReader struct {
-	findOperatorsFn     func(query string, limit int) ([]graph.OperatorSummary, error)
-	operatorContextFn   func(symbolIDOrName string) (*graph.OperatorCard, error)
-	searchKnowledgeFn   func(query string, limit int) ([]graph.KnowledgeHit, error)
-	rulesForScopeFn     func(scope string, modality string, limit int) ([]graph.RuleHit, []graph.ShapeHit, error)
-	invariantsForSymsFn func(symbolIDs []string) ([]graph.SymbolInvariants, error)
-	allAntiTermsFn      func() ([]string, error)
-	runReadCypherFn     func(cypher string, params map[string]any) (*graph.CypherResult, error)
+	findOperatorsFn   func(query string, limit int) ([]graph.OperatorSummary, error)
+	operatorContextFn func(symbolIDOrName string) (*graph.OperatorCard, error)
+	searchKnowledgeFn func(query string, limit int) ([]graph.KnowledgeHit, error)
+	rulesForScopeFn   func(scope string, modality string, limit int) ([]graph.RuleHit, []graph.ShapeHit, error)
+	allAntiTermsFn    func() ([]string, error)
+	runReadCypherFn   func(cypher string, params map[string]any) (*graph.CypherResult, error)
 
 	findOperatorsCalls   int
 	searchKnowledgeCalls int
@@ -67,13 +66,6 @@ func (f *fakeGraphReader) RulesForScope(scope string, modality string, limit int
 		return f.rulesForScopeFn(scope, modality, limit)
 	}
 	return nil, nil, nil
-}
-
-func (f *fakeGraphReader) InvariantsForSymbols(symbolIDs []string) ([]graph.SymbolInvariants, error) {
-	if f.invariantsForSymsFn != nil {
-		return f.invariantsForSymsFn(symbolIDs)
-	}
-	return nil, nil
 }
 
 func (f *fakeGraphReader) AllAntiTerms() ([]string, error) {
@@ -793,12 +785,25 @@ func TestRunMarkovGo(t *testing.T) {
 
 func realMarkovDir(tb testing.TB) string {
 	tb.Helper()
-	dir, err := filepath.Abs(filepath.Join("..", "..", "..", "markov"))
-	require.NoError(tb, err)
-	if _, err := os.Stat(filepath.Join(dir, "docs", "surface", "surface.jsonld")); err != nil {
-		tb.Skipf("sibling markov repo not present at %s: %v", dir, err)
+	if envDir := os.Getenv("MARKOV_DIR"); envDir != "" {
+		abs, err := filepath.Abs(envDir)
+		require.NoError(tb, err)
+		if _, err := os.Stat(filepath.Join(abs, "docs", "surface", "surface.jsonld")); err == nil {
+			return abs
+		}
 	}
-	return dir
+	for _, rel := range []string{
+		filepath.Join("..", "..", "..", "markov"),
+		filepath.Join("..", "..", "..", "..", "..", "markov"),
+	} {
+		dir, err := filepath.Abs(rel)
+		require.NoError(tb, err)
+		if _, err := os.Stat(filepath.Join(dir, "docs", "surface", "surface.jsonld")); err == nil {
+			return dir
+		}
+	}
+	tb.Skip("sibling markov repo not present; set MARKOV_DIR to run end-to-end test")
+	return ""
 }
 
 func optionalCursorRuleDirs() []string {

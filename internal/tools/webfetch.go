@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"net"
 	"net/http"
@@ -27,9 +28,11 @@ var (
 )
 
 const (
-	defaultMaxBytes = 256 * 1024 // 256 KB max raw fetch
-	defaultTimeout  = 15 * time.Second
-	maxRedirects    = 5
+	defaultMaxBytes  = 256 * 1024 // 256 KB max raw fetch
+	defaultMaxChars  = 8000
+	maxWebFetchChars = 64000
+	defaultTimeout   = 15 * time.Second
+	maxRedirects     = 5
 )
 
 // WebFetchPolicy controls outbound URL access for Service.WebFetch.
@@ -85,6 +88,9 @@ func (s *Service) WebFetch(ctx context.Context, in WebFetchInput) (out WebFetchO
 	}()
 
 	ctx = effectiveContext(ctx)
+	if err := ctx.Err(); err != nil {
+		return WebFetchOutput{}, err
+	}
 
 	targetURL := strings.TrimSpace(in.URL)
 	if targetURL == "" {
@@ -96,7 +102,8 @@ func (s *Service) WebFetch(ctx context.Context, in WebFetchInput) (out WebFetchO
 		return WebFetchOutput{}, err
 	}
 
-	client := newSafeHTTPClient(s.webFetchPolicy)
+	client, transport := newSafeHTTPClient(s.webFetchPolicy)
+	defer transport.CloseIdleConnections()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
 	if err != nil {
@@ -110,7 +117,7 @@ func (s *Service) WebFetch(ctx context.Context, in WebFetchInput) (out WebFetchO
 		if errors.Is(err, ErrBlockedHost) || errors.Is(err, ErrInvalidURL) {
 			return WebFetchOutput{}, err
 		}
-		return WebFetchOutput{}, fmt.Errorf("%w: %v", ErrFetchFailed, err)
+		return WebFetchOutput{}, fmt.Errorf("%w: %w", ErrFetchFailed, err)
 	}
 	defer resp.Body.Close()
 
@@ -121,23 +128,28 @@ func (s *Service) WebFetch(ctx context.Context, in WebFetchInput) (out WebFetchO
 		}, fmt.Errorf("%w: status %d %s", ErrFetchFailed, resp.StatusCode, resp.Status)
 	}
 
-	bodyReader := io.LimitReader(resp.Body, defaultMaxBytes)
-	rawBytes, err := io.ReadAll(bodyReader)
+	rawBytes, err := io.ReadAll(io.LimitReader(resp.Body, defaultMaxBytes+1))
 	if err != nil {
 		return WebFetchOutput{}, fmt.Errorf("webfetch: read response: %w", err)
+	}
+	rawTruncated := len(rawBytes) > defaultMaxBytes
+	if rawTruncated {
+		rawBytes = rawBytes[:defaultMaxBytes]
 	}
 
 	title, text := extractCleanText(string(rawBytes))
 
 	maxLen := in.MaxLength
 	if maxLen <= 0 {
-		maxLen = 8000
+		maxLen = defaultMaxChars
+	} else if maxLen > maxWebFetchChars {
+		maxLen = maxWebFetchChars
 	}
 
-	truncated := false
-	if len(text) > maxLen {
-		text = text[:maxLen] + "\n\n...[content truncated]"
-		truncated = true
+	text, textTruncated := truncateRunes(text, maxLen)
+	truncated := rawTruncated || textTruncated
+	if truncated {
+		text += "\n\n...[content truncated]"
 	}
 
 	framed := frameUntrustedWebContent(resp.Request.URL.String(), text)
@@ -210,7 +222,7 @@ func isBlockedIP(addr netip.Addr) bool {
 	return false
 }
 
-func newSafeHTTPClient(policy WebFetchPolicy) *http.Client {
+func newSafeHTTPClient(policy WebFetchPolicy) (*http.Client, *http.Transport) {
 	dialer := &net.Dialer{
 		Timeout:   defaultTimeout,
 		KeepAlive: 30 * time.Second,
@@ -250,7 +262,7 @@ func newSafeHTTPClient(policy WebFetchPolicy) *http.Client {
 			}
 			return nil
 		},
-	}
+	}, transport
 }
 
 func frameUntrustedWebContent(sourceURL, content string) string {
@@ -297,13 +309,8 @@ func extractCleanText(htmlStr string) (string, string) {
 	// Strip remaining HTML tags
 	text := reTags.ReplaceAllString(noScript, " ")
 
-	// Unescape common HTML entities
-	text = strings.ReplaceAll(text, "&nbsp;", " ")
-	text = strings.ReplaceAll(text, "&amp;", "&")
-	text = strings.ReplaceAll(text, "&lt;", "<")
-	text = strings.ReplaceAll(text, "&gt;", ">")
-	text = strings.ReplaceAll(text, "&quot;", `"`)
-	text = strings.ReplaceAll(text, "&#39;", `'`)
+	// Unescape HTML entities using stdlib html.UnescapeString.
+	text = html.UnescapeString(strings.ReplaceAll(text, "&nbsp;", " "))
 
 	// Clean up whitespace
 	lines := strings.Split(text, "\n")

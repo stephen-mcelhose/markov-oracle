@@ -24,6 +24,9 @@ type InspectSelfOutput struct {
 // as a Markov transition kernel, computes expected Mean First-Passage Time (MFPT) to verified answers,
 // and suggests Relate graph reorganizations (e.g. shortcut edges) that reduce reasoning hops while
 // guarding against premature optimization on small sample sizes.
+//
+// Intentionally does not record itself in s.provenance so meta-inspection calls
+// do not introduce self-referential transitions into the modeled Markov state space.
 func (s *Service) InspectSelfAndOptimize(ctx context.Context, in InspectSelfInput) (InspectSelfOutput, error) {
 	ctx = effectiveContext(ctx)
 	if err := ctx.Err(); err != nil {

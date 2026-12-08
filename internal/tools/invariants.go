@@ -87,32 +87,12 @@ func (s *Service) CheckInvariants(ctx context.Context, in CheckInvariantsInput) 
 		return CheckInvariantsOutput{}, fmt.Errorf("%w: at least one of symbols, scope, modality, or extra_invariants MUST be provided", ErrInvalidInput)
 	}
 
-	var (
-		seenSymIDs   = make(map[string]struct{}, len(symbols))
-		ruleByID     = make(map[string]graph.RuleHit)
-		shapeByID    = make(map[string]graph.ShapeHit)
-		symbolInvIDs []string
-		firstSymErr  error
-	)
+	resolved := s.resolveSymbolCards(symbols, "")
+	out.Warnings = append(out.Warnings, resolved.warnings...)
 
-	for _, sym := range symbols {
-		card, err := s.reader.OperatorContext(sym)
-		if err != nil {
-			if firstSymErr == nil {
-				firstSymErr = err
-			}
-			out.Warnings = append(out.Warnings, fmt.Sprintf("symbol %q could not be resolved: %v", sym, err))
-			continue
-		}
-		if card == nil {
-			out.Warnings = append(out.Warnings, fmt.Sprintf("symbol %q returned nil operator card", sym))
-			continue
-		}
-		if _, dup := seenSymIDs[card.ID]; dup {
-			continue
-		}
-		seenSymIDs[card.ID] = struct{}{}
-
+	ruleByID := make(map[string]graph.RuleHit)
+	shapeByID := make(map[string]graph.ShapeHit)
+	for _, card := range resolved.cards {
 		out.Contracts = append(out.Contracts, SymbolContract{
 			SymbolID:      card.ID,
 			QualifiedName: card.QualifiedName,
@@ -128,16 +108,11 @@ func (s *Service) CheckInvariants(ctx context.Context, in CheckInvariantsInput) 
 		for _, sc := range card.ShapeConstraints {
 			shapeByID[sc.ID] = sc
 		}
-		for _, inv := range card.Invariants {
-			if inv.ID != "" {
-				symbolInvIDs = append(symbolInvIDs, inv.ID)
-			}
-		}
 	}
 
 	if len(symbols) > 0 && len(out.Contracts) == 0 {
-		if firstSymErr != nil {
-			return CheckInvariantsOutput{}, firstSymErr
+		if resolved.firstSymErr != nil {
+			return CheckInvariantsOutput{}, resolved.firstSymErr
 		}
 		return CheckInvariantsOutput{}, fmt.Errorf("%w: none of the requested symbols resolved", ErrInvalidInput)
 	}
@@ -158,7 +133,7 @@ func (s *Service) CheckInvariants(ctx context.Context, in CheckInvariantsInput) 
 	out.Rules = sortedRules(ruleByID)
 	out.ShapeConstraints = sortedShapes(shapeByID)
 
-	invIDs := dedupSortedStrings(symbolInvIDs, extraInvs)
+	invIDs := dedupSortedStrings(resolved.invariants, extraInvs)
 	if len(invIDs) == 0 && hasWitnessClaimed {
 		invIDs = dedupSortedStrings(in.Witness.ClaimedInvariants)
 	}

@@ -25,7 +25,6 @@ type GraphReader interface {
 	OperatorContext(symbolIDOrName string) (*graph.OperatorCard, error)
 	SearchKnowledge(query string, limit int) ([]graph.KnowledgeHit, error)
 	RulesForScope(scope string, modality string, limit int) ([]graph.RuleHit, []graph.ShapeHit, error)
-	InvariantsForSymbols(symbolIDs []string) ([]graph.SymbolInvariants, error)
 	AllAntiTerms() ([]string, error)
 	RunReadCypher(cypher string, params map[string]any) (*graph.CypherResult, error)
 }
@@ -128,4 +127,59 @@ func dedupSortedStrings(groups ...[]string) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+type resolvedSymbols struct {
+	cards       []*graph.OperatorCard
+	urns        []string
+	invariants  []string
+	warnings    []string
+	firstSymErr error
+}
+
+// resolveSymbolCards fetches deduplicated OperatorCards and PROVES invariant IDs
+// for symbols via GraphReader.OperatorContext.
+func (s *Service) resolveSymbolCards(symbols []string, errContext string) resolvedSymbols {
+	var res resolvedSymbols
+	seenIDs := make(map[string]struct{}, len(symbols))
+
+	for _, sym := range symbols {
+		card, err := s.reader.OperatorContext(sym)
+		if err != nil {
+			if res.firstSymErr == nil {
+				res.firstSymErr = err
+			}
+			res.warnings = append(res.warnings, fmt.Sprintf("symbol %q could not be resolved%s: %v", sym, errContext, err))
+			continue
+		}
+		if card == nil {
+			res.warnings = append(res.warnings, fmt.Sprintf("symbol %q returned nil operator card", sym))
+			continue
+		}
+		if card.ID != "" {
+			if _, dup := seenIDs[card.ID]; dup {
+				continue
+			}
+			seenIDs[card.ID] = struct{}{}
+			res.urns = append(res.urns, card.ID)
+		}
+		res.cards = append(res.cards, card)
+		for _, inv := range card.Invariants {
+			if inv.ID != "" {
+				res.invariants = append(res.invariants, inv.ID)
+			}
+		}
+	}
+	return res
+}
+
+func truncateRunes(s string, maxRunes int) (string, bool) {
+	if maxRunes <= 0 {
+		return "", len(s) > 0
+	}
+	runes := []rune(s)
+	if len(runes) <= maxRunes {
+		return s, false
+	}
+	return string(runes[:maxRunes]), true
 }
