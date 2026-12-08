@@ -39,29 +39,7 @@ func (s *Service) RunMarkovGo(ctx context.Context, in RunMarkovGoInput) (out Run
 	start := time.Now()
 	var resolvedURNs []string
 	defer func() {
-		status := provenance.StatusCommitted
-		errMsg := ""
-		if retErr != nil {
-			status = provenance.StatusError
-			errMsg = retErr.Error()
-		} else if out.Verified {
-			status = provenance.StatusVerified
-		} else if out.ExitCode != 0 {
-			status = provenance.StatusError
-			trimmedErr := strings.TrimSpace(out.Stderr)
-			if len(trimmedErr) > 300 {
-				trimmedErr = trimmedErr[:300]
-			}
-			errMsg = fmt.Sprintf("exit %d: %s", out.ExitCode, trimmedErr)
-		}
-		s.provenance.Record(provenance.ToolCallRecord{
-			SessionID:   provenance.SessionIDFromContext(ctx),
-			ToolName:    "run_markov_go",
-			Status:      status,
-			TouchedURNs: resolvedURNs,
-			Duration:    time.Since(start),
-			Error:       errMsg,
-		})
+		s.recordRunProvenance(ctx, start, resolvedURNs, out, retErr)
 	}()
 
 	ctx = effectiveContext(ctx)
@@ -80,31 +58,11 @@ func (s *Service) RunMarkovGo(ctx context.Context, in RunMarkovGoInput) (out Run
 		antiTerms = nil
 	}
 
-	var symbolInvs []string
-	seenURN := make(map[string]struct{}, len(in.Symbols))
-	for _, sym := range trimNonEmpty(in.Symbols) {
-		card, symErr := s.reader.OperatorContext(sym)
-		if symErr != nil {
-			warnings = append(warnings, fmt.Sprintf("symbol %q could not be resolved for invariants: %v", sym, symErr))
-			continue
-		}
-		if card == nil {
-			continue
-		}
-		if card.ID != "" {
-			if _, dup := seenURN[card.ID]; !dup {
-				seenURN[card.ID] = struct{}{}
-				resolvedURNs = append(resolvedURNs, card.ID)
-			}
-		}
-		for _, inv := range card.Invariants {
-			if inv.ID != "" {
-				symbolInvs = append(symbolInvs, inv.ID)
-			}
-		}
-	}
+	resolved := s.resolveSymbolCards(trimNonEmpty(in.Symbols), " for invariants")
+	resolvedURNs = resolved.urns
+	warnings = append(warnings, resolved.warnings...)
 
-	mergedInvariants := dedupSortedStrings(symbolInvs, in.ClaimedInvariants)
+	mergedInvariants := dedupSortedStrings(resolved.invariants, in.ClaimedInvariants)
 
 	res, runErr := s.runner.Run(ctx, sandbox.RunRequest{
 		Code:              in.Code,
@@ -112,9 +70,7 @@ func (s *Service) RunMarkovGo(ctx context.Context, in RunMarkovGoInput) (out Run
 		ClaimedInvariants: mergedInvariants,
 	})
 
-	out = RunMarkovGoOutput{
-		Warnings: warnings,
-	}
+	out = RunMarkovGoOutput{Warnings: warnings}
 	if res != nil {
 		out.ExitCode = res.ExitCode
 		out.Stdout = res.Stdout
@@ -132,4 +88,27 @@ func (s *Service) RunMarkovGo(ctx context.Context, in RunMarkovGoInput) (out Run
 		return out, errors.New("tools: code runner returned nil result")
 	}
 	return out, nil
+}
+
+func (s *Service) recordRunProvenance(ctx context.Context, start time.Time, resolvedURNs []string, out RunMarkovGoOutput, retErr error) {
+	status := provenance.StatusCommitted
+	errMsg := ""
+	if retErr != nil {
+		status = provenance.StatusError
+		errMsg = retErr.Error()
+	} else if out.Verified {
+		status = provenance.StatusVerified
+	} else if out.ExitCode != 0 {
+		status = provenance.StatusError
+		trimmedErr, _ := truncateRunes(strings.TrimSpace(out.Stderr), 300)
+		errMsg = fmt.Sprintf("exit %d: %s", out.ExitCode, trimmedErr)
+	}
+	s.provenance.Record(provenance.ToolCallRecord{
+		SessionID:   provenance.SessionIDFromContext(ctx),
+		ToolName:    "run_markov_go",
+		Status:      status,
+		TouchedURNs: resolvedURNs,
+		Duration:    time.Since(start),
+		Error:       errMsg,
+	})
 }
