@@ -24,42 +24,50 @@ func checkRowStochasticity(_ string, w *WitnessPayload, tol float64) InvariantVe
 			continue
 		}
 		checked++
-		n, err := validateSquareMatrix(c.mat)
+		res, err := rowStochasticityResidual(c.mat)
 		if err != nil {
 			return failVerdict(math.Inf(1), tol, fmt.Sprintf("%s: %v", c.label, err))
 		}
-		for i := 0; i < n; i++ {
-			rowSum := 0.0
-			for j := 0; j < n; j++ {
-				v := c.mat[i][j]
-				if v < 0 && -v > maxRes {
-					maxRes = -v
-				}
-				rowSum += v
-			}
-			if diff := math.Abs(rowSum - 1.0); diff > maxRes {
-				maxRes = diff
-			}
+		if res > maxRes {
+			maxRes = res
 		}
-	}
-
-	if w.Boolean != nil && !*w.Boolean {
-		if checked == 0 {
-			return passVerdict(0, tol)
-		}
-		if maxRes > tol {
-			return passVerdict(0, tol)
-		}
-		return failVerdict(maxRes, tol, "witness claimed boolean=false but supplied matrix is row-stochastic")
 	}
 
 	if checked == 0 {
 		return missingVerdict(tol, "requires at least one of kernel, lumped_kernel, or traced_kernel")
 	}
-	if maxRes > tol {
+	if w.IsRowStochastic != nil && !*w.IsRowStochastic {
+		if !isFinite(maxRes) || maxRes > tol {
+			return passVerdict(0, tol)
+		}
+		return failVerdict(maxRes, tol, "witness claimed is_row_stochastic=false but supplied matrix is row-stochastic")
+	}
+	if !isFinite(maxRes) || maxRes > tol {
 		return failVerdict(maxRes, tol, fmt.Sprintf("row stochasticity residual %.3e exceeds tolerance %.3e", maxRes, tol))
 	}
 	return passVerdict(maxRes, tol)
+}
+
+func rowStochasticityResidual(m [][]float64) (float64, error) {
+	n, err := validateSquareMatrix(m)
+	if err != nil {
+		return 0, err
+	}
+	maxRes := 0.0
+	for i := 0; i < n; i++ {
+		rowSum := 0.0
+		for j := 0; j < n; j++ {
+			v := m[i][j]
+			if v < 0 && -v > maxRes {
+				maxRes = -v
+			}
+			rowSum += v
+		}
+		if diff := math.Abs(rowSum - 1.0); diff > maxRes {
+			maxRes = diff
+		}
+	}
+	return maxRes, nil
 }
 
 func checkDistributionConservation(_ string, w *WitnessPayload, tol float64) InvariantVerdict {
@@ -97,14 +105,20 @@ func checkDistributionConservation(_ string, w *WitnessPayload, tol float64) Inv
 	if checked == 0 {
 		return missingVerdict(tol, "requires distribution or stationary")
 	}
-	if maxRes > tol {
+	if !isFinite(maxRes) || maxRes > tol {
 		return failVerdict(maxRes, tol, fmt.Sprintf("distribution conservation residual %.3e exceeds tolerance %.3e", maxRes, tol))
 	}
 	return passVerdict(maxRes, tol)
 }
 
 func verifyReducibleWitness(w *WitnessPayload, tol float64) (InvariantVerdict, bool) {
-	if len(w.Kernel) == 0 || len(w.Stationary) > 0 || w.Scalar == nil || *w.Scalar < 2 {
+	if len(w.Kernel) == 0 || len(w.Stationary) > 0 || w.Scalar == nil {
+		return InvariantVerdict{}, false
+	}
+	if !isFinite(*w.Scalar) {
+		return failVerdict(math.Inf(1), tol, "scalar: non-finite value"), true
+	}
+	if *w.Scalar < 2 {
 		return InvariantVerdict{}, false
 	}
 	n, err := validateSquareMatrix(w.Kernel)
@@ -119,22 +133,29 @@ func verifyReducibleWitness(w *WitnessPayload, tol float64) (InvariantVerdict, b
 	return failVerdict(math.Abs(float64(closed-want)), tol, fmt.Sprintf("claimed %d closed recurrent classes, found %d", want, closed)), true
 }
 
+func validateKernelAndStationary(w *WitnessPayload, tol float64) (InvariantVerdict, bool) {
+	if len(w.Kernel) == 0 || len(w.Stationary) == 0 {
+		return missingVerdict(tol, "requires kernel and stationary"), false
+	}
+	n, err := validateSquareMatrix(w.Kernel)
+	if err != nil {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("kernel: %v", err)), false
+	}
+	if err := validateVector(w.Stationary); err != nil {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("stationary: %v", err)), false
+	}
+	if len(w.Stationary) != n {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("stationary length %d does not match kernel dimension %d", len(w.Stationary), n)), false
+	}
+	return InvariantVerdict{}, true
+}
+
 func checkLeftEigenvectorFixedPoint(_ string, w *WitnessPayload, tol float64) InvariantVerdict {
 	if v, handled := verifyReducibleWitness(w, tol); handled {
 		return v
 	}
-	if len(w.Kernel) == 0 || len(w.Stationary) == 0 {
-		return missingVerdict(tol, "requires kernel and stationary")
-	}
-	n, err := validateSquareMatrix(w.Kernel)
-	if err != nil {
-		return failVerdict(math.Inf(1), tol, fmt.Sprintf("kernel: %v", err))
-	}
-	if err := validateVector(w.Stationary); err != nil {
-		return failVerdict(math.Inf(1), tol, fmt.Sprintf("stationary: %v", err))
-	}
-	if len(w.Stationary) != n {
-		return failVerdict(math.Inf(1), tol, fmt.Sprintf("stationary length %d does not match kernel dimension %d", len(w.Stationary), n))
+	if v, ok := validateKernelAndStationary(w, tol); !ok {
+		return v
 	}
 
 	piP := vecMatMul(w.Stationary, w.Kernel)
@@ -149,18 +170,8 @@ func checkMultiStepInvariance(_ string, w *WitnessPayload, tol float64) Invarian
 	if v, handled := verifyReducibleWitness(w, tol); handled {
 		return v
 	}
-	if len(w.Kernel) == 0 || len(w.Stationary) == 0 {
-		return missingVerdict(tol, "requires kernel and stationary")
-	}
-	n, err := validateSquareMatrix(w.Kernel)
-	if err != nil {
-		return failVerdict(math.Inf(1), tol, fmt.Sprintf("kernel: %v", err))
-	}
-	if err := validateVector(w.Stationary); err != nil {
-		return failVerdict(math.Inf(1), tol, fmt.Sprintf("stationary: %v", err))
-	}
-	if len(w.Stationary) != n {
-		return failVerdict(math.Inf(1), tol, fmt.Sprintf("stationary length %d does not match kernel dimension %d", len(w.Stationary), n))
+	if v, ok := validateKernelAndStationary(w, tol); !ok {
+		return v
 	}
 
 	horizon := w.EffectiveHorizon()
@@ -222,10 +233,7 @@ func checkStrongLumpability(_ string, w *WitnessPayload, tol float64) InvariantV
 	if err != nil {
 		return failVerdict(math.Inf(1), tol, fmt.Sprintf("kernel: %v", err))
 	}
-
-	hasPartition := len(w.Partition) > 0
-	hasLumped := len(w.LumpedKernel) > 0
-	if !hasPartition && (len(w.Indicator) == 0 || !hasLumped) {
+	if len(w.Partition) == 0 && (len(w.Indicator) == 0 || len(w.LumpedKernel) == 0) {
 		return missingVerdict(tol, "requires partition (or indicator with lumped_kernel)")
 	}
 
@@ -240,50 +248,24 @@ func checkStrongLumpability(_ string, w *WitnessPayload, tol float64) InvariantV
 		return failVerdict(math.Inf(1), tol, fmt.Sprintf("indicator rows %d do not match kernel dimension %d", len(V), n))
 	}
 	m := len(V[0])
-
 	pv := matMul(w.Kernel, V)
-	maxRes := 0.0
 
-	if hasPartition {
-		if _, err := validatePartition(w.Partition, n); err != nil {
-			return failVerdict(math.Inf(1), tol, fmt.Sprintf("partition: %v", err))
+	maxRes := 0.0
+	if len(w.Partition) > 0 {
+		blockRes, err := strongLumpabilityBlockResidual(pv, w.Partition, n, m)
+		if err != nil {
+			return failVerdict(math.Inf(1), tol, err.Error())
 		}
-		if len(w.Partition) != m {
-			return failVerdict(math.Inf(1), tol, fmt.Sprintf("partition block count %d does not match indicator columns %d", len(w.Partition), m))
-		}
-		for _, block := range w.Partition {
-			if len(block) <= 1 {
-				continue
-			}
-			for j := 0; j < m; j++ {
-				minVal := pv[block[0]][j]
-				maxVal := minVal
-				for _, s := range block[1:] {
-					v := pv[s][j]
-					if v < minVal {
-						minVal = v
-					}
-					if v > maxVal {
-						maxVal = v
-					}
-				}
-				if diff := maxVal - minVal; diff > maxRes {
-					maxRes = diff
-				}
-			}
+		if blockRes > maxRes {
+			maxRes = blockRes
 		}
 	}
-
-	if hasLumped {
-		lm, err := validateSquareMatrix(w.LumpedKernel)
+	if len(w.LumpedKernel) > 0 {
+		commRes, err := strongLumpabilityQuotientResidual(pv, V, w.LumpedKernel, m)
 		if err != nil {
-			return failVerdict(math.Inf(1), tol, fmt.Sprintf("lumped_kernel: %v", err))
+			return failVerdict(math.Inf(1), tol, err.Error())
 		}
-		if lm != m {
-			return failVerdict(math.Inf(1), tol, fmt.Sprintf("lumped_kernel dimension %d does not match block count %d", lm, m))
-		}
-		vPhat := matMul(V, w.LumpedKernel)
-		if commRes := maxAbsDiff(pv, vPhat); commRes > maxRes {
+		if commRes > maxRes {
 			maxRes = commRes
 		}
 	}
@@ -294,11 +276,54 @@ func checkStrongLumpability(_ string, w *WitnessPayload, tol float64) InvariantV
 		}
 		return failVerdict(maxRes, tol, "witness claimed boolean=false but strong lumpability residual is within tolerance")
 	}
-
 	if !isFinite(maxRes) || maxRes > tol {
 		return failVerdict(maxRes, tol, fmt.Sprintf("strong lumpability residual %.3e exceeds tolerance %.3e", maxRes, tol))
 	}
 	return passVerdict(maxRes, tol)
+}
+
+func strongLumpabilityBlockResidual(pv [][]float64, partition [][]int, n, m int) (float64, error) {
+	if _, err := validatePartition(partition, n); err != nil {
+		return 0, fmt.Errorf("partition: %w", err)
+	}
+	if len(partition) != m {
+		return 0, fmt.Errorf("partition block count %d does not match indicator columns %d", len(partition), m)
+	}
+	maxRes := 0.0
+	for _, block := range partition {
+		if len(block) <= 1 {
+			continue
+		}
+		for j := 0; j < m; j++ {
+			minVal := pv[block[0]][j]
+			maxVal := minVal
+			for _, s := range block[1:] {
+				v := pv[s][j]
+				if v < minVal {
+					minVal = v
+				}
+				if v > maxVal {
+					maxVal = v
+				}
+			}
+			if diff := maxVal - minVal; diff > maxRes {
+				maxRes = diff
+			}
+		}
+	}
+	return maxRes, nil
+}
+
+func strongLumpabilityQuotientResidual(pv, V, lumpedKernel [][]float64, m int) (float64, error) {
+	lm, err := validateSquareMatrix(lumpedKernel)
+	if err != nil {
+		return 0, fmt.Errorf("lumped_kernel: %w", err)
+	}
+	if lm != m {
+		return 0, fmt.Errorf("lumped_kernel dimension %d does not match block count %d", lm, m)
+	}
+	vPhat := matMul(V, lumpedKernel)
+	return maxAbsDiff(pv, vPhat), nil
 }
 
 func checkMultiStepCommutation(_ string, w *WitnessPayload, tol float64) InvariantVerdict {
@@ -330,9 +355,7 @@ func checkMultiStepCommutation(_ string, w *WitnessPayload, tol float64) Invaria
 	maxRes := 0.0
 	for t := 1; t <= horizon; t++ {
 		bound := float64(t) * tol
-		lhs := matMul(pt, V)
-		rhs := matMul(V, phatT)
-		res := maxAbsDiff(lhs, rhs)
+		res := maxAbsDiff(matMul(pt, V), matMul(V, phatT))
 		if !isFinite(res) || res > bound {
 			return failVerdict(res, bound, fmt.Sprintf("step t=%d: ||P^%d*V - V*P_hat^%d||_inf = %.3e exceeds %.3e", t, t, t, res, bound))
 		}
@@ -371,8 +394,7 @@ func checkStationaryProjection(_ string, w *WitnessPayload, tol float64) Invaria
 	}
 
 	piHat := vecMatMul(w.Stationary, V)
-	piHatPhat := vecMatMul(piHat, w.LumpedKernel)
-	res := l1Diff(piHatPhat, piHat)
+	res := l1Diff(vecMatMul(piHat, w.LumpedKernel), piHat)
 
 	if len(w.LumpedStationary) > 0 {
 		if err := validateVector(w.LumpedStationary); err != nil {
@@ -426,311 +448,71 @@ func checkFundamentalMatrixIdentity(invariantID string, w *WitnessPayload, tol f
 
 	hasAbsorbing := len(w.TransientSubmatrix) > 0
 	hasErgodic := len(w.Kernel) > 0 && len(w.Stationary) > 0
+	lowerID := strings.ToLower(invariantID)
+	preferErgodic := strings.Contains(lowerID, "fundamentalmatrix.") && !strings.Contains(lowerID, "absorbing")
 
-	preferErgodic := strings.Contains(strings.ToLower(invariantID), "fundamentalmatrix.") &&
-		!strings.Contains(strings.ToLower(invariantID), "absorbing")
-
-	useAbsorbing := hasAbsorbing && (!preferErgodic || !hasErgodic)
-	if useAbsorbing {
-		qDim, err := validateSquareMatrix(w.TransientSubmatrix)
-		if err != nil {
-			return failVerdict(math.Inf(1), tol, fmt.Sprintf("transient_submatrix: %v", err))
-		}
-		if qDim != fDim {
-			return failVerdict(math.Inf(1), tol, fmt.Sprintf("transient_submatrix dimension %d does not match fundamental dimension %d", qDim, fDim))
-		}
-		iMinusQ := make([][]float64, qDim)
-		for i := 0; i < qDim; i++ {
-			iMinusQ[i] = make([]float64, qDim)
-			for j := 0; j < qDim; j++ {
-				if i == j {
-					iMinusQ[i][j] = 1.0 - w.TransientSubmatrix[i][j]
-				} else {
-					iMinusQ[i][j] = -w.TransientSubmatrix[i][j]
-				}
-			}
-		}
-		prod := matMul(iMinusQ, w.Fundamental)
-		res := maxAbsDiffIdentity(prod)
-		if !isFinite(res) || res > tol {
-			return failVerdict(res, tol, fmt.Sprintf("||(I - Q)*N - I||_inf = %.3e exceeds tolerance %.3e", res, tol))
-		}
-		return passVerdict(res, tol)
+	if hasAbsorbing && (!preferErgodic || !hasErgodic) {
+		return checkAbsorbingFundamental(w.TransientSubmatrix, w.Fundamental, fDim, tol)
 	}
-
 	if hasErgodic {
-		pDim, err := validateSquareMatrix(w.Kernel)
-		if err != nil {
-			return failVerdict(math.Inf(1), tol, fmt.Sprintf("kernel: %v", err))
-		}
-		if err := validateVector(w.Stationary); err != nil {
-			return failVerdict(math.Inf(1), tol, fmt.Sprintf("stationary: %v", err))
-		}
-		if pDim != fDim || len(w.Stationary) != pDim {
-			return failVerdict(math.Inf(1), tol, fmt.Sprintf("dimension mismatch: kernel=%d, stationary=%d, fundamental=%d", pDim, len(w.Stationary), fDim))
-		}
-		a := make([][]float64, pDim)
-		for i := 0; i < pDim; i++ {
-			a[i] = make([]float64, pDim)
-			for j := 0; j < pDim; j++ {
-				diag := 0.0
-				if i == j {
-					diag = 1.0
-				}
-				a[i][j] = diag - w.Kernel[i][j] + w.Stationary[j]
-			}
-		}
-		prod := matMul(a, w.Fundamental)
-		res := maxAbsDiffIdentity(prod)
-		if !isFinite(res) || res > tol {
-			return failVerdict(res, tol, fmt.Sprintf("||(I - P + 1*pi)*Z - I||_inf = %.3e exceeds tolerance %.3e", res, tol))
-		}
-		return passVerdict(res, tol)
+		return checkErgodicFundamental(w.Kernel, w.Stationary, w.Fundamental, fDim, tol)
 	}
-
 	return missingVerdict(tol, "requires (kernel and stationary) for ergodic Z or transient_submatrix for absorbing N")
 }
 
-// ── verdict builders ──────────────────────────────────────────────────────────
-
-func passVerdict(maxRes, tol float64) InvariantVerdict {
-	return InvariantVerdict{
-		Status:      StatusPass,
-		MaxResidual: maxRes,
-		Tolerance:   tol,
-	}
-}
-
-func failVerdict(maxRes, tol float64, msg string) InvariantVerdict {
-	return InvariantVerdict{
-		Status:      StatusFail,
-		MaxResidual: maxRes,
-		Tolerance:   tol,
-		Message:     msg,
-	}
-}
-
-func missingVerdict(tol float64, msg string) InvariantVerdict {
-	return InvariantVerdict{
-		Status:    StatusMissingWitness,
-		Tolerance: tol,
-		Message:   msg,
-	}
-}
-
-// ── linear algebra and partition helpers ──────────────────────────────────────
-
-func validateMatrix(m [][]float64) (int, int, error) {
-	if len(m) == 0 || len(m[0]) == 0 {
-		return 0, 0, fmt.Errorf("empty matrix")
-	}
-	cols := len(m[0])
-	for i, row := range m {
-		if len(row) != cols {
-			return 0, 0, fmt.Errorf("ragged row %d: len %d, want %d", i, len(row), cols)
-		}
-		for j, v := range row {
-			if !isFinite(v) {
-				return 0, 0, fmt.Errorf("non-finite entry at (%d,%d)", i, j)
-			}
-		}
-	}
-	return len(m), cols, nil
-}
-
-func validateSquareMatrix(m [][]float64) (int, error) {
-	r, c, err := validateMatrix(m)
+func checkAbsorbingFundamental(q, nMat [][]float64, fDim int, tol float64) InvariantVerdict {
+	qDim, err := validateSquareMatrix(q)
 	if err != nil {
-		return 0, err
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("transient_submatrix: %v", err))
 	}
-	if r != c {
-		return 0, fmt.Errorf("non-square matrix %dx%d", r, c)
+	if qDim != fDim {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("transient_submatrix dimension %d does not match fundamental dimension %d", qDim, fDim))
 	}
-	return r, nil
-}
-
-func validateVector(v []float64) error {
-	if len(v) == 0 {
-		return fmt.Errorf("empty vector")
-	}
-	for i, x := range v {
-		if !isFinite(x) {
-			return fmt.Errorf("non-finite entry at index %d", i)
-		}
-	}
-	return nil
-}
-
-func validatePartition(partition [][]int, expectedN int) (int, error) {
-	if len(partition) == 0 {
-		return 0, fmt.Errorf("empty partition")
-	}
-	total := 0
-	for bIdx, block := range partition {
-		if len(block) == 0 {
-			return 0, fmt.Errorf("empty block %d", bIdx)
-		}
-		total += len(block)
-	}
-	n := expectedN
-	if n <= 0 {
-		n = total
-	}
-	if total != n {
-		return 0, fmt.Errorf("partition covers %d entries, want %d states", total, n)
-	}
-	seen := make([]bool, n)
-	for bIdx, block := range partition {
-		for _, s := range block {
-			if s < 0 || s >= n {
-				return 0, fmt.Errorf("block %d contains out-of-range state %d (n=%d)", bIdx, s, n)
-			}
-			if seen[s] {
-				return 0, fmt.Errorf("duplicate state %d in partition", s)
-			}
-			seen[s] = true
-		}
-	}
-	return n, nil
-}
-
-func resolveIndicator(w *WitnessPayload, expectedN int) ([][]float64, bool, error) {
-	if len(w.Indicator) > 0 {
-		if _, _, err := validateMatrix(w.Indicator); err != nil {
-			return nil, true, err
-		}
-		return w.Indicator, true, nil
-	}
-	if len(w.Partition) == 0 {
-		return nil, false, nil
-	}
-	n, err := validatePartition(w.Partition, expectedN)
-	if err != nil {
-		return nil, true, err
-	}
-	return buildIndicator(w.Partition, n), true, nil
-}
-
-func resolveDistributor(w *WitnessPayload, expectedN int) ([][]float64, bool, error) {
-	if len(w.Distributor) > 0 {
-		if _, _, err := validateMatrix(w.Distributor); err != nil {
-			return nil, true, err
-		}
-		return w.Distributor, true, nil
-	}
-	if len(w.Partition) == 0 {
-		return nil, false, nil
-	}
-	n, err := validatePartition(w.Partition, expectedN)
-	if err != nil {
-		return nil, true, err
-	}
-	return buildUniformDistributor(w.Partition, n), true, nil
-}
-
-func buildIndicator(partition [][]int, n int) [][]float64 {
-	m := len(partition)
-	V := make([][]float64, n)
-	for i := 0; i < n; i++ {
-		V[i] = make([]float64, m)
-	}
-	for j, block := range partition {
-		for _, s := range block {
-			V[s][j] = 1.0
-		}
-	}
-	return V
-}
-
-func buildUniformDistributor(partition [][]int, n int) [][]float64 {
-	m := len(partition)
-	U := make([][]float64, m)
-	for j, block := range partition {
-		U[j] = make([]float64, n)
-		weight := 1.0 / float64(len(block))
-		for _, s := range block {
-			U[j][s] = weight
-		}
-	}
-	return U
-}
-
-func cloneMatrix(a [][]float64) [][]float64 {
-	out := make([][]float64, len(a))
-	for i := range a {
-		out[i] = append([]float64(nil), a[i]...)
-	}
-	return out
-}
-
-func matMul(a, b [][]float64) [][]float64 {
-	r := len(a)
-	inner := len(a[0])
-	c := len(b[0])
-	out := make([][]float64, r)
-	for i := 0; i < r; i++ {
-		out[i] = make([]float64, c)
-		for k := 0; k < inner; k++ {
-			aik := a[i][k]
-			if aik == 0 {
-				continue
-			}
-			for j := 0; j < c; j++ {
-				out[i][j] += aik * b[k][j]
-			}
-		}
-	}
-	return out
-}
-
-func vecMatMul(v []float64, m [][]float64) []float64 {
-	cols := len(m[0])
-	out := make([]float64, cols)
-	for i, vi := range v {
-		if vi == 0 {
-			continue
-		}
-		for j := 0; j < cols; j++ {
-			out[j] += vi * m[i][j]
-		}
-	}
-	return out
-}
-
-func l1Diff(a, b []float64) float64 {
-	sum := 0.0
-	for i := range a {
-		sum += math.Abs(a[i] - b[i])
-	}
-	return sum
-}
-
-func maxAbsDiff(a, b [][]float64) float64 {
-	maxVal := 0.0
-	for i := range a {
-		for j := range a[i] {
-			if d := math.Abs(a[i][j] - b[i][j]); d > maxVal {
-				maxVal = d
-			}
-		}
-	}
-	return maxVal
-}
-
-func maxAbsDiffIdentity(a [][]float64) float64 {
-	maxVal := 0.0
-	for i := range a {
-		for j := range a[i] {
-			target := 0.0
+	iMinusQ := make([][]float64, qDim)
+	for i := 0; i < qDim; i++ {
+		iMinusQ[i] = make([]float64, qDim)
+		for j := 0; j < qDim; j++ {
 			if i == j {
-				target = 1.0
-			}
-			if d := math.Abs(a[i][j] - target); d > maxVal {
-				maxVal = d
+				iMinusQ[i][j] = 1.0 - q[i][j]
+			} else {
+				iMinusQ[i][j] = -q[i][j]
 			}
 		}
 	}
-	return maxVal
+	res := maxAbsDiffIdentity(matMul(iMinusQ, nMat))
+	if !isFinite(res) || res > tol {
+		return failVerdict(res, tol, fmt.Sprintf("||(I - Q)*N - I||_inf = %.3e exceeds tolerance %.3e", res, tol))
+	}
+	return passVerdict(res, tol)
+}
+
+func checkErgodicFundamental(p [][]float64, pi []float64, z [][]float64, fDim int, tol float64) InvariantVerdict {
+	pDim, err := validateSquareMatrix(p)
+	if err != nil {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("kernel: %v", err))
+	}
+	if err := validateVector(pi); err != nil {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("stationary: %v", err))
+	}
+	if pDim != fDim || len(pi) != pDim {
+		return failVerdict(math.Inf(1), tol, fmt.Sprintf("dimension mismatch: kernel=%d, stationary=%d, fundamental=%d", pDim, len(pi), fDim))
+	}
+	a := make([][]float64, pDim)
+	for i := 0; i < pDim; i++ {
+		a[i] = make([]float64, pDim)
+		for j := 0; j < pDim; j++ {
+			diag := 0.0
+			if i == j {
+				diag = 1.0
+			}
+			a[i][j] = diag - p[i][j] + pi[j]
+		}
+	}
+	res := maxAbsDiffIdentity(matMul(a, z))
+	if !isFinite(res) || res > tol {
+		return failVerdict(res, tol, fmt.Sprintf("||(I - P + 1*pi)*Z - I||_inf = %.3e exceeds tolerance %.3e", res, tol))
+	}
+	return passVerdict(res, tol)
 }
 
 // checkMFPTFirstStep verifies the first-step Mean First-Passage Time linear system:
@@ -750,7 +532,6 @@ func checkMFPTFirstStep(_ string, w *WitnessPayload, tol float64) InvariantVerdi
 		return failVerdict(math.Inf(1), tol, fmt.Sprintf("mfpt length %d does not match kernel dimension %d", len(w.MFPT), n))
 	}
 
-	// Locate target state(s) where m[target] ≈ 0.
 	targetIdx := -1
 	for i, m := range w.MFPT {
 		if m < -tol {
@@ -786,55 +567,27 @@ func checkMFPTFirstStep(_ string, w *WitnessPayload, tol float64) InvariantVerdi
 	return passVerdict(maxRes, tol)
 }
 
-// countClosedRecurrentClasses computes the number of closed communicating classes
-// (strongly connected components with no outgoing edge to another SCC) in P.
-func countClosedRecurrentClasses(P [][]float64, n int, tol float64) int {
-	reach := make([][]bool, n)
-	for i := 0; i < n; i++ {
-		reach[i] = make([]bool, n)
-		reach[i][i] = true
-		queue := []int{i}
-		for len(queue) > 0 {
-			u := queue[0]
-			queue = queue[1:]
-			for v := 0; v < n; v++ {
-				if !reach[i][v] && P[u][v] > tol {
-					reach[i][v] = true
-					queue = append(queue, v)
-				}
-			}
-		}
+func passVerdict(maxRes, tol float64) InvariantVerdict {
+	return InvariantVerdict{
+		Status:      StatusPass,
+		MaxResidual: maxRes,
+		Tolerance:   tol,
 	}
-	visited := make([]bool, n)
-	closedCount := 0
-	for i := 0; i < n; i++ {
-		if visited[i] {
-			continue
-		}
-		var scc []int
-		inSCC := make([]bool, n)
-		for j := 0; j < n; j++ {
-			if reach[i][j] && reach[j][i] {
-				visited[j] = true
-				inSCC[j] = true
-				scc = append(scc, j)
-			}
-		}
-		isClosed := true
-		for _, u := range scc {
-			for v := 0; v < n; v++ {
-				if !inSCC[v] && P[u][v] > tol {
-					isClosed = false
-					break
-				}
-			}
-			if !isClosed {
-				break
-			}
-		}
-		if isClosed {
-			closedCount++
-		}
+}
+
+func failVerdict(maxRes, tol float64, msg string) InvariantVerdict {
+	return InvariantVerdict{
+		Status:      StatusFail,
+		MaxResidual: maxRes,
+		Tolerance:   tol,
+		Message:     msg,
 	}
-	return closedCount
+}
+
+func missingVerdict(tol float64, msg string) InvariantVerdict {
+	return InvariantVerdict{
+		Status:    StatusMissingWitness,
+		Tolerance: tol,
+		Message:   msg,
+	}
 }
