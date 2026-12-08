@@ -1,16 +1,14 @@
 package provenance
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 )
-
-const maxLedgerLineBytes = 4 * 1024 * 1024
 
 // NewFileStore initializes a Store backed by an append-only JSONL ledger at
 // path. Existing records in path are replayed into memory on startup so
@@ -42,25 +40,17 @@ func (s *Store) replayLedger(path string) error {
 	}
 	defer f.Close()
 
-	scanner := bufio.NewScanner(f)
-	scanner.Buffer(make([]byte, 0, 64*1024), maxLedgerLineBytes)
-	lineNo := 0
-	for scanner.Scan() {
-		lineNo++
-		line := strings.TrimSpace(scanner.Text())
-		if line == "" {
-			continue
-		}
+	dec := json.NewDecoder(f)
+	for recNo := 1; ; recNo++ {
 		var rec ToolCallRecord
-		if uErr := json.Unmarshal([]byte(line), &rec); uErr != nil {
-			return fmt.Errorf("provenance: parse ledger %q line %d: %w", path, lineNo, uErr)
+		if err := dec.Decode(&rec); err != nil {
+			if errors.Is(err, io.EOF) {
+				return nil
+			}
+			return fmt.Errorf("provenance: parse ledger %q record %d: %w", path, recNo, err)
 		}
 		s.recordInMemory(rec)
 	}
-	if sErr := scanner.Err(); sErr != nil {
-		return fmt.Errorf("provenance: scan ledger %q: %w", path, sErr)
-	}
-	return nil
 }
 
 // appendToLedger writes rec as a single JSON line to s.ledgerPath.
