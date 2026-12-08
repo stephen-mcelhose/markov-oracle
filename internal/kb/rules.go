@@ -59,141 +59,152 @@ func ParseAgentsRulesFile(path, source string, surface *schema.SurfaceGraph) ([]
 	return ParseAgentsRules(source, string(raw), surface), nil
 }
 
+type agentsRuleParser struct {
+	source       string
+	sourceSlug   string
+	isWikiAgents bool
+	idx          *surfaceIndex
+	rules        []Rule
+	seqByCat     map[string]int
+	curH2        string
+	curH3        string
+	inFence      bool
+	itemLines    []string
+	proseLines   []string
+	hasItems     bool
+}
+
 // ParseAgentsRules parses AGENTS.md or docs/wiki/AGENTS.md into deterministic
 // Rule nodes with RFC 2119 modalities and explicit scopes.
 func ParseAgentsRules(source, content string, surface *schema.SurfaceGraph) []Rule {
-	idx := newSurfaceIndex(surface)
 	norm := strings.ReplaceAll(content, "\r\n", "\n")
-
-	sourceSlug := "agents"
 	isWikiAgents := strings.Contains(strings.ToLower(source), "wiki")
+	sourceSlug := "agents"
 	if isWikiAgents {
 		sourceSlug = "wiki-agents"
 	} else if s := toKebabSlug(strings.TrimSuffix(filepath.Base(source), ".md")); s != "" && s != "agents" {
 		sourceSlug = s
 	}
 
-	var (
-		rules      []Rule
-		seqByCat   = make(map[string]int)
-		curH2      string
-		curH3      string
-		inFence    bool
-		itemLines  []string
-		proseLines []string
-		hasItems   bool
-	)
-
-	skipSection := func() bool {
-		lh2 := strings.ToLower(curH2)
-		lh3 := strings.ToLower(curH3)
-		return strings.Contains(lh2, "page map") ||
-			strings.Contains(lh2, "domain") ||
-			strings.Contains(lh3, "structure")
+	p := &agentsRuleParser{
+		source:       source,
+		sourceSlug:   sourceSlug,
+		isWikiAgents: isWikiAgents,
+		idx:          newSurfaceIndex(surface),
+		seqByCat:     make(map[string]int),
 	}
-
-	currentCategory := func() string {
-		if curH3 != "" {
-			return curH2 + " / " + curH3
-		}
-		return curH2
-	}
-
-	emitRule := func(rawBody string) {
-		body := strings.TrimSpace(rawBody)
-		if body == "" || curH2 == "" || skipSection() {
-			return
-		}
-		cat := currentCategory()
-		catSlug := toKebabSlug(cat)
-		seqByCat[catSlug]++
-		seq := seqByCat[catSlug]
-
-		scope := classifyRuleScope(isWikiAgents, curH2, curH3, body)
-		pkgs, syms := idx.extractMentions(body, "")
-		targets := sortedUnique(append(pkgs, syms...))
-
-		rules = append(rules, Rule{
-			ID:             fmt.Sprintf("urn:markov:rule:%s:%s:%d", sourceSlug, catSlug, seq),
-			Source:         source,
-			Category:       cat,
-			Modality:       ClassifyModality(body),
-			Title:          deriveRuleTitle(body),
-			Body:           body,
-			Scope:          scope,
-			GovernsTargets: targets,
-		})
-	}
-
-	flushItem := func() {
-		if len(itemLines) > 0 {
-			emitRule(strings.Join(itemLines, "\n"))
-			itemLines = nil
-		}
-	}
-
-	flushSection := func() {
-		flushItem()
-		if !hasItems && len(proseLines) > 0 {
-			emitRule(strings.Join(proseLines, " "))
-		}
-		proseLines = nil
-		hasItems = false
-	}
-
 	for _, rawLine := range strings.Split(norm, "\n") {
-		trimmed := strings.TrimSpace(rawLine)
-		if strings.HasPrefix(trimmed, "```") {
-			inFence = !inFence
-			continue
-		}
-		if inFence {
-			continue
-		}
-		if strings.HasPrefix(trimmed, "## ") {
-			flushSection()
-			curH2 = strings.TrimSpace(strings.TrimPrefix(trimmed, "## "))
-			curH3 = ""
-			continue
-		}
-		if strings.HasPrefix(trimmed, "### ") {
-			flushSection()
-			curH3 = strings.TrimSpace(strings.TrimPrefix(trimmed, "### "))
-			continue
-		}
-		if curH2 == "" || skipSection() || trimmed == "" || trimmed == "---" {
-			continue
-		}
-
-		// Indented lines continue an active list item unless this is a tabbed
-		// top-level numbered list (such as AGENTS.md's DAG Order List).
-		isIndented := strings.HasPrefix(rawLine, "  ") || strings.HasPrefix(rawLine, "\t")
-		if isIndented && len(itemLines) > 0 && !reNumberedRule.MatchString(trimmed) {
-			itemLines = append(itemLines, trimmed)
-			continue
-		}
-
-		if m := reNumberedRule.FindStringSubmatch(trimmed); m != nil {
-			flushItem()
-			hasItems = true
-			itemLines = []string{strings.TrimSpace(m[2])}
-			continue
-		}
-		if m := reBulletRule.FindStringSubmatch(trimmed); m != nil && !isIndented {
-			flushItem()
-			hasItems = true
-			itemLines = []string{strings.TrimSpace(m[1])}
-			continue
-		}
-
-		if !hasItems && !strings.HasPrefix(trimmed, "|") && !strings.HasPrefix(trimmed, "# ") {
-			proseLines = append(proseLines, trimmed)
-		}
+		p.processLine(rawLine)
 	}
-	flushSection()
+	p.flushSection()
 
-	sort.Slice(rules, func(i, j int) bool { return rules[i].ID < rules[j].ID })
-	return rules
+	sort.Slice(p.rules, func(i, j int) bool { return p.rules[i].ID < p.rules[j].ID })
+	return p.rules
+}
+
+func (p *agentsRuleParser) skipSection() bool {
+	lh2 := strings.ToLower(p.curH2)
+	lh3 := strings.ToLower(p.curH3)
+	return strings.Contains(lh2, "page map") ||
+		strings.Contains(lh2, "domain") ||
+		strings.Contains(lh3, "structure")
+}
+
+func (p *agentsRuleParser) currentCategory() string {
+	if p.curH3 != "" {
+		return p.curH2 + " / " + p.curH3
+	}
+	return p.curH2
+}
+
+func (p *agentsRuleParser) emitRule(rawBody string) {
+	body := strings.TrimSpace(rawBody)
+	if body == "" || p.curH2 == "" || p.skipSection() {
+		return
+	}
+	cat := p.currentCategory()
+	catSlug := toKebabSlug(cat)
+	p.seqByCat[catSlug]++
+	seq := p.seqByCat[catSlug]
+
+	scope := classifyRuleScope(p.isWikiAgents, p.curH2, p.curH3, body)
+	pkgs, syms := p.idx.extractMentions(body, "")
+	targets := sortedUnique(append(pkgs, syms...))
+
+	p.rules = append(p.rules, Rule{
+		ID:             fmt.Sprintf("urn:markov:rule:%s:%s:%d", p.sourceSlug, catSlug, seq),
+		Source:         p.source,
+		Category:       cat,
+		Modality:       ClassifyModality(body),
+		Title:          deriveRuleTitle(body),
+		Body:           body,
+		Scope:          scope,
+		GovernsTargets: targets,
+	})
+}
+
+func (p *agentsRuleParser) flushItem() {
+	if len(p.itemLines) > 0 {
+		p.emitRule(strings.Join(p.itemLines, "\n"))
+		p.itemLines = nil
+	}
+}
+
+func (p *agentsRuleParser) flushSection() {
+	p.flushItem()
+	if !p.hasItems && len(p.proseLines) > 0 {
+		p.emitRule(strings.Join(p.proseLines, " "))
+	}
+	p.proseLines = nil
+	p.hasItems = false
+}
+
+func (p *agentsRuleParser) processLine(rawLine string) {
+	trimmed := strings.TrimSpace(rawLine)
+	if strings.HasPrefix(trimmed, "```") {
+		p.inFence = !p.inFence
+		return
+	}
+	if p.inFence {
+		return
+	}
+	if strings.HasPrefix(trimmed, "## ") {
+		p.flushSection()
+		p.curH2 = strings.TrimSpace(strings.TrimPrefix(trimmed, "## "))
+		p.curH3 = ""
+		return
+	}
+	if strings.HasPrefix(trimmed, "### ") {
+		p.flushSection()
+		p.curH3 = strings.TrimSpace(strings.TrimPrefix(trimmed, "### "))
+		return
+	}
+	if p.curH2 == "" || p.skipSection() || trimmed == "" || trimmed == "---" {
+		return
+	}
+
+	// Indented lines continue an active list item unless this is a tabbed
+	// top-level numbered list (such as AGENTS.md's DAG Order List).
+	isIndented := strings.HasPrefix(rawLine, "  ") || strings.HasPrefix(rawLine, "\t")
+	if isIndented && len(p.itemLines) > 0 && !reNumberedRule.MatchString(trimmed) {
+		p.itemLines = append(p.itemLines, trimmed)
+		return
+	}
+	if m := reNumberedRule.FindStringSubmatch(trimmed); m != nil {
+		p.flushItem()
+		p.hasItems = true
+		p.itemLines = []string{strings.TrimSpace(m[2])}
+		return
+	}
+	if m := reBulletRule.FindStringSubmatch(trimmed); m != nil && !isIndented {
+		p.flushItem()
+		p.hasItems = true
+		p.itemLines = []string{strings.TrimSpace(m[1])}
+		return
+	}
+	if !p.hasItems && !strings.HasPrefix(trimmed, "|") && !strings.HasPrefix(trimmed, "# ") {
+		p.proseLines = append(p.proseLines, trimmed)
+	}
 }
 
 // ParseRuleDir loads all *.mdc and *.md workspace rule files from ruleDir.
@@ -243,13 +254,13 @@ func ParseWorkspaceRuleFile(filename, content string, surface *schema.SurfaceGra
 func parseWorkspaceRuleWithIndex(filename, content string, idx *surfaceIndex) ([]Rule, error) {
 	fmRaw, body, hasFM, err := splitFrontmatter(content)
 	if err != nil {
-		return nil, fmt.Errorf("%w: rule %s: %v", ErrInvalidFrontmatter, filename, err)
+		return nil, fmt.Errorf("%w: rule %s: %w", ErrInvalidFrontmatter, filename, err)
 	}
 
 	var fm workspaceRuleFrontmatter
 	if hasFM {
 		if err := unmarshalFrontmatter(fmRaw, &fm); err != nil {
-			return nil, fmt.Errorf("%w: rule %s: %v", ErrInvalidFrontmatter, filename, err)
+			return nil, fmt.Errorf("%w: rule %s: %w", ErrInvalidFrontmatter, filename, err)
 		}
 	}
 

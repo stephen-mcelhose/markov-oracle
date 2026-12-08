@@ -88,7 +88,7 @@ func parseWikiPageWithIndex(relPath, content string, idx *surfaceIndex) (WikiPag
 
 	fmRaw, body, hasFM, err := splitFrontmatter(content)
 	if err != nil {
-		return WikiPage{}, fmt.Errorf("%w: %s: %v", ErrInvalidFrontmatter, cleanRel, err)
+		return WikiPage{}, fmt.Errorf("%w: %s: %w", ErrInvalidFrontmatter, cleanRel, err)
 	}
 
 	page := WikiPage{
@@ -101,7 +101,7 @@ func parseWikiPageWithIndex(relPath, content string, idx *surfaceIndex) (WikiPag
 	if hasFM {
 		var fm wikiFrontmatter
 		if err := unmarshalFrontmatter(fmRaw, &fm); err != nil {
-			return WikiPage{}, fmt.Errorf("%w: %s: %v", ErrInvalidFrontmatter, cleanRel, err)
+			return WikiPage{}, fmt.Errorf("%w: %s: %w", ErrInvalidFrontmatter, cleanRel, err)
 		}
 		page.PageType = strings.TrimSpace(fm.Type)
 		if page.PageType == "" {
