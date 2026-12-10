@@ -183,6 +183,14 @@ func TestExtractSkillBenchURNs(t *testing.T) {
 				"urn:skillbench:skill:mesh-analysis",
 			},
 		},
+		{
+			name:     "run_shell_command ignores dot-directory prefixes like /root/.agents",
+			toolName: "run_shell_command",
+			title:    `python3 -c "import sys; sys.path.append('/root/.agents/skills/mesh-analysis/scripts')"`,
+			wantURNs: []string{
+				"urn:skillbench:skill:mesh-analysis",
+			},
+		},
 	}
 
 	for _, tc := range testCases {

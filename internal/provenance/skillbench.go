@@ -33,7 +33,7 @@ var (
 	reSkillsPathName   = regexp.MustCompile(`/skills/([A-Za-z0-9._-]+)`)
 	reWritingToFile    = regexp.MustCompile(`^Writing to\s+([^\s]+)`)
 	reTrialIndexPath   = regexp.MustCompile(`__t(\d+)$`)
-	reUnixPathToken    = regexp.MustCompile(`(/[A-Za-z0-9._/-]+\.[A-Za-z0-9]{1,8})`)
+	reUnixPathToken    = regexp.MustCompile(`(/[A-Za-z0-9._/-]+/[A-Za-z0-9_-]+\.[A-Za-z0-9]{1,8})(?:[^A-Za-z0-9._/-]|$)`)
 )
 
 // SkillBenchParseOptions controls how ACP trajectory events are normalized.
@@ -555,7 +555,7 @@ func extractSkillBenchURNs(toolName, title, outputText string) []string {
 		}
 	case "run_shell_command":
 		for _, m := range reUnixPathToken.FindAllStringSubmatch(trimmedTitle, -1) {
-			if len(m) == 2 {
+			if len(m) == 2 && !isDotDirPath(m[1]) {
 				add(skillBenchURNPrefixFile + normalizeURNPath(m[1]))
 			}
 		}
@@ -576,6 +576,11 @@ func normalizeURNPath(raw string) string {
 	cleaned := strings.TrimPrefix(strings.TrimSpace(raw), "/")
 	cleaned = strings.ReplaceAll(cleaned, " ", "_")
 	return cleaned
+}
+
+func isDotDirPath(p string) bool {
+	base := filepath.Base(strings.TrimSpace(p))
+	return strings.HasPrefix(base, ".")
 }
 
 func classifyToolCallStatus(toolName, acpStatus, outputText string, detectSoftErrors bool) (CallStatus, string, bool) {
