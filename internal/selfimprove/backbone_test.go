@@ -87,3 +87,80 @@ func TestAnalyzeBackboneSpoke(t *testing.T) {
 		})
 	}
 }
+
+func TestRecommendStrategiesFromBackbone(t *testing.T) {
+	type testCase struct {
+		name               string
+		report             *BackboneReport
+		wantStrategies     []ImprovementStrategy
+		wantTopStrategy    ImprovementStrategy
+		wantMinSuggestions int
+	}
+
+	testCases := []testCase{
+		{
+			name:               "nil report returns empty slice",
+			report:             nil,
+			wantMinSuggestions: 0,
+		},
+		{
+			name: "MUST prioritize suggest_tool when error spoke retention exceeds 0.90",
+			report: &BackboneReport{
+				BackboneMFPT:   7.30,
+				MeanSpokeDwell: 6.61,
+				TopSpokeHotspots: []SpokeHotspot{
+					{State: "write_file:error", ExpectedDwell: 8.64, RetentionProb: 0.990},
+					{State: "read_file", ExpectedDwell: 7.81, RetentionProb: 0.982},
+				},
+			},
+			wantStrategies:     []ImprovementStrategy{StrategySuggestTool, StrategySuggestWorkflow, StrategySuggestGraph},
+			wantTopStrategy:    StrategySuggestTool,
+			wantMinSuggestions: 3,
+		},
+		{
+			name: "MUST prioritize suggest_graph backbone contraction when spokes are clean but TraceMFPT is fragmented",
+			report: &BackboneReport{
+				BackboneMFPT:   7.30,
+				MeanSpokeDwell: 6.10,
+				TopSpokeHotspots: []SpokeHotspot{
+					{State: "run_shell_command", ExpectedDwell: 6.10, RetentionProb: 0.80},
+				},
+			},
+			wantStrategies:     []ImprovementStrategy{StrategySuggestGraph},
+			wantTopStrategy:    StrategySuggestGraph,
+			wantMinSuggestions: 1,
+		},
+		{
+			name: "MUST emit suggest_workflow when discovery spoke retention exceeds 0.90 without error traps",
+			report: &BackboneReport{
+				BackboneMFPT:   4.20,
+				MeanSpokeDwell: 7.40,
+				TopSpokeHotspots: []SpokeHotspot{
+					{State: "read_file", ExpectedDwell: 7.81, RetentionProb: 0.96},
+				},
+			},
+			wantStrategies:     []ImprovementStrategy{StrategySuggestWorkflow},
+			wantTopStrategy:    StrategySuggestWorkflow,
+			wantMinSuggestions: 1,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := RecommendStrategiesFromBackbone(tc.report)
+			require.GreaterOrEqual(t, len(got), tc.wantMinSuggestions)
+			if tc.wantMinSuggestions == 0 {
+				require.Empty(t, got)
+				return
+			}
+			require.Equal(t, tc.wantTopStrategy, got[0].Strategy)
+			seen := make(map[ImprovementStrategy]bool, len(got))
+			for _, imp := range got {
+				seen[imp.Strategy] = true
+			}
+			for _, want := range tc.wantStrategies {
+				require.True(t, seen[want], "expected strategy %q in %+v", want, got)
+			}
+		})
+	}
+}

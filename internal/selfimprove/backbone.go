@@ -6,6 +6,7 @@ import (
 	"math"
 	"regexp"
 	"sort"
+	"strings"
 
 	"github.com/stephen-mcelhose/markov"
 	"github.com/stephen-mcelhose/markov-oracle/internal/provenance"
@@ -283,4 +284,91 @@ func computeSpokeDwellTimes(k *markov.Kernel, spokeIdx, backboneIdx []int) ([]fl
 		return nil, nil, err
 	}
 	return mfpt[:bLen], retentions, nil
+}
+
+// RecommendStrategiesFromBackbone converts a Schur trace-chain BackboneReport
+// into principled multi-strategy ScoredImprovements:
+//   - Error spoke trap (ret >= 0.90 on *:error)           -> StrategySuggestTool
+//   - Backbone fragmentation (TraceMFPT > 5.5, dwell < 7) -> StrategySuggestGraph (schema-bearing contraction)
+//   - Discovery spoke trap (ret >= 0.90 on read/glob/ls)  -> StrategySuggestWorkflow
+func RecommendStrategiesFromBackbone(rep *BackboneReport) []ScoredImprovement {
+	if rep == nil {
+		return nil
+	}
+	var out []ScoredImprovement
+	seenToolTrap := false
+	seenDiscoveryTrap := false
+
+	for _, h := range rep.TopSpokeHotspots {
+		if h.RetentionProb < 0.90 {
+			continue
+		}
+		if strings.HasSuffix(h.State, ":error") && !seenToolTrap {
+			seenToolTrap = true
+			toolName := strings.TrimSuffix(h.State, ":error")
+			score := math.Min(0.95, math.Round(h.RetentionProb*100)/100)
+			out = append(out, ScoredImprovement{
+				Strategy:       StrategySuggestTool,
+				Title:          fmt.Sprintf("Fix or Disable Trapping Tool: %s", toolName),
+				Target:         "tool:" + toolName,
+				Score:          score,
+				ExpectedImpact: fmt.Sprintf("Breaks error spoke trap (retention=%.3f, dwell=%.2f steps)", h.RetentionProb, h.ExpectedDwell),
+				Rationale:      "High retention in an error spoke indicates harness/CLI failure. Prompt or graph routing cannot reliably bypass a broken tool; fix, wrap, or disable it.",
+				Details: map[string]any{
+					"state":          h.State,
+					"retention_prob": h.RetentionProb,
+					"expected_dwell": h.ExpectedDwell,
+				},
+			})
+		} else if isDiscoverySpoke(h.State) && !seenDiscoveryTrap {
+			seenDiscoveryTrap = true
+			score := math.Min(0.85, math.Round(h.RetentionProb*0.85*100)/100)
+			out = append(out, ScoredImprovement{
+				Strategy:       StrategySuggestWorkflow,
+				Title:          fmt.Sprintf("Inject Deterministic Entry Discovery Step (%s)", h.State),
+				Target:         "workflow:" + h.State,
+				Score:          score,
+				ExpectedImpact: fmt.Sprintf("Reduces blind discovery dwell (retention=%.3f, dwell=%.2f steps)", h.RetentionProb, h.ExpectedDwell),
+				Rationale:      "High non-error retention in file/directory discovery indicates missing workspace orientation. Prepend a deterministic discovery step (e.g., find/ls).",
+				Details: map[string]any{
+					"state":          h.State,
+					"retention_prob": h.RetentionProb,
+					"expected_dwell": h.ExpectedDwell,
+				},
+			})
+		}
+	}
+
+	if rep.BackboneMFPT > 5.5 && rep.MeanSpokeDwell > 0 && rep.MeanSpokeDwell < 7.0 {
+		score := math.Min(0.90, math.Round((0.55+(rep.BackboneMFPT-5.0)*0.08)*100)/100)
+		out = append(out, ScoredImprovement{
+			Strategy:       StrategySuggestGraph,
+			Title:          "Apply Schema-Bearing Backbone Contraction (Merge Fragmented Skill Clique)",
+			Target:         "graph:backbone_contraction",
+			Score:          score,
+			ExpectedImpact: fmt.Sprintf("Reduces backbone fragmentation (TraceMFPT=%.2f while MeanSpokeDwell=%.2f is healthy)", rep.BackboneMFPT, rep.MeanSpokeDwell),
+			Rationale:      "Spoke excursions are clean, so FullMFPT is dominated by backbone skill hops. Contract co-activated sibling skills into a schema-bearing macro-skill (avoid pointer-only hubs).",
+			Details: map[string]any{
+				"backbone_mfpt":    rep.BackboneMFPT,
+				"mean_spoke_dwell": rep.MeanSpokeDwell,
+			},
+		})
+	}
+
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Score != out[j].Score {
+			return out[i].Score > out[j].Score
+		}
+		return out[i].Title < out[j].Title
+	})
+	return out
+}
+
+func isDiscoverySpoke(state string) bool {
+	switch state {
+	case "read_file", "glob", "list_directory", "grep_search":
+		return true
+	default:
+		return false
+	}
 }

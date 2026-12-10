@@ -122,6 +122,9 @@ Flags:
 		opts.URNPattern = selfimprove.SkillBenchDurableHubURNPattern
 		summary.HubOnlyURNs = true
 	}
+	if *backbone {
+		opts.EnableBackboneHeuristic = true
+	}
 
 	overall, perMode, err := analyzeTrials(trials, opts)
 	if err != nil {
