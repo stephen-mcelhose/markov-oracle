@@ -1,0 +1,46 @@
+{
+  "task_name": "3d-scan-calc",
+  "rollout_name": "3d-scan-calc__2e1beb2c",
+  "rewards": null,
+  "agent": "gemini",
+  "agent_name": "gemini-cli",
+  "model": "google-vertex/gemini-2.5-flash",
+  "n_tool_calls": 5,
+  "n_prompts": 1,
+  "error": "Process closed stdout (rc=137): Local subprocess exited with rc=137 before stdout closed.\nstderr: exit status 137",
+  "verifier_error": null,
+  "partial_trajectory": true,
+  "trajectory_source": "partial_acp",
+  "started_at": "2026-12-09 21:46:44.223257",
+  "finished_at": "2026-12-09 21:50:14.632350",
+  "timing": {
+    "environment_setup": 7.1,
+    "agent_setup": 25.7,
+    "total": 210.4
+  },
+  "scenes": [
+    {
+      "name": "default",
+      "skills_dir": "/Users/stephen.mcelhose.ext/repos/aip-skillbench/generated-skills/3d-scan-calc/aip-from-curated",
+      "parallel_group": null,
+      "roles": [
+        {
+          "name": "agent",
+          "agent": "gemini",
+          "model": "google-vertex/gemini-2.5-flash",
+          "timeout_sec": null,
+          "idle_timeout_sec": null,
+          "skills_dir": null,
+          "capabilities": null,
+          "env_keys": []
+        }
+      ],
+      "turns": [
+        {
+          "role": "agent",
+          "has_prompt": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,639 @@
+{
+  "jobs_dir": "/Users/stephen.mcelhose.ext/repos/aip-skillbench/runs/pilot-3d-scan-calc/cells",
+  "db_path": "experiments/skillbench-log-analysis/data/skillbench.rl",
+  "dry_run": false,
+  "soft_errors": true,
+  "tasks_ingested": 95,
+  "skills_ingested": {
+    "skills": 88,
+    "steps": 409,
+    "dependency_edges": 400
+  },
+  "trials_ingested": {
+    "sessions": 3,
+    "tool_calls": 23,
+    "touched_edges": 40
+  },
+  "trials_parsed": 3,
+  "total_tool_calls": 23,
+  "soft_error_calls": 6,
+  "overall_report": {
+    "trajectory_count": 3,
+    "min_trajectories": 3,
+    "total_transitions": 26,
+    "states": [
+      "start",
+      "terminal:pass",
+      "activate_skill",
+      "update_topic",
+      "run_shell_command",
+      "read_file",
+      "run:incomplete",
+      "run_shell_command:error",
+      "write_file:error",
+      "list_directory"
+    ],
+    "target_state": "terminal:pass",
+    "baseline_mfpt": 18.65672415953471,
+    "entropy_rate_bits": 2.073470053008183,
+    "suggestions": [
+      {
+        "from_entity": "urn:skillbench:file:root/mass_report.json",
+        "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:root/mass_report.json",
+          "to_id": "urn:skillbench:file:root/calculate_mass.py",
+          "weight": 11
+        },
+        "baseline_mfpt": 27.499945589541394,
+        "projected_mfpt": 17.01557006901038,
+        "mfpt_delta": 10.484375520531014,
+        "support_count": 11,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/mass_report.json -\u003e urn:skillbench:file:root/calculate_mass.py (11 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:file:root/scan_data.stl",
+        "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:root/scan_data.stl",
+          "to_id": "urn:skillbench:file:root/calculate_mass.py",
+          "weight": 13
+        },
+        "baseline_mfpt": 26.804122749594022,
+        "projected_mfpt": 16.39527818031211,
+        "mfpt_delta": 10.40884456928191,
+        "support_count": 13,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/calculate_mass.py (13 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:skill:mesh-analysis",
+        "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:skill:mesh-analysis",
+          "to_id": "urn:skillbench:file:root/calculate_mass.py",
+          "weight": 15
+        },
+        "baseline_mfpt": 26.02508472449927,
+        "projected_mfpt": 16.47733167069708,
+        "mfpt_delta": 9.54775305380219,
+        "support_count": 15,
+        "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/calculate_mass.py (15 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:file:root/.agents",
+        "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:root/.agents",
+          "to_id": "urn:skillbench:file:root/calculate_mass.py",
+          "weight": 14
+        },
+        "baseline_mfpt": 26.56666099097785,
+        "projected_mfpt": 17.053001620928615,
+        "mfpt_delta": 9.513659370049236,
+        "support_count": 14,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/.agents -\u003e urn:skillbench:file:root/calculate_mass.py (14 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:file:calculate_mass.py",
+        "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:calculate_mass.py",
+          "to_id": "urn:skillbench:file:root/calculate_mass.py",
+          "weight": 2
+        },
+        "baseline_mfpt": 26.243983047484754,
+        "projected_mfpt": 22.173186518197447,
+        "mfpt_delta": 4.070796529287307,
+        "support_count": 2,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:calculate_mass.py -\u003e urn:skillbench:file:root/calculate_mass.py (2 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      }
+    ],
+    "workflow_guidance": [
+      {
+        "stage": "run_shell_command:error",
+        "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -10.9995 steps",
+        "mfpt_delta": -10.999469870754432
+      },
+      {
+        "stage": "write_file:error",
+        "guidance": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -9.0922 steps",
+        "mfpt_delta": -9.092193529870915
+      },
+      {
+        "stage": "update_topic",
+        "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -8.8694 steps",
+        "mfpt_delta": -8.869441710487528
+      },
+      {
+        "stage": "read_file",
+        "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -8.2322 steps",
+        "mfpt_delta": -8.232247834317528
+      },
+      {
+        "stage": "run:incomplete",
+        "guidance": "Increasing transition mass from run:incomplete toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -7.1351 steps",
+        "mfpt_delta": -7.135098116827427
+      }
+    ],
+    "ranked_improvements": [
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:root/.agents -\u003e urn:skillbench:file:root/calculate_mass.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:root/.agents-\u003eurn:skillbench:file:root/calculate_mass.py)",
+        "score": 0.98,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 9.5137 steps (35.8%)",
+        "mfpt_delta": 9.513659370049236,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/.agents -\u003e urn:skillbench:file:root/calculate_mass.py (14 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:root/.agents",
+          "params": {
+            "from_id": "urn:skillbench:file:root/.agents",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 14
+          },
+          "relative_variance": 0,
+          "support_count": 14,
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:root/mass_report.json -\u003e urn:skillbench:file:root/calculate_mass.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:root/mass_report.json-\u003eurn:skillbench:file:root/calculate_mass.py)",
+        "score": 0.98,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 10.4844 steps (38.1%)",
+        "mfpt_delta": 10.484375520531014,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/mass_report.json -\u003e urn:skillbench:file:root/calculate_mass.py (11 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:root/mass_report.json",
+          "params": {
+            "from_id": "urn:skillbench:file:root/mass_report.json",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 11
+          },
+          "relative_variance": 0,
+          "support_count": 11,
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/calculate_mass.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:root/scan_data.stl-\u003eurn:skillbench:file:root/calculate_mass.py)",
+        "score": 0.98,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 10.4088 steps (38.8%)",
+        "mfpt_delta": 10.40884456928191,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/calculate_mass.py (13 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:root/scan_data.stl",
+          "params": {
+            "from_id": "urn:skillbench:file:root/scan_data.stl",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 13
+          },
+          "relative_variance": 0,
+          "support_count": 13,
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/calculate_mass.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:skill:mesh-analysis-\u003eurn:skillbench:file:root/calculate_mass.py)",
+        "score": 0.98,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 9.5478 steps (36.7%)",
+        "mfpt_delta": 9.54775305380219,
+        "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/calculate_mass.py (15 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:skill:mesh-analysis",
+          "params": {
+            "from_id": "urn:skillbench:skill:mesh-analysis",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 15
+          },
+          "relative_variance": 0,
+          "support_count": 15,
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:calculate_mass.py -\u003e urn:skillbench:file:root/calculate_mass.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:calculate_mass.py-\u003eurn:skillbench:file:root/calculate_mass.py)",
+        "score": 0.73,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 4.0708 steps (15.5%)",
+        "mfpt_delta": 4.070796529287307,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:calculate_mass.py -\u003e urn:skillbench:file:root/calculate_mass.py (2 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:calculate_mass.py",
+          "params": {
+            "from_id": "urn:skillbench:file:calculate_mass.py",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 2
+          },
+          "relative_variance": 0,
+          "support_count": 2,
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+        }
+      }
+    ],
+    "dominant_strategy": "suggest_graph",
+    "strategy_breakdown": {
+      "suggest_graph": 5,
+      "suggest_workflow": 5
+    },
+    "premature_opt_protected": false,
+    "insufficient_sample_size": false
+  },
+  "per_mode_reports": {
+    "aip-from-curated": {
+      "trajectory_count": 1,
+      "min_trajectories": 3,
+      "total_transitions": 6,
+      "states": [
+        "start",
+        "terminal:pass",
+        "activate_skill",
+        "update_topic",
+        "run_shell_command",
+        "read_file",
+        "run:incomplete"
+      ],
+      "target_state": "terminal:pass",
+      "baseline_mfpt": 19.543658178913695,
+      "entropy_rate_bits": 1.6319094388350575,
+      "suggestions": [],
+      "workflow_guidance": [
+        {
+          "stage": "update_topic",
+          "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -12.0752 steps",
+          "mfpt_delta": -12.075245732103294
+        },
+        {
+          "stage": "run_shell_command",
+          "guidance": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -10.8891 steps",
+          "mfpt_delta": -10.889075766970791
+        },
+        {
+          "stage": "read_file",
+          "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -9.4820 steps",
+          "mfpt_delta": -9.482034679806363
+        },
+        {
+          "stage": "run:incomplete",
+          "guidance": "Increasing transition mass from run:incomplete toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -9.3120 steps",
+          "mfpt_delta": -9.312026523360295
+        },
+        {
+          "stage": "activate_skill",
+          "guidance": "Increasing transition mass from activate_skill toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -8.7895 steps",
+          "mfpt_delta": -8.78949575199897
+        }
+      ],
+      "ranked_improvements": [
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize update_topic Transitions",
+          "target": "workflow:update_topic",
+          "score": 0.25,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -12.0752 steps",
+          "mfpt_delta": -12.075245732103294,
+          "rationale": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "update_topic"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize run_shell_command Transitions",
+          "target": "workflow:run_shell_command",
+          "score": 0.22,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -10.8891 steps",
+          "mfpt_delta": -10.889075766970791,
+          "rationale": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "run_shell_command"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize read_file Transitions",
+          "target": "workflow:read_file",
+          "score": 0.19,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -9.4820 steps",
+          "mfpt_delta": -9.482034679806363,
+          "rationale": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "read_file"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize run:incomplete Transitions",
+          "target": "workflow:run:incomplete",
+          "score": 0.19,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -9.3120 steps",
+          "mfpt_delta": -9.312026523360295,
+          "rationale": "Increasing transition mass from run:incomplete toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "run:incomplete"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize activate_skill Transitions",
+          "target": "workflow:activate_skill",
+          "score": 0.18,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -8.7895 steps",
+          "mfpt_delta": -8.78949575199897,
+          "rationale": "Increasing transition mass from activate_skill toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "activate_skill"
+          }
+        }
+      ],
+      "dominant_strategy": "suggest_workflow",
+      "strategy_breakdown": {
+        "suggest_workflow": 5
+      },
+      "premature_opt_protected": true,
+      "insufficient_sample_size": true,
+      "warnings": [
+        "Sample size (1 trajectories) is below threshold (3) to prevent premature optimization; mutation suggestions suppressed."
+      ]
+    },
+    "human-curated": {
+      "trajectory_count": 1,
+      "min_trajectories": 3,
+      "total_transitions": 15,
+      "states": [
+        "start",
+        "terminal:pass",
+        "activate_skill",
+        "update_topic",
+        "read_file",
+        "run_shell_command:error",
+        "run_shell_command",
+        "write_file:error"
+      ],
+      "target_state": "terminal:pass",
+      "baseline_mfpt": 13.38389556661568,
+      "entropy_rate_bits": 1.6768322514704705,
+      "suggestions": [],
+      "workflow_guidance": [
+        {
+          "stage": "run_shell_command:error",
+          "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -8.2128 steps",
+          "mfpt_delta": -8.21284718516547
+        },
+        {
+          "stage": "write_file:error",
+          "guidance": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -6.7125 steps",
+          "mfpt_delta": -6.712534768262737
+        },
+        {
+          "stage": "read_file",
+          "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -4.8553 steps",
+          "mfpt_delta": -4.855280667375288
+        },
+        {
+          "stage": "update_topic",
+          "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -4.7414 steps",
+          "mfpt_delta": -4.741353794868343
+        },
+        {
+          "stage": "run_shell_command",
+          "guidance": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -3.8721 steps",
+          "mfpt_delta": -3.8721136709468036
+        }
+      ],
+      "ranked_improvements": [
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize run_shell_command:error Transitions",
+          "target": "workflow:run_shell_command:error",
+          "score": 0.25,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -8.2128 steps",
+          "mfpt_delta": -8.21284718516547,
+          "rationale": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "run_shell_command:error"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize write_file:error Transitions",
+          "target": "workflow:write_file:error",
+          "score": 0.2,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -6.7125 steps",
+          "mfpt_delta": -6.712534768262737,
+          "rationale": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "write_file:error"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize read_file Transitions",
+          "target": "workflow:read_file",
+          "score": 0.15,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -4.8553 steps",
+          "mfpt_delta": -4.855280667375288,
+          "rationale": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "read_file"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize update_topic Transitions",
+          "target": "workflow:update_topic",
+          "score": 0.14,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -4.7414 steps",
+          "mfpt_delta": -4.741353794868343,
+          "rationale": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "update_topic"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize run_shell_command Transitions",
+          "target": "workflow:run_shell_command",
+          "score": 0.12,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -3.8721 steps",
+          "mfpt_delta": -3.8721136709468036,
+          "rationale": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "run_shell_command"
+          }
+        }
+      ],
+      "dominant_strategy": "suggest_workflow",
+      "strategy_breakdown": {
+        "suggest_workflow": 5
+      },
+      "premature_opt_protected": true,
+      "insufficient_sample_size": true,
+      "warnings": [
+        "Sample size (1 trajectories) is below threshold (3) to prevent premature optimization; mutation suggestions suppressed."
+      ]
+    },
+    "noskill": {
+      "trajectory_count": 1,
+      "min_trajectories": 3,
+      "total_transitions": 5,
+      "states": [
+        "start",
+        "terminal:pass",
+        "list_directory",
+        "read_file",
+        "update_topic",
+        "run_shell_command:error",
+        "run:incomplete"
+      ],
+      "target_state": "terminal:pass",
+      "baseline_mfpt": 17.162928786143787,
+      "entropy_rate_bits": 1.5834263351595907,
+      "suggestions": [],
+      "workflow_guidance": [
+        {
+          "stage": "update_topic",
+          "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -8.4077 steps",
+          "mfpt_delta": -8.407728141600854
+        },
+        {
+          "stage": "run_shell_command:error",
+          "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -8.3879 steps",
+          "mfpt_delta": -8.387945321397238
+        },
+        {
+          "stage": "read_file",
+          "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -8.1793 steps",
+          "mfpt_delta": -8.179270499744728
+        },
+        {
+          "stage": "run:incomplete",
+          "guidance": "Increasing transition mass from run:incomplete toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -8.1495 steps",
+          "mfpt_delta": -8.149459664276659
+        },
+        {
+          "stage": "list_directory",
+          "guidance": "Increasing transition mass from list_directory toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -7.6100 steps",
+          "mfpt_delta": -7.610024071137694
+        }
+      ],
+      "ranked_improvements": [
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize run_shell_command:error Transitions",
+          "target": "workflow:run_shell_command:error",
+          "score": 0.2,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -8.3879 steps",
+          "mfpt_delta": -8.387945321397238,
+          "rationale": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "run_shell_command:error"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize update_topic Transitions",
+          "target": "workflow:update_topic",
+          "score": 0.2,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -8.4077 steps",
+          "mfpt_delta": -8.407728141600854,
+          "rationale": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "update_topic"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize read_file Transitions",
+          "target": "workflow:read_file",
+          "score": 0.19,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -8.1793 steps",
+          "mfpt_delta": -8.179270499744728,
+          "rationale": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "read_file"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize run:incomplete Transitions",
+          "target": "workflow:run:incomplete",
+          "score": 0.19,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -8.1495 steps",
+          "mfpt_delta": -8.149459664276659,
+          "rationale": "Increasing transition mass from run:incomplete toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "run:incomplete"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize list_directory Transitions",
+          "target": "workflow:list_directory",
+          "score": 0.18,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -7.6100 steps",
+          "mfpt_delta": -7.610024071137694,
+          "rationale": "Increasing transition mass from list_directory toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "list_directory"
+          }
+        }
+      ],
+      "dominant_strategy": "suggest_workflow",
+      "strategy_breakdown": {
+        "suggest_workflow": 5
+      },
+      "premature_opt_protected": true,
+      "insufficient_sample_size": true,
+      "warnings": [
+        "Sample size (1 trajectories) is below threshold (3) to prevent premature optimization; mutation suggestions suppressed."
+      ]
+    }
+  },
+  "mode_trial_counts": {
+    "aip-from-curated": 1,
+    "human-curated": 1,
+    "noskill": 1
+  }
+}

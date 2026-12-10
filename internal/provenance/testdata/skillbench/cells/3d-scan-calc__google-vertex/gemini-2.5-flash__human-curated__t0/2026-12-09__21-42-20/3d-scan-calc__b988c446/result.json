@@ -1,0 +1,50 @@
+{
+  "task_name": "3d-scan-calc",
+  "rollout_name": "3d-scan-calc__b988c446",
+  "rewards": {
+    "reward": 1.0
+  },
+  "agent": "gemini",
+  "agent_name": "gemini-cli",
+  "model": "google-vertex/gemini-2.5-flash",
+  "n_tool_calls": 14,
+  "n_prompts": 1,
+  "error": null,
+  "verifier_error": null,
+  "partial_trajectory": false,
+  "trajectory_source": "acp",
+  "started_at": "2026-12-09 21:42:20.898996",
+  "finished_at": "2026-12-09 21:46:43.022545",
+  "timing": {
+    "environment_setup": 37.9,
+    "agent_setup": 24.9,
+    "agent_execution": 120.0,
+    "verifier": 4.1,
+    "total": 262.1
+  },
+  "scenes": [
+    {
+      "name": "default",
+      "skills_dir": "/Users/stephen.mcelhose.ext/repos/aip-skillbench/vendor/skillsbench/tasks/3d-scan-calc/environment/skills",
+      "parallel_group": null,
+      "roles": [
+        {
+          "name": "agent",
+          "agent": "gemini",
+          "model": "google-vertex/gemini-2.5-flash",
+          "timeout_sec": null,
+          "idle_timeout_sec": null,
+          "skills_dir": null,
+          "capabilities": null,
+          "env_keys": []
+        }
+      ],
+      "turns": [
+        {
+          "role": "agent",
+          "has_prompt": false
+        }
+      ]
+    }
+  ]
+}

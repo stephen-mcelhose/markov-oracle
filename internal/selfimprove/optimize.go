@@ -33,6 +33,8 @@ type AnalyzeOptions struct {
 	MaxRelVariance      float64
 	MaxShortcutsPerNode int
 	ExistingShortcuts   []ExistingShortcut
+	// URNPattern optionally overrides the allowed entity URN regex (default: urn:markov:*).
+	URNPattern *regexp.Regexp
 }
 
 // DefaultAnalyzeOptions returns the baseline options used by AnalyzeTrajectories.
@@ -152,7 +154,12 @@ const (
 	solverTol         = 1e-9
 )
 
-var reValidMarkovURN = regexp.MustCompile(`^urn:markov:[A-Za-z0-9:._/-]+$`)
+var (
+	reValidMarkovURN = regexp.MustCompile(`^urn:markov:[A-Za-z0-9:._/-]+$`)
+	// SkillBenchURNPattern matches canonical SkillBench entity URNs (skill, step, file, task)
+	// with no Cypher metacharacters, whitespace, or quotes.
+	SkillBenchURNPattern = regexp.MustCompile(`^urn:skillbench:[A-Za-z0-9:._/-]+$`)
+)
 
 // AnalyzeTrajectories models observed tool calls and touched canonical entity URNs
 // as validated github.com/stephen-mcelhose/markov kernels via infer.Estimator,
@@ -242,7 +249,7 @@ func AnalyzeTrajectoriesWithOptions(trajectories []provenance.SessionTrajectory,
 				if trimmed == "" {
 					continue
 				}
-				if !IsValidMarkovURN(trimmed) {
+				if !matchesAllowedURN(trimmed, opts.URNPattern) {
 					invalidURNCount++
 					continue
 				}
@@ -331,6 +338,13 @@ func AnalyzeTrajectoriesWithOptions(trajectories []provenance.SessionTrajectory,
 // with no Cypher metacharacters, whitespace, or quotes.
 func IsValidMarkovURN(raw string) bool {
 	return reValidMarkovURN.MatchString(raw)
+}
+
+func matchesAllowedURN(raw string, pattern *regexp.Regexp) bool {
+	if pattern == nil {
+		pattern = reValidMarkovURN
+	}
+	return pattern.MatchString(raw)
 }
 
 func buildSmoothedAbsorbingKernel(states []string, transitions [][2]int, targetIdx int, prior float64) (*markov.Kernel, error) {
@@ -494,7 +508,7 @@ func computeEntitySuggestions(entitySequences [][]string, opts AnalyzeOptions) (
 	var pruneOut []GraphReorganizationSuggestion
 	existingSet := make(map[[2]string]bool, len(opts.ExistingShortcuts))
 	for _, ex := range opts.ExistingShortcuts {
-		if !IsValidMarkovURN(ex.FromEntity) || !IsValidMarkovURN(ex.ToEntity) {
+		if !matchesAllowedURN(ex.FromEntity, opts.URNPattern) || !matchesAllowedURN(ex.ToEntity, opts.URNPattern) {
 			continue
 		}
 		existingSet[[2]string{ex.FromEntity, ex.ToEntity}] = true
@@ -722,6 +736,9 @@ func canonicalCallState(call provenance.ToolCallRecord) string {
 		return "check_invariants"
 	}
 	if call.ToolName != "" {
+		if call.Status == provenance.StatusError {
+			return fmt.Sprintf("%s:error", call.ToolName)
+		}
 		return call.ToolName
 	}
 	return "step"
