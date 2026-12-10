@@ -35,6 +35,13 @@ type AnalyzeOptions struct {
 	ExistingShortcuts   []ExistingShortcut
 	// URNPattern optionally overrides the allowed entity URN regex (default: urn:markov:*).
 	URNPattern *regexp.Regexp
+	// EnableBackboneHeuristic incorporates reduce.Trace backbone-spoke diagnostics
+	// (error spoke traps -> suggest_tool, backbone fragmentation -> suggest_graph,
+	// discovery traps -> suggest_workflow) into RankedImprovements and DominantStrategy.
+	EnableBackboneHeuristic bool
+	// BackboneStates optionally overrides DefaultSkillBenchBackboneStates when
+	// EnableBackboneHeuristic is true.
+	BackboneStates []string
 }
 
 // DefaultAnalyzeOptions returns the baseline options used by AnalyzeTrajectories.
@@ -318,15 +325,23 @@ func AnalyzeTrajectoriesWithOptions(trajectories []provenance.SessionTrajectory,
 		report.FilteredCandidates = filteredCount
 	}
 
+	var extraImprovements []ScoredImprovement
+	if opts.EnableBackboneHeuristic {
+		if bb, bbErr := AnalyzeBackboneSpoke(trajectories, opts.BackboneStates); bbErr == nil {
+			extraImprovements = RecommendStrategiesFromBackbone(bb)
+		}
+	}
+
 	// Assemble and score recommendations across all 4 improvement strategies:
-	// 1. Suggest a tool (failure/retry clusters)
+	// 1. Suggest a tool (failure/retry clusters + reduce.Trace error spoke traps)
 	// 2. Suggest prompt change (syntax/policy slips)
-	// 3. Suggest a workflow change (solve.MFPTDelta on tool kernel)
-	// 4. Suggest a graph change (solve.MFPTDelta on Relate entity kernel, dominant over time)
+	// 3. Suggest a workflow change (solve.MFPTDelta on tool kernel + discovery traps)
+	// 4. Suggest a graph change (solve.MFPTDelta on Relate entity kernel + backbone contraction)
 	report.RankedImprovements, report.DominantStrategy, report.StrategyBreakdown = assembleAllImprovements(
 		trajectories,
 		report.WorkflowGuidance,
 		report.Suggestions,
+		extraImprovements,
 		report.BaselineMFPT,
 		opts.TopK,
 	)
@@ -788,6 +803,7 @@ func assembleAllImprovements(
 	trajectories []provenance.SessionTrajectory,
 	workflowGuidance []WorkflowGuidance,
 	graphSuggestions []GraphReorganizationSuggestion,
+	extraImprovements []ScoredImprovement,
 	baselineMFPT float64,
 	topK int,
 ) ([]ScoredImprovement, ImprovementStrategy, map[string]int) {
@@ -804,6 +820,9 @@ func assembleAllImprovements(
 
 	// 4. Suggest graph change (driven by solve.MFPTDelta perturbations on canonical Relate entity URNs)
 	candidates = append(candidates, convertGraphToImprovements(graphSuggestions)...)
+
+	// 5. Optional trace-chain backbone-spoke multi-strategy heuristics
+	candidates = append(candidates, extraImprovements...)
 
 	// Sort across all 4 strategies by Score DESC, then title ASC
 	sort.Slice(candidates, func(i, j int) bool {

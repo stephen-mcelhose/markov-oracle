@@ -34,6 +34,10 @@ type ingestSummary struct {
 	OverallReport   *selfimprove.OptimizationReport            `json:"overall_report,omitempty"`
 	PerModeReports  map[string]*selfimprove.OptimizationReport `json:"per_mode_reports,omitempty"`
 	ModeTrialCounts map[string]int                             `json:"mode_trial_counts,omitempty"`
+	BackboneOverall *selfimprove.BackboneReport                `json:"backbone_overall,omitempty"`
+	BackboneByTask  map[string]*selfimprove.BackboneReport     `json:"backbone_by_task,omitempty"`
+	BackboneByMode  map[string]*selfimprove.BackboneReport     `json:"backbone_by_mode,omitempty"`
+	HubOnlyURNs     bool                                       `json:"hub_only_urns,omitempty"`
 }
 
 func main() {
@@ -54,6 +58,8 @@ func run(args []string) error {
 	softErrors := fs.Bool("soft-errors", true, "detect hidden bash/Python soft errors in run_shell_command output")
 	minTraj := fs.Int("min-trajectories", selfimprove.MinTrajectoriesThreshold, "minimum trajectories before emitting graph mutations")
 	dryRun := fs.Bool("dry-run", false, "parse and analyze without writing to RelateDB or JSONL")
+	backbone := fs.Bool("backbone", false, "compute Schur trace-chain backbone-spoke decomposition (reduce.Trace + spoke dwell time)")
+	hubOnly := fs.Bool("hub-only", false, "restrict MFPTDelta entity shortcuts to durable urn:skillbench:skill:* hubs")
 
 	fs.Usage = func() {
 		fmt.Fprintf(os.Stderr, `skillbench-ingest — Ingest captured aip-skillbench logs into an isolated RelateDB and run Markov MFPT analysis.
@@ -112,6 +118,13 @@ Flags:
 	opts.TargetState = skillBenchGoalState
 	opts.MinTrajectories = *minTraj
 	opts.URNPattern = selfimprove.SkillBenchURNPattern
+	if *hubOnly {
+		opts.URNPattern = selfimprove.SkillBenchDurableHubURNPattern
+		summary.HubOnlyURNs = true
+	}
+	if *backbone {
+		opts.EnableBackboneHeuristic = true
+	}
 
 	overall, perMode, err := analyzeTrials(trials, opts)
 	if err != nil {
@@ -119,6 +132,12 @@ Flags:
 	}
 	summary.OverallReport = overall
 	summary.PerModeReports = perMode
+
+	if *backbone {
+		if err := populateBackboneReports(trials, &summary); err != nil {
+			return err
+		}
+	}
 
 	if err := emitSummary(summary, *outPath); err != nil {
 		return err
@@ -260,6 +279,60 @@ func emitSummary(summary ingestSummary, outPath string) error {
 		r := summary.PerModeReports[m]
 		fmt.Printf("  Mode %-18s: n=%d | MFPT=%.3f | Entropy=%.4f bits | States=%d | Protected=%t\n",
 			m, r.TrajectoryCount, r.BaselineMFPT, r.EntropyRateBits, len(r.States), r.PrematureOptProtected)
+	}
+	if summary.BackboneOverall != nil {
+		fmt.Printf("  Backbone Overall       : FullMFPT=%.3f | TraceMFPT=%.3f | MeanSpokeDwell=%.2f | MaxRetention=%.3f | Trap=%t\n",
+			summary.BackboneOverall.FullMFPT,
+			summary.BackboneOverall.BackboneMFPT,
+			summary.BackboneOverall.MeanSpokeDwell,
+			summary.BackboneOverall.MaxSpokeRetention,
+			summary.BackboneOverall.TrapDetected,
+		)
+		taskNames := make([]string, 0, len(summary.BackboneByTask))
+		for t := range summary.BackboneByTask {
+			taskNames = append(taskNames, t)
+		}
+		sort.Strings(taskNames)
+		for _, t := range taskNames {
+			b := summary.BackboneByTask[t]
+			fmt.Printf("  Backbone Task %-24s: n=%d | MeanSpokeDwell=%.2f | MaxRet=%.3f | Trap=%t\n",
+				t, b.TrajectoryCount, b.MeanSpokeDwell, b.MaxSpokeRetention, b.TrapDetected)
+		}
+	}
+	return nil
+}
+
+func populateBackboneReports(trials []provenance.SkillBenchTrial, summary *ingestSummary) error {
+	allTrajs := make([]provenance.SessionTrajectory, 0, len(trials))
+	byTask := make(map[string][]provenance.SessionTrajectory)
+	byMode := make(map[string][]provenance.SessionTrajectory)
+	for _, tr := range trials {
+		allTrajs = append(allTrajs, tr.Trajectory)
+		byTask[tr.Task] = append(byTask[tr.Task], tr.Trajectory)
+		byMode[tr.Mode] = append(byMode[tr.Mode], tr.Trajectory)
+	}
+	bbOverall, err := selfimprove.AnalyzeBackboneSpoke(allTrajs, nil)
+	if err != nil {
+		return fmt.Errorf("backbone overall: %w", err)
+	}
+	summary.BackboneOverall = bbOverall
+
+	summary.BackboneByTask = make(map[string]*selfimprove.BackboneReport, len(byTask))
+	for t, list := range byTask {
+		rep, err := selfimprove.AnalyzeBackboneSpoke(list, nil)
+		if err != nil {
+			return fmt.Errorf("backbone task %q: %w", t, err)
+		}
+		summary.BackboneByTask[t] = rep
+	}
+
+	summary.BackboneByMode = make(map[string]*selfimprove.BackboneReport, len(byMode))
+	for m, list := range byMode {
+		rep, err := selfimprove.AnalyzeBackboneSpoke(list, nil)
+		if err != nil {
+			return fmt.Errorf("backbone mode %q: %w", m, err)
+		}
+		summary.BackboneByMode[m] = rep
 	}
 	return nil
 }
