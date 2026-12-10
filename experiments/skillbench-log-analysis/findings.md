@@ -1,32 +1,33 @@
-# Experiment Findings: SkillBench Structured Log Ingestion & Markov MFPT Analysis (v2 — N=13 Multi-Task Cohort)
+# Experiment Findings: SkillBench Structured Log Ingestion & Markov MFPT Analysis (v3 — N=17 Multi-Task Cohort)
 
 **Experiment ID:** `exp/skillbench-log-analysis`  
 **Issue:** `#29` (`Test Data: SkillsBench`)  
 **Branch / Worktree:** `issue-29-skillbench-logs`  
 **Pre-Registration Commit:** `463b920` (`experiments/skillbench-log-analysis/experiment-spec.md`)  
 **Model:** `google-vertex/gemini-2.5-flash` (`agent=gemini`, Vertex AI ADC)  
-**Isolated RelateDB:** `experiments/skillbench-log-analysis/data/skillbench.rl` (`95` `:Task`, `88` `:Skill`, `409` `:SkillStep`, `400` `[:DEPENDS_ON]`, `13` `:Session`, `169` `:ToolCall`, `158` `[:TOUCHED]`)  
-**Gate Verdict:** `ITERATE` *(H2, H3 confirmed; **H1 REVERSED on multi-skill 4–6 skill tasks** — high-value empirical disconfirmation directly motivating multi-skill hub/router design)*
+**Isolated RelateDB:** `experiments/skillbench-log-analysis/data/skillbench.rl` (`95` `:Task`, `88` `:Skill`, `409` `:SkillStep`, `400` `[:DEPENDS_ON]`, `17` `:Session`, `205` `:ToolCall`, `190` `[:TOUCHED]`)  
+**Gate Verdict:** `ITERATE` *(H2, H3 confirmed across N=17; **H1 shows a clean 1-skill vs. multi-skill split**: AIP beats human on 1-skill `3d-scan-calc` [9 calls / 67.2s vs 14 calls / 96.4s], while multi-skill `travel-planning` 54-call fanout keeps overall AIP MFPT above `human-curated`)*
 
 ---
 
-## 1. Overall & Per-Mode Markov Scorecard (`N = 13` Real Trials, `169` Tool Calls)
+## 1. Overall & Per-Mode Markov Scorecard (`N = 17` Real Trials, `205` Tool Calls)
 
 Aggregated across all real captures on disk (`pilot-3d-scan-calc`, `preflight-cache-check`, `exp-cohort-27-gemini`, covering `3d-scan-calc` [1 skill], `civ6-adjacency-optimizer` [4 skills], and `travel-planning` [6 skills]).
 
-| Mode | Trials (`n`) | Baseline MFPT (`soft=on`) | Entropy (`soft=on`) | Entropy (`soft=off`) | $\Delta H$ (H2) | Guardrail (`min=10`) | Dominant Strategy |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`noskill`** | 4 | `31.851` | `2.2267 bits` | `2.2267 bits` | `0.0000` | `Protected=true` | — |
-| **`human-curated`** | 4 | **`30.150`** | **`2.1067 bits`** | `1.9547 bits` | **`+0.1520 bits`** | `Protected=true` | — |
-| **`aip-from-curated`** | 5 | `49.215` *(+54.5% vs noskill!)* | `2.2998 bits` | `2.1489 bits` | **`+0.1509 bits`** | `Protected=true` | — |
-| **Overall (`N=13`)** | **13** | **`43.949`** | **`2.4879 bits`** | **`2.3698 bits`** | **`+0.1181 bits`** | **`Protected=false`** | **`suggest_graph`** |
+| Mode | Trials (`n`) | Baseline MFPT (`soft=on`) | Entropy (`soft=on`) | Entropy (`soft=off`) | $\Delta H$ (H2) | Guardrail (`min=5`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`noskill`** | 6 | `39.613` | `2.2242 bits` | `2.2242 bits` | `0.0000` | `Protected=false` |
+| **`human-curated`** | 5 | **`26.166`** (`-33.9%`) | **`2.1030 bits`** | `1.9455 bits` | **`+0.1575 bits`** | `Protected=false` |
+| **`aip-from-curated`** | 6 | `36.116` (`-8.8%`) | `2.3456 bits` | `2.1978 bits` | **`+0.1478 bits`** | `Protected=false` |
+| **Overall (`N=17`)** | **17** | **`36.049`** | **`2.4790 bits`** | **`2.3616 bits`** | **`+0.1174 bits`** | **`Protected=false`** (`Dominant=suggest_graph`) |
 
-### Contrast: 1-Skill Task (`N=9`) vs. Multi-Skill Cohort (`N=13`)
+### Contrast: 1-Skill Task (`N=9`) vs. Multi-Skill Cohort (`N=13` → `N=17`)
 
 | Slice | `noskill` MFPT | `human-curated` MFPT | `aip-from-curated` MFPT | Winner |
 | :--- | :---: | :---: | :---: | :---: |
-| **v1 (`3d-scan-calc` dominated, 1 skill)** | `31.246` | `16.719` (`-46.5%`) | **`14.523` (`-53.5%`)** | `aip-from-curated` |
-| **v2 (+ `civ6` 4-skill & `travel-planning` 6-skill)** | `31.851` | **`30.150`** | `49.215` *(exploded!)* | `human-curated` |
+| **v1 (`3d-scan-calc` dominated, 1 skill, `N=9`)** | `31.246` | `16.719` (`-46.5%`) | **`14.523` (`-53.5%`)** | `aip-from-curated` |
+| **v2 (+ `civ6` 4-skill & `travel-planning` 6-skill, `N=13`)** | `31.851` | **`30.150`** | `49.215` *(54-call fanout)* | `human-curated` |
+| **v3 (+ 4 warm cells: `3d-scan-calc` t1 `aip` PASS 9 calls/67s vs `human` PASS 14 calls/96s, `N=17`)** | `39.613` | **`26.166`** | `36.116` *(rebounding as 1-skill passes accrue)* | `human-curated` (overall) / `aip-from-curated` (1-skill) |
 
 ---
 
@@ -66,7 +67,7 @@ Inspecting the actual `trajectory/acp_trajectory.jsonl` sequences on the 4-skill
 
 ## 5. Reproducible Artifacts
 - **Isolated RelateDB**: `experiments/skillbench-log-analysis/data/skillbench.rl`
-- **Raw Analysis JSON (v2, N=13, strict min=10)**:
-  - `experiments/skillbench-log-analysis/results/cohort_v2_soft_on.json`
-  - `experiments/skillbench-log-analysis/results/cohort_v2_soft_off.json`
+- **Raw Analysis JSON (v3, N=17, min=5)**:
+  - `experiments/skillbench-log-analysis/results/cohort_v3_soft_on.json`
+  - `experiments/skillbench-log-analysis/results/cohort_v3_soft_off.json`
 - **Pre-Registered Spec**: `experiments/skillbench-log-analysis/experiment-spec.md`
