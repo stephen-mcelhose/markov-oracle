@@ -193,7 +193,7 @@ func (s *OpsSession) AnalyzeLogs(logBatchID, mode, pattern string, bucketMinutes
 
 	switch strings.ToLower(strings.TrimSpace(mode)) {
 	case "", "drain", "drain3":
-		clf, err := NewDrainLogClassifier(DefaultDrainConfig())
+		clf, err := NewDrainLogClassifier(DefaultGrainOptions())
 		if err != nil {
 			return s.recordErr("analyze_logs", nil, err)
 		}
