@@ -76,11 +76,15 @@ if [[ ! -d "${SKILLBENCH_DIR}" ]]; then
   exit 1
 fi
 
+CALLER_GCP_LOC="${GOOGLE_CLOUD_LOCATION:-}"
 if [[ -f "${ENV_FILE}" ]]; then
   set -a
   # shellcheck disable=SC1090
   source "${ENV_FILE}"
   set +a
+fi
+if [[ -n "${CALLER_GCP_LOC}" ]]; then
+  export GOOGLE_CLOUD_LOCATION="${CALLER_GCP_LOC}"
 fi
 
 # Extract corporate proxy CA certs (if present in host SSL_CERT_FILE) so fresh
