@@ -10,7 +10,9 @@ import (
 func TestOpsWorldSizeAndIntegrity(t *testing.T) {
 	w := BuildOpsWorld()
 	require.Equal(t, 150, len(w.Nodes), "ops KG must contain 150 nodes (20 services + 60 modules + 40 sigs + 30 runbooks)")
-	require.Len(t, w.Scenarios, 12)
+	require.Len(t, w.Scenarios, 14)
+	require.Len(t, w.ScenariosBySplit("train"), 8)
+	require.Len(t, w.ScenariosBySplit("heldout"), 6)
 	for _, sc := range w.Scenarios {
 		_, ok := w.Nodes[sc.RootModuleURN]
 		require.True(t, ok, "scenario %s root module %s must exist in KG", sc.ID, sc.RootModuleURN)
@@ -84,18 +86,27 @@ func TestOpsSession_SevenToolEndToEnd(t *testing.T) {
 			_, err = sess.GetTrace(traceID)
 			require.NoError(t, err)
 
-			// 4. analyze_trace
+			// 4. analyze_trace -> returns root_service_urn (NOT module_urn; must query KG)
 			trAnalysis, err := sess.AnalyzeTrace(traceID)
 			require.NoError(t, err)
-			rootMod := trAnalysis["root_module_urn"].(string)
-			require.Equal(t, sc.RootModuleURN, rootMod)
+			rootSvcURN := trAnalysis["root_service_urn"].(string)
+			require.Equal(t, "urn:ops:service:"+sc.RootService, rootSvcURN)
 
-			// 4b. traverse_ops_graph
-			_, err = sess.TraverseOpsGraph(sc.ErrorSignature, 2)
+			// 4b. traverse_ops_graph -> discover owning module + safe config value from KG
+			kgRes, err := sess.TraverseOpsGraph(rootSvcURN, 2)
 			require.NoError(t, err)
+			var rootMod, safeVal string
+			for _, n := range kgRes["nodes"].([]GraphNode) {
+				if n.URN == sc.RootModuleURN {
+					rootMod = n.URN
+					safeVal = n.Props["safe_value"]
+				}
+			}
+			require.Equal(t, sc.RootModuleURN, rootMod)
+			require.Equal(t, sc.ExpectedValue, safeVal)
 
 			// 5. change_code_artifact
-			diffRes, err := sess.ChangeCodeArtifact(rootMod, sc.ExpectedKey, sc.ExpectedValue)
+			diffRes, err := sess.ChangeCodeArtifact(rootMod, sc.ExpectedKey, safeVal)
 			require.NoError(t, err)
 			diffID := diffRes["diff_id"].(string)
 

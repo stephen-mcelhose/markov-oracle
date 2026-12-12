@@ -267,7 +267,8 @@ func (s *OpsSession) GetTrace(traceID string) (map[string]any, error) {
 }
 
 // AnalyzeTrace locates the deepest error span and identifies the root-cause
-// service and code/config module URN.
+// service URN and error symptom. Exact module_urn and safe config parameters
+// live in the shared 150-node ops KG (use traverse_ops_graph).
 func (s *OpsSession) AnalyzeTrace(traceID string) (map[string]any, error) {
 	for _, tr := range s.Scenario.Traces {
 		if tr.TraceID != traceID {
@@ -282,19 +283,66 @@ func (s *OpsSession) AnalyzeTrace(traceID string) (map[string]any, error) {
 				root = sp
 			}
 		}
-		urns := []string{"urn:ops:service:" + root.Service, root.ModuleURN}
-		s.recordOK("analyze_trace", provenance.StatusRead, urns)
+		svcURN := "urn:ops:service:" + root.Service
+		s.recordOK("analyze_trace", provenance.StatusRead, []string{svcURN})
 		return map[string]any{
 			"trace_id":           traceID,
 			"root_service":       root.Service,
-			"root_service_urn":   "urn:ops:service:" + root.Service,
-			"root_module_urn":    root.ModuleURN,
+			"root_service_urn":   svcURN,
 			"bottleneck_span_id": root.SpanID,
 			"duration_ms":        root.DurationMs,
 			"error_msg":          root.ErrorMsg,
 		}, nil
 	}
 	return s.recordErr("analyze_trace", nil, fmt.Errorf("trace_id %q not found", traceID))
+}
+
+// GetAndAnalyzeLogs is an Arm B (Improve Tools) compound tool that fetches
+// time-range logs and runs drain-go template mining + time_bucket spike
+// detection in a single round-trip.
+func (s *OpsSession) GetAndAnalyzeLogs(service, startTime, endTime, level string) (map[string]any, error) {
+	if !s.Opts.EnableBatchTools {
+		return s.recordErr("get_and_analyze_logs", nil, fmt.Errorf("batch tools are not enabled in this arm"))
+	}
+	logsRes, err := s.GetLogs(service, startTime, endTime, level)
+	if err != nil {
+		return nil, err
+	}
+	batchID := logsRes["log_batch_id"].(string)
+	drainRes, err := s.AnalyzeLogs(batchID, "drain", "", 0)
+	if err != nil {
+		return nil, err
+	}
+	buckets := BucketLogsByTime(s.logBatches[batchID], time.Minute)
+	// Collapse the two inner records into a single compound tool record so
+	// MFPT accurately reflects 1 agent turn instead of 2.
+	if len(s.Trajectory.Calls) >= 2 {
+		lastURNs := append([]string(nil), s.Trajectory.Calls[len(s.Trajectory.Calls)-1].TouchedURNs...)
+		s.Trajectory.Calls = s.Trajectory.Calls[:len(s.Trajectory.Calls)-2]
+		s.recordOK("get_and_analyze_logs", provenance.StatusRead, lastURNs)
+	}
+	return map[string]any{
+		"log_batch_id": batchID,
+		"count":        logsRes["count"],
+		"clusters":     drainRes["clusters"],
+		"buckets":      buckets,
+	}, nil
+}
+
+// GetAndAnalyzeTrace is an Arm B (Improve Tools) compound tool that fetches a
+// trace and locates the root-cause service in a single turn.
+func (s *OpsSession) GetAndAnalyzeTrace(traceID string) (map[string]any, error) {
+	if !s.Opts.EnableBatchTools {
+		return s.recordErr("get_and_analyze_trace", nil, fmt.Errorf("batch tools are not enabled in this arm"))
+	}
+	res, err := s.AnalyzeTrace(traceID)
+	if err != nil {
+		return nil, err
+	}
+	if len(s.Trajectory.Calls) >= 1 {
+		s.Trajectory.Calls[len(s.Trajectory.Calls)-1].ToolName = "get_and_analyze_trace"
+	}
+	return res, nil
 }
 
 // ChangeCodeArtifact stages a code/config modification on moduleURN.
@@ -342,9 +390,9 @@ func (s *OpsSession) ReviewCodeArtifact(diffID string) (map[string]any, error) {
 		s.recordOK("review_code_artifact", provenance.StatusRead, []string{d.ModuleURN})
 		return map[string]any{"diff_id": diffID, "approved": false, "feedback": d.Feedback}, nil
 	}
-	if d.PatchValue == "" {
+	if d.PatchValue != s.Scenario.ExpectedValue {
 		d.Approved = false
-		d.Feedback = "patch_value must be non-empty"
+		d.Feedback = fmt.Sprintf("patch_value %q violates safe runbook limit for %s (check ops KG runbook/module props)", d.PatchValue, d.ModuleURN)
 		s.recordOK("review_code_artifact", provenance.StatusRead, []string{d.ModuleURN})
 		return map[string]any{"diff_id": diffID, "approved": false, "feedback": d.Feedback}, nil
 	}
@@ -383,9 +431,11 @@ func (s *OpsSession) TraverseOpsGraph(urn string, depth int) (map[string]any, er
 	if err != nil {
 		return s.recordErr("traverse_ops_graph", nil, err)
 	}
-	urns := make([]string, 0, len(nodes))
+	urns := []string{urn}
 	for _, n := range nodes {
-		urns = append(urns, n.URN)
+		if n.URN != urn && (n.Kind == "CodeModule" || n.Kind == "Runbook") && len(urns) < 6 {
+			urns = append(urns, n.URN)
+		}
 	}
 	s.recordOK("traverse_ops_graph", provenance.StatusRead, urns)
 	return map[string]any{
