@@ -291,6 +291,7 @@ func runSingleTheorem(
 			stashedNames = append(stashedNames, s.req.Name)
 		}
 	}
+	stashedThisTheorem := false
 
 	for turn := 0; turn < cfg.MaxTurns; turn++ {
 		turnCtx, cancelTurn := context.WithTimeout(thCtx, cfg.TurnTimeout)
@@ -321,9 +322,16 @@ func runSingleTheorem(
 		done := false
 		for _, fc := range fnCalls {
 			res.ToolCalls++
+			beforeStashLen := 0
+			if stashed != nil {
+				beforeStashLen = len(*stashed)
+			}
 			callResp, status, touched, improved := executeLeanToolCall(
 				thCtx, tb, th, baseline, isAdaptive, stashed, stashedNames, &res, fc.Name, fc.Args,
 			)
+			if stashed != nil && len(*stashed) > beforeStashLen {
+				stashedThisTheorem = true
+			}
 			traj.Calls = append(traj.Calls, provenance.ToolCallRecord{
 				ToolName:    fc.Name,
 				Status:      provenance.CallStatus(status),
@@ -340,7 +348,10 @@ func runSingleTheorem(
 			}
 		}
 		contents = append(contents, &genai.Content{Role: "user", Parts: fnResps})
-		if done && (!isAdaptive || th.Split == "heldout" || (stashed != nil && len(*stashed) >= 2)) {
+		// Per-Train-theorem stash budget (Iteration 3): allow up to 1 stashed
+		// lemma per Train theorem (max 4 total) before early-exiting on a verified
+		// compression, so C1/C2 do not starve R1/R2.
+		if done && (!isAdaptive || th.Split == "heldout" || (stashed != nil && len(*stashed) >= 4) || stashedThisTheorem) {
 			break
 		}
 	}
