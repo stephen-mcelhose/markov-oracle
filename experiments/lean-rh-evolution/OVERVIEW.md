@@ -64,5 +64,6 @@ Instead of prompting an LLM to prove theorems one by one in stateless isolation,
 - **System Architecture:** [`docs/architecture.md`](docs/architecture.md) (4-layer data, execution, control, and observability diagram)
 - **Evaluation & Benchmarks:** [`docs/evals.md`](docs/evals.md) (Stratified `core` vs `mathlib` suites, metrics, and longitudinal tables)
 - **Guided Hypothesis Tree:** [`docs/hypothesis-tree.md`](docs/hypothesis-tree.md) (Arbor HTR node ledger & branching lifecycle)
+- **Project Glossary:** [`docs/glossary.md`](docs/glossary.md) (Domain hierarchy & lexicographically sorted leaf terms)
 - **Longitudinal Findings:** [`findings.md`](findings.md) (Verbatim results & lessons learned)
 - **Agent Governance Contract:** [`AGENTS.md`](AGENTS.md) (Mandatory experiment execution rules)
