@@ -8,6 +8,7 @@
 ## 1. Formal Verification & Lean 4 Mechanics
 
 * **Axiom Completeness:** The requirement that a candidate proof only relies on Lean 4 standard axioms ($\{\text{propext}, \text{Quot.sound}, \text{Classical.choice}\}$). A proof importing `sorryAx` is strictly unverified.
+* **Compression Ratio (Validity Contract):** The percentage reduction in kernel proof-term complexity: $\frac{\text{Expr.size}_{\text{base}} - \text{Expr.size}_{\text{best}}}{\text{Expr.size}_{\text{base}}}$. Evaluates to strictly `0.0%` unless all four gates pass simultaneously: (1) `has_sorry = false`, (2) `standard_axioms_only = true`, (3) exact type signature match, and (4) recursive `Expr.size` extracted directly from compiled kernel `.thmInfo`.
 * **Elaborator:** The Lean 4 compiler phase that translates high-level human-readable syntax and tactic scripts (`by simp`, `linarith`) into fully typed, explicit kernel lambda terms (`Expr`).
 * **`Expr.size`:** The recursive structural node count of the elaborated Lean 4 kernel syntax tree (`.app`, `.lam`, `.forallE`, `.letE`, `.mdata`, `.proj`). This serves as the objective ground-truth metric for proof description length, independent of surface line count.
 * **Kernel Oracle:** A deterministic, sandboxed execution environment (Docker `--network none --read-only`) that invokes the official Lean 4 kernel compiler (`lean`) to validate candidate proofs, returning exact boolean verification status, axiom dependencies, and `Expr.size`.

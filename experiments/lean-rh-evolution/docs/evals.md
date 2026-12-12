@@ -49,7 +49,17 @@ Designed to test competing sub-theory selection against heavy generic decision t
 
 1. **Kernel `Expr.size` Compression:**
    $$\text{Compression Ratio} = \frac{\text{Expr.size}_{\text{baseline}} - \text{Expr.size}_{\text{best}}}{\text{Expr.size}_{\text{baseline}}}$$
-   Measures genuine Minimum Description Length reduction of the compiled kernel proof object (`0 sorry`, `{propext, Quot.sound, Classical.choice}`).
+   Measures genuine Minimum Description Length reduction of the compiled kernel proof object.
+
+### 3.1 Ground-Truth Validity Contract for Compression Metrics
+For a compression ratio (e.g. `85.5%`) to be recorded as valid, **all four conditions must simultaneously pass** inside the isolated Docker kernel oracle:
+1. **Zero `sorry` Allowed (`has_sorry == false`):** The candidate proof contains no placeholder `sorry` or unproven assertions; Lean's kernel typechecker proves all sub-goals are closed.
+2. **Standard Axioms Only (`standard_axioms_only == true`):** The proof depends strictly on Lean 4 core foundational axioms (`propext`, `Classical.choice`, `Quot.sound`). Introducing custom axioms or synthetic assumptions is blocked.
+3. **Exact Type Signature Match:** The candidate proves the exact, unmodified theorem proposition, not an altered or simplified variant.
+4. **Deterministic Kernel Measurement (`Expr.size`):** AST complexity is extracted by querying the Lean kernel `Environment` for the compiled `.thmInfo` value and recursively counting every sub-expression (`App`, `Lam`, `Forall`, `Let`, `MData`, `Proj`). It is not a surface line-count or token estimate.
+
+*If any of these four conditions fail, `verified` evaluates to `false` and compression is recorded as strictly `0.0%`.*
+
 2. **Cross-Theorem Reuse Rate:** Percentage of Held-Out theorem trials whose kernel `UsedConstants` contain declarations synthesized and stashed during Train.
 3. **Full Mean First-Passage Time (`FullMFPT`):** Expected number of tool-call state transitions from `START` to absorbing verified `QED` under transition matrix $P$ ($N = (I - Q)^{-1}$).
 4. **Max Spoke Retention (`MaxRetention`):** The maximum self-loop escape probability across error states ($\max_s R(s)$). Values $\ge 0.85$ indicate tar pits; values $< 0.45$ indicate rapid self-correction.
