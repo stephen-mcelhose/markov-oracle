@@ -189,6 +189,114 @@ func CalibrationSuite() []BenchmarkTheorem {
 	}
 }
 
+// SuiteByName returns the named benchmark suite ("core" or "mathlib").
+func SuiteByName(name string) []BenchmarkTheorem {
+	if name == "mathlib" {
+		return MathlibSuite()
+	}
+	return CalibrationSuite()
+}
+
+// MathlibSuite returns the 6 Scale-2 Mathlib4 competing sub-theory theorems
+// (3 Train: M1, M2, M3; 3 Held-Out: M4, M5, M6) spanning Ordered Real Rings
+// and Absolute-Value/Norm bounds. Every baseline uses standard heavy Mathlib
+// decision tactics (linarith / nlinarith) that emit large kernel Expr.size terms.
+func MathlibSuite() []BenchmarkTheorem {
+	return []BenchmarkTheorem{
+		{
+			ID:          "M1",
+			Split:       "train",
+			Track:       "ordered_ring",
+			Tier:        "easy",
+			TheoremName: "m1_real_weighted_nonneg",
+			Signature:   "theorem m1_real_weighted_nonneg (a b c d : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) : 0 ≤ a + b + (c + d)",
+			BaselineCode: `import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.Linarith
+
+theorem m1_real_weighted_nonneg (a b c d : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) : 0 ≤ a + b + (c + d) := by
+  linarith`,
+			RelatedDAGURN: "urn:lean:decl:New.ColengthDvd.of_dvd",
+			Hint:          "Replace heavy linarith certificate with targeted Mathlib order lemmas (add_nonneg).",
+		},
+		{
+			ID:          "M2",
+			Split:       "train",
+			Track:       "ordered_ring",
+			Tier:        "medium",
+			TheoremName: "m2_real_scaled_sum_le",
+			Signature:   "theorem m2_real_scaled_sum_le (a b c d k : ℝ) (hk : 0 ≤ k) (h1 : a ≤ b) (h2 : c ≤ d) : k * (a + c) ≤ (d + b) * k",
+			BaselineCode: `import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.Linarith
+
+theorem m2_real_scaled_sum_le (a b c d k : ℝ) (hk : 0 ≤ k) (h1 : a ≤ b) (h2 : c ≤ d) : k * (a + c) ≤ (d + b) * k := by
+  nlinarith`,
+			RelatedDAGURN: "urn:lean:decl:New.isCuspKernel_typeKernel",
+			Hint:          "Replace nlinarith with targeted ordered-ring lemmas (add_le_add, add_comm, mul_le_mul_of_nonneg_left, mul_comm) and stash a reusable bridge lemma for M4.",
+		},
+		{
+			ID:          "M3",
+			Split:       "train",
+			Track:       "norm_abs",
+			Tier:        "medium",
+			TheoremName: "m3_abs_sum_three_le",
+			Signature:   "theorem m3_abs_sum_three_le (x y z : ℝ) : |x + y + z| ≤ |x| + |y| + |z|",
+			BaselineCode: `import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.Linarith
+
+theorem m3_abs_sum_three_le (x y z : ℝ) : |x + y + z| ≤ |x| + |y| + |z| := by
+  linarith [abs_add_le (x + y) z, abs_add_le x y]`,
+			RelatedDAGURN: "urn:lean:decl:toPoly_weylEval",
+			Hint:          "Eliminate linarith by chaining le_trans, abs_add_le, and add_le_add_right; consider stashing a reusable 3-term triangle inequality lemma for M5.",
+		},
+		{
+			ID:          "M4",
+			Split:       "heldout",
+			Track:       "ordered_ring",
+			Tier:        "hard",
+			TheoremName: "m4_real_amplitude_cutoff_le",
+			Signature:   "theorem m4_real_amplitude_cutoff_le (a b c d e f k : ℝ) (hk : 0 ≤ k) (h1 : a ≤ b) (h2 : c ≤ d) (h3 : e ≤ f) : k * (a + c + e) ≤ (f + (d + b)) * k",
+			BaselineCode: `import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.Linarith
+
+theorem m4_real_amplitude_cutoff_le (a b c d e f k : ℝ) (hk : 0 ≤ k) (h1 : a ≤ b) (h2 : c ≤ d) (h3 : e ≤ f) : k * (a + c + e) ≤ (f + (d + b)) * k := by
+  nlinarith`,
+			RelatedDAGURN: "urn:lean:decl:New.Filling.hasSum_amplitudeSum_of_cutoff",
+			Hint:          "Avoid nlinarith; compose targeted ordered-ring lemmas or stashed Train bridge lemmas.",
+		},
+		{
+			ID:          "M5",
+			Split:       "heldout",
+			Track:       "norm_abs",
+			Tier:        "hard",
+			TheoremName: "m5_abs_weighted_three_le",
+			Signature:   "theorem m5_abs_weighted_three_le (x y z c : ℝ) (hc : 0 ≤ c) : |c * (x + y + z)| ≤ c * (|x| + |y| + |z|)",
+			BaselineCode: `import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.Linarith
+
+theorem m5_abs_weighted_three_le (x y z c : ℝ) (hc : 0 ≤ c) : |c * (x + y + z)| ≤ c * (|x| + |y| + |z|) := by
+  rw [abs_mul, abs_of_nonneg hc]
+  nlinarith [abs_add_le (x + y) z, abs_add_le x y]`,
+			RelatedDAGURN: "urn:lean:decl:New.Space.mem_range_schrodingerCombination",
+			Hint:          "Avoid nlinarith; combine abs_mul, abs_of_nonneg, mul_le_mul_of_nonneg_left, and any stashed 3-term triangle lemma from Train.",
+		},
+		{
+			ID:          "M6",
+			Split:       "heldout",
+			Track:       "ordered_ring",
+			Tier:        "hard",
+			TheoremName: "m6_real_sq_sum_ge_two_mul",
+			Signature:   "theorem m6_real_sq_sum_ge_two_mul (x y : ℝ) : 2 * (x * y) ≤ x * x + y * y",
+			BaselineCode: `import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.Linarith
+
+theorem m6_real_sq_sum_ge_two_mul (x y : ℝ) : 2 * (x * y) ≤ x * x + y * y := by
+  nlinarith [sq_nonneg (x - y)]`,
+			RelatedDAGURN: "urn:lean:decl:New.ColengthDvd.trans",
+			Hint:          "Replace nlinarith with a direct algebraic proof from mul_self_nonneg (x - y) or two_mul_le_add_sq.",
+		},
+	}
+}
+
 // BootstrapCI computes the sample mean and percentile 95% bootstrap confidence
 // interval [lo, hi] using a deterministic PRNG seed.
 func BootstrapCI(samples []float64, iters int, seed int64) (mean, lo, hi float64) {

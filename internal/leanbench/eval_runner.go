@@ -14,6 +14,7 @@ import (
 
 // EvalConfig controls a Phase 3 multi-epoch Adaptive vs. Vanilla experiment.
 type EvalConfig struct {
+	Suite          string // "core" (default) or "mathlib"
 	Model          string
 	Location       string
 	Project        string
@@ -104,7 +105,7 @@ func RunCalibrationEval(
 		cfg.TheoremTimeout = 120 * time.Second
 	}
 
-	suite := CalibrationSuite()
+	suite := SuiteByName(cfg.Suite)
 
 	// Step 1: Kernel-verify every baseline proof BEFORE making any LLM calls.
 	baselines := make(map[string]ProofCheckResult, len(suite))
@@ -447,11 +448,13 @@ func executeLeanToolCall(
 		if !isAdaptive || stashed == nil {
 			return map[string]any{"error": "lean_stash_lemma not enabled in vanilla arm"}, "error", nil, false
 		}
+		baseImports := extractImportBlock(th.BaselineCode)
+		rawCode := str("code")
 		req := StashLemmaRequest{
 			Name:         str("name"),
 			Signature:    str("signature"),
 			UsageExample: str("usage_example"),
-			Code:         prependStashedCode(*stashed, str("code")),
+			Code:         baseImports + prependStashedCode(*stashed, rawCode),
 			ProvesURN:    th.RelatedDAGURN,
 		}
 		stRes, err := tb.StashLemma(ctx, req)
@@ -459,7 +462,7 @@ func executeLeanToolCall(
 			return map[string]any{"stashed": false, "error": err.Error(), "diagnostics": stRes.CheckResult.Diagnostics}, "error", nil, false
 		}
 		// Keep raw lemma code (without duplicated preamble) for subsequent preambles.
-		req.Code = str("code")
+		req.Code = rawCode
 		already := false
 		for _, e := range *stashed {
 			if e.req.Name == req.Name {
@@ -482,9 +485,10 @@ func executeLeanToolCall(
 		if cand == "" {
 			cand = str("code")
 		}
-		fullCode := cand
+		baseImports := extractImportBlock(th.BaselineCode)
+		fullCode := baseImports + cand
 		if isAdaptive && stashed != nil {
-			fullCode = prependStashedCode(*stashed, cand)
+			fullCode = baseImports + prependStashedCode(*stashed, cand)
 		}
 		check, err := tb.CheckProof(ctx, ProofCheckRequest{
 			TheoremName:   th.TheoremName,
@@ -738,4 +742,19 @@ func truncateStr(s string, maxLen int) string {
 		return s
 	}
 	return s[:maxLen] + "..."
+}
+
+func extractImportBlock(src string) string {
+	var b strings.Builder
+	for _, line := range strings.Split(src, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "import ") {
+			b.WriteString(trimmed)
+			b.WriteString("\n")
+		}
+	}
+	if b.Len() > 0 {
+		b.WriteString("\n")
+	}
+	return b.String()
 }

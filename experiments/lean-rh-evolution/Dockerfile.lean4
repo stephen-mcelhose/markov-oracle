@@ -42,10 +42,12 @@ RUN curl https://elan.lean-lang.org/elan-init.sh -sSf \
 RUN printf '%s\n' "${LEAN_TOOLCHAIN}" > lean-toolchain \
     && if [ "${WITH_MATHLIB}" = "true" ]; then \
          printf 'name = "OracleWorkspace"\n\n[[require]]\nname = "mathlib"\ngit = "https://github.com/leanprover-community/mathlib4"\nrev = "%s"\n' "${MATHLIB_REV}" > lakefile.toml \
-         && lake update mathlib \
-         && lake exe cache get; \
+         && (lake update mathlib || lake exe cache get || lake exe cache get) \
+         && rm -rf /home/lean/.cache/mathlib \
+         && lake env printenv LEAN_PATH > /workspace/oracle/.lean_path; \
        else \
-         printf 'name = "OracleWorkspace"\n' > lakefile.toml; \
+         printf 'name = "OracleWorkspace"\n' > lakefile.toml \
+         && : > /workspace/oracle/.lean_path; \
        fi
 
 ENTRYPOINT []

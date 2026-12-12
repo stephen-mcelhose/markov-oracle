@@ -337,16 +337,55 @@ func runDAGHotspots(args []string) error {
 
 func dispatchEval(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("eval subcommand required: dry-run | run")
+		return fmt.Errorf("eval subcommand required: dry-run | check-baselines | run")
 	}
 	switch args[0] {
 	case "dry-run":
 		return runEvalDryRun(ctx, args[1:])
+	case "check-baselines":
+		return runEvalCheckBaselines(ctx, args[1:])
 	case "run":
 		return runEvalRun(ctx, args[1:])
 	default:
 		return fmt.Errorf("unknown eval subcommand %q", args[0])
 	}
+}
+
+func runEvalCheckBaselines(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("leanbench eval check-baselines", flag.ContinueOnError)
+	suiteName := fs.String("suite", "core", "benchmark suite name: core | mathlib")
+	image := fs.String("image", leandocker.DefaultImage, "Docker Lean 4 oracle image")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image})
+	if err != nil {
+		return err
+	}
+	if err := oracle.Preflight(ctx); err != nil {
+		return err
+	}
+	suite := leanbench.SuiteByName(*suiteName)
+	results := make(map[string]leanbench.ProofCheckResult, len(suite))
+	for _, th := range suite {
+		res, err := oracle.CheckProof(ctx, leanbench.ProofCheckRequest{
+			TheoremName:   th.TheoremName,
+			CandidateCode: th.BaselineCode,
+			Timeout:       120 * time.Second,
+		})
+		if err != nil {
+			return fmt.Errorf("baseline %s: %w", th.ID, err)
+		}
+		if !res.Verified || res.ExprSize <= 0 {
+			return fmt.Errorf("baseline %s (%s) failed verification: %s", th.ID, th.TheoremName, res.Diagnostics)
+		}
+		results[th.ID] = res
+	}
+	return printJSON(map[string]any{
+		"suite":     *suiteName,
+		"image":     *image,
+		"baselines": results,
+	})
 }
 
 func runEvalDryRun(ctx context.Context, args []string) error {
@@ -417,6 +456,7 @@ func runEvalRun(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("leanbench eval run", flag.ContinueOnError)
 	dbPath := fs.String("db", defaultDBPath, "isolated RelateDB path")
 	image := fs.String("image", leandocker.DefaultImage, "Docker Lean 4 oracle image")
+	suiteName := fs.String("suite", "core", "benchmark suite name: core | mathlib")
 	model := fs.String("model", "gemini-3.7-flash", "Vertex AI Gemini model ID")
 	location := fs.String("location", "global", "Vertex AI location (global required for Gemini 3.x)")
 	envFile := fs.String("env-file", "", "optional path to .env file (never printed)")
@@ -462,6 +502,7 @@ func runEvalRun(ctx context.Context, args []string) error {
 	}
 
 	report, err := leanbench.RunCalibrationEval(ctx, leanbench.EvalConfig{
+		Suite:          *suiteName,
 		Model:          *model,
 		Location:       *location,
 		Project:        project,

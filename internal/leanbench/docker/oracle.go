@@ -287,7 +287,11 @@ func (o *Oracle) BuildDockerRunArgs(scratchDir string) []string {
 	if o.corpusDir != "" {
 		args = append(args, "-v", o.corpusDir+":/corpus:ro")
 	}
-	args = append(args, o.image, "lean", "/scratch/Check.lean")
+	args = append(args,
+		o.image,
+		"sh", "-c",
+		`if [ -s /workspace/oracle/.lean_path ]; then export LEAN_PATH="$(cat /workspace/oracle/.lean_path)"; fi; exec lean /scratch/Check.lean`,
+	)
 	return args
 }
 

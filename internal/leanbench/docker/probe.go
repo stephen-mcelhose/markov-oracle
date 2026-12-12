@@ -8,16 +8,41 @@ import (
 // BuildCheckScratchFile creates a self-contained Lean 4 scratch file combining
 // the candidate proof with an embedded Lean 4 metaprogram that extracts exact
 // kernel axioms, Expr.size, and used constants as JSON between exact markers.
+// Any `import ...` lines inside candidateCode (e.g., when stashed lemmas are
+// prepended before a Mathlib candidate) are hoisted and deduplicated at the top
+// of the file so Lean 4 always sees a valid import header.
 func BuildCheckScratchFile(moduleImport, theoremName, candidateCode string) string {
+	seenImports := map[string]bool{"Lean": true}
+	var imports []string
+	addImport := func(mod string) {
+		m := strings.TrimSpace(mod)
+		if m == "" || seenImports[m] {
+			return
+		}
+		seenImports[m] = true
+		imports = append(imports, m)
+	}
+	addImport(moduleImport)
+
+	var bodyLines []string
+	for _, line := range strings.Split(candidateCode, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "import ") {
+			addImport(strings.TrimPrefix(trimmed, "import "))
+			continue
+		}
+		bodyLines = append(bodyLines, line)
+	}
+
 	var b strings.Builder
 	b.WriteString("import Lean\n")
-	if mod := strings.TrimSpace(moduleImport); mod != "" {
+	for _, mod := range imports {
 		b.WriteString("import ")
 		b.WriteString(mod)
 		b.WriteString("\n")
 	}
 	b.WriteString("\n")
-	b.WriteString(candidateCode)
+	b.WriteString(strings.TrimSpace(strings.Join(bodyLines, "\n")))
 	b.WriteString("\n\n")
 	b.WriteString(fmt.Sprintf(`section __MarkovOracleProbe
 open Lean
