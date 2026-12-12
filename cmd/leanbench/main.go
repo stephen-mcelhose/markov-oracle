@@ -343,7 +343,7 @@ func dispatchEval(ctx context.Context, args []string) error {
 	case "dry-run":
 		return runEvalDryRun(ctx, args[1:])
 	case "run":
-		return fmt.Errorf("eval run is gated behind Gate 2 approval (Phase 3); run `leanbench eval dry-run` first")
+		return runEvalRun(ctx, args[1:])
 	default:
 		return fmt.Errorf("unknown eval subcommand %q", args[0])
 	}
@@ -410,6 +410,92 @@ func runEvalDryRun(ctx context.Context, args []string) error {
 		"pre_mvp_weights":           preMVP.Weights,
 		"post_mvp_weights":          postMVP.Weights,
 		"llm_calls_made":            0,
+	})
+}
+
+func runEvalRun(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("leanbench eval run", flag.ContinueOnError)
+	dbPath := fs.String("db", defaultDBPath, "isolated RelateDB path")
+	image := fs.String("image", leandocker.DefaultImage, "Docker Lean 4 oracle image")
+	model := fs.String("model", "gemini-3.7-flash", "Vertex AI Gemini model ID")
+	location := fs.String("location", "global", "Vertex AI location (global required for Gemini 3.x)")
+	envFile := fs.String("env-file", "", "optional path to .env file (never printed)")
+	epochs := fs.Int("epochs", 5, "number of evolutionary epochs")
+	maxTurns := fs.Int("max-turns", 8, "max tool-calling turns per theorem")
+	outPath := fs.String("out", "experiments/lean-rh-evolution/results/phase3_run.json", "output JSON artifact path")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+
+	_ = dotenv.Load()
+	project := strings.TrimSpace(os.Getenv("GOOGLE_CLOUD_PROJECT"))
+	if project == "" && *envFile != "" {
+		if raw, err := os.ReadFile(*envFile); err == nil {
+			for _, line := range strings.Split(string(raw), "\n") {
+				if k, v, ok := strings.Cut(strings.TrimSpace(line), "="); ok && k == "GOOGLE_CLOUD_PROJECT" {
+					project = strings.Trim(strings.TrimSpace(v), `"'`)
+				}
+			}
+		}
+	}
+	if project == "" {
+		return fmt.Errorf("GOOGLE_CLOUD_PROJECT is required (set in env or --env-file)")
+	}
+
+	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image})
+	if err != nil {
+		return err
+	}
+	if err := oracle.Preflight(ctx); err != nil {
+		return err
+	}
+
+	store, err := leandagrelate.Open(*dbPath)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+
+	tb, err := leanbench.NewToolbelt(store, oracle, "")
+	if err != nil {
+		return err
+	}
+
+	report, err := leanbench.RunCalibrationEval(ctx, leanbench.EvalConfig{
+		Model:          *model,
+		Location:       *location,
+		Project:        project,
+		Epochs:         *epochs,
+		MaxTurns:       *maxTurns,
+		TurnTimeout:    45 * time.Second,
+		TheoremTimeout: 120 * time.Second,
+	}, tb)
+	if err != nil {
+		return err
+	}
+
+	if *outPath != "" {
+		if idx := strings.LastIndex(*outPath, "/"); idx > 0 {
+			_ = os.MkdirAll((*outPath)[:idx], 0o755)
+		}
+		raw, err := json.MarshalIndent(report, "", "  ")
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(*outPath, raw, 0o644); err != nil {
+			return err
+		}
+	}
+
+	return printJSON(map[string]any{
+		"out_path":        *outPath,
+		"model":           report.Model,
+		"location":        report.Location,
+		"epochs":          report.Epochs,
+		"stashed_lemmas":  len(report.StashedLemmas),
+		"initial_weights": report.InitialWeights,
+		"final_weights":   report.FinalWeights,
+		"summaries":       report.Summaries,
 	})
 }
 
