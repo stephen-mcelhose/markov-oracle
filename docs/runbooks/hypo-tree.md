@@ -257,6 +257,46 @@ go run ./cmd/hypo-tree exp backpropagate \
 
 ---
 
+### Step 8: Export Interactive D3 Force-Directed Graph or Vector Diagram (`export-graph`)
+**Why:** Renders the mathematical overlay topology showing how discovered bridge lemmas attach to target theorems.
+
+```bash
+# 1. Interactive D3.js Force-Directed HTML (standalone in browser):
+go run ./cmd/hypo-tree exp export-graph \
+  experiments/lean-rh-evolution/results/scale3_rh_run.json \
+  --format html \
+  --out /tmp/scale3_overlay.html && open /tmp/scale3_overlay.html
+
+# 2. Markdown Mermaid Flowchart (for PR descriptions & docs):
+go run ./cmd/hypo-tree exp export-graph \
+  experiments/lean-rh-evolution/results/scale3_rh_run.json \
+  --format mermaid
+
+# 3. Graphviz DOT Digraph (for vector SVG rendering):
+go run ./cmd/hypo-tree exp export-graph \
+  experiments/lean-rh-evolution/results/scale3_rh_run.json \
+  --format dot
+
+# 4. Standard D3 Force JSON {nodes, links} (for custom web UIs):
+go run ./cmd/hypo-tree exp export-graph \
+  experiments/lean-rh-evolution/results/scale3_rh_run.json \
+  --format d3-json
+```
+
+**Expected output:**
+```json
+{
+  "bytes_total": 12749,
+  "format": "html",
+  "out_path": "/tmp/scale3_overlay.html",
+  "status": "exported"
+}
+```
+
+**What this means:** Open `/tmp/scale3_overlay.html` in your browser to interactively drag nodes, zoom, pan, and hover over Lean signatures and reuse statistics.
+
+---
+
 ## Troubleshooting
 
 | Symptom / Error Signal | Cause | Recovery Command |
