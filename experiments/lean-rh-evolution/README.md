@@ -87,7 +87,11 @@
 
 | File | Purpose |
 | :--- | :--- |
-| **`META-HYPOTHESIS.md`** | Theoretical grounding: *"Finding the Closest Math"*, MDL corpus compression, Markov hitting times, 3-scale empirical ladder, and verified literature citations (Gödel, Rissanen, Lovász, DreamCoder, Stitch, REFACTOR, LEGO-Prover). |
+| **`OVERVIEW.md`** | Executive landing page: Core problem (AI proof sprawl), 3-step loop, and empirical scorecard. |
+| **`docs/hypothesis.md`** | Theoretical grounding: *"Finding the Closest Math"*, MDL corpus compression, Markov hitting times, 3-scale empirical ladder, and verified literature citations. |
+| **`docs/architecture.md`** | End-to-end 4-layer system architecture (Data, Oracle, Agent, Observability). |
+| **`docs/evals.md`** | Formal evaluation methodology, stratified benchmark suites, and longitudinal results. |
+| **`docs/hypothesis-tree.md`** | Guided Hypothesis Tree (Arbor HTR) node ledger and branching lifecycle. |
 | **`AGENTS.md`** | Execution & governance contract: Mandatory pre-registration, single-knob cadence, fail-closed Docker oracle, secrets hygiene, and verbatim lessons learned. |
 | **`findings.md`** | Longitudinal findings: Verbatim metric comparison tables (Iterations 1–3 + Scale 2 Mathlib), 95% bootstrap CIs, stashed lemma proofs, and structured lessons learned. |
 | **`experiment-spec.md`** | Pre-registered specification for Scale 1 Iteration 1 (`mandatory_first`). |
