@@ -1,0 +1,61 @@
+{
+  "suite_name": "cluster_003",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "C3_T1",
+      "split": "train",
+      "track": "Lib.GaloisRep.BaseChange",
+      "tier": "medium",
+      "name": "New.Period.exists_isHodgeFrame",
+      "signature": "lemma exists_isHodgeFrame (Γ : Type*) [Group Γ] [OverGp Γ p] {F : Filter Γ} (hF : nearOne Γ ≤ F) {U : Matrix ι ι BdR} {N : Γ → Matrix ι ι A} (hU : IsUnit U) (hU_inv : ∀ᶠ g : Γ in F, (N g).map ((↑) : A → BdR) * U.map (fun x : BdR ↦ toGp g • x) = U) : ∃ (Y : SpecialLinearGroup ι (PadicAlgCl p)) (W : Matrix ι ι BdRPlus) (k : ι → ℤ), IsHodgeFrame F N U Y W k",
+      "baseline_code": "-- Baseline New.Period.exists_isHodgeFrame\nlemma exists_isHodgeFrame (Γ : Type*) [Group Γ] [OverGp Γ p] {F : Filter Γ} (hF : nearOne Γ ≤ F) {U : Matrix ι ι BdR} {N : Γ → Matrix ι ι A} (hU : IsUnit U) (hU_inv : ∀ᶠ g : Γ in F, (N g).map ((↑) : A → BdR) * U.map (fun x : BdR ↦ toGp g • x) = U) : ∃ (Y : SpecialLinearGroup ι (PadicAlgCl p)) (W : Matrix ι ι BdRPlus) (k : ι → ℤ), IsHodgeFrame F N U Y W k := by\n  sorry\n"
+    },
+    {
+      "id": "C3_T2",
+      "split": "train",
+      "track": "Lib.GaloisRep.BaseChange",
+      "tier": "hard",
+      "name": "New.Selmer.isFiniteTypeAt_and_hasJumpsAt_of_conjPlace",
+      "signature": "theorem isFiniteTypeAt_and_hasJumpsAt_of_conjPlace {R : GalRep ℓ D.E m} {k : ℕ} {A : ClosurePlace} (h_dual : IsConjSelfDual k R) (h_fin : IsFiniteTypeAt R (conjPlace A)) : IsFiniteTypeAt R A ∧ (∀ κ : Weight D.E, HasJumpsAt R (conjPlace A) (jumps κ k) → HasJumpsAt R A (jumps κ k)) ∧ ∀ s ∈ inertiaGroup Gal(Ω/D.E) (conjPlace A), ∀ Q : (PadicAlgCl ℓ)[X], PolyKillsAt R (conjPlace A) s Q → PolyKillsAt R A (conjGal s⁻¹) Q",
+      "baseline_code": "-- Baseline New.Selmer.isFiniteTypeAt_and_hasJumpsAt_of_conjPlace\ntheorem isFiniteTypeAt_and_hasJumpsAt_of_conjPlace {R : GalRep ℓ D.E m} {k : ℕ} {A : ClosurePlace} (h_dual : IsConjSelfDual k R) (h_fin : IsFiniteTypeAt R (conjPlace A)) : IsFiniteTypeAt R A ∧ (∀ κ : Weight D.E, HasJumpsAt R (conjPlace A) (jumps κ k) → HasJumpsAt R A (jumps κ k)) ∧ ∀ s ∈ inertiaGroup Gal(Ω/D.E) (conjPlace A), ∀ Q : (PadicAlgCl ℓ)[X], PolyKillsAt R (conjPlace A) s Q → PolyKillsAt R A (conjGal s⁻¹) Q := by\n  sorry\n"
+    },
+    {
+      "id": "C3_T3",
+      "split": "train",
+      "track": "Lib.GaloisRep.BaseChange",
+      "tier": "medium",
+      "name": "New.exists_isWeakBaseChange_of_matching",
+      "signature": "lemma exists_isWeakBaseChange_of_matching {μ : (𝔸f E)ˣ →* ℂˣ} [hμ : IsStep (E",
+      "baseline_code": "-- Baseline New.exists_isWeakBaseChange_of_matching\nlemma exists_isWeakBaseChange_of_matching {μ : (𝔸f E)ˣ →* ℂˣ} [hμ : IsStep (E := by\n  sorry\n"
+    },
+    {
+      "id": "C3_H1",
+      "split": "heldout",
+      "track": "Lib.GaloisRep.BaseChange",
+      "tier": "hard",
+      "name": "New.exists_eigenvector_of_isTransferLevel",
+      "signature": "private lemma exists_eigenvector_of_isTransferLevel [hμ : IsStep (E",
+      "baseline_code": "-- Baseline New.exists_eigenvector_of_isTransferLevel\nprivate lemma exists_eigenvector_of_isTransferLevel [hμ : IsStep (E := by\n  sorry\n"
+    },
+    {
+      "id": "C3_H2",
+      "split": "heldout",
+      "track": "Lib.GaloisRep.BaseChange",
+      "tier": "hard",
+      "name": "New.HasParahoricType.hasProductLabel",
+      "signature": "lemma HasParahoricType.hasProductLabel {f : Gf E n → M → ℂ} {hw : w.IsSplit} {e : ρ ↪ n} {y : V} {b : n → Fin (s + 1)} {c : (ResField w)[X]} {ψ : MulChar (ResField w) ℂ} {χ : Fin s → MulChar (ResField w) ℂ} (L : V →ₗ[ℂ] Gf E n → M → ℂ) (hL : Injective L) (h_idem : σ.asAlgebraHom (labelIdem ρ c) y ≠ 0) (h_type : HasParahoricType f hw e b ψ χ fun x : GL ρ (ResField w) ↦ L (σ x y)) (hχ : Injective χ) : let T : MulChar (AlgebraicClosure (ResField w)) ℂ",
+      "baseline_code": "-- Baseline New.HasParahoricType.hasProductLabel\nlemma HasParahoricType.hasProductLabel {f : Gf E n → M → ℂ} {hw : w.IsSplit} {e : ρ ↪ n} {y : V} {b : n → Fin (s + 1)} {c : (ResField w)[X]} {ψ : MulChar (ResField w) ℂ} {χ : Fin s → MulChar (ResField w) ℂ} (L : V →ₗ[ℂ] Gf E n → M → ℂ) (hL : Injective L) (h_idem : σ.asAlgebraHom (labelIdem ρ c) y ≠ 0) (h_type : HasParahoricType f hw e b ψ χ fun x : GL ρ (ResField w) ↦ L (σ x y)) (hχ : Injective χ) : let T : MulChar (AlgebraicClosure (ResField w)) ℂ := by\n  sorry\n"
+    },
+    {
+      "id": "C3_H3",
+      "split": "heldout",
+      "track": "Lib.GaloisRep.BaseChange",
+      "tier": "medium",
+      "name": "New.exists_isTameAtLevel_intAdeleMap",
+      "signature": "lemma exists_isTameAtLevel_intAdeleMap : ∃ C : ℕ, C ≠ 0 ∧ ∀ m : Ô E', intAdeleMap σ m = m → (∀ u : FinPlace E', (C : 𝓞 E') ∈ u.asIdeal → (∀ g : Gal(E'/E), g ∈ u.asIdeal.inertia Gal(E'/E)) → reduceAt u m = 0) → IsTameAtLevel (intAdeleMap σ) (finrank E E') m",
+      "baseline_code": "-- Baseline New.exists_isTameAtLevel_intAdeleMap\nlemma exists_isTameAtLevel_intAdeleMap : ∃ C : ℕ, C ≠ 0 ∧ ∀ m : Ô E', intAdeleMap σ m = m → (∀ u : FinPlace E', (C : 𝓞 E') ∈ u.asIdeal → (∀ g : Gal(E'/E), g ∈ u.asIdeal.inertia Gal(E'/E)) → reduceAt u m = 0) → IsTameAtLevel (intAdeleMap σ) (finrank E E') m := by\n  sorry\n"
+    }
+  ]
+}

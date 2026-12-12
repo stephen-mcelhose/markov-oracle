@@ -1,0 +1,61 @@
+{
+  "suite_name": "cluster_001",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "C1_T1",
+      "split": "train",
+      "track": "New.Spanning.RemainingTerms",
+      "tier": "hard",
+      "name": "New.Filling.nonempty_linkSplitting",
+      "signature": "theorem nonempty_linkSplitting {c c' : S.Classes} {γ : S.G E} {j : Fin (𝔰.ϱ + 2)} {s : S.ResidueGL} {x : ℕ} (hs : S.Agrees s) (h_term : γ ∈ S.termsOver c s c') (h_cell : S.HasCellRank j γ) (γ' : S.G E) (hx : x ≤ S.meetNorm s) (h_top : x ≠ 1 → 𝔰.ϱ \u003c j) (h_corank : x ≠ 1 → S.linkCorank γ γ' = 0) : Nonempty (S.LinkSplitting c c' j x γ γ' (S.linkCorank γ γ'))",
+      "baseline_code": "-- Baseline New.Filling.nonempty_linkSplitting\ntheorem nonempty_linkSplitting {c c' : S.Classes} {γ : S.G E} {j : Fin (𝔰.ϱ + 2)} {s : S.ResidueGL} {x : ℕ} (hs : S.Agrees s) (h_term : γ ∈ S.termsOver c s c') (h_cell : S.HasCellRank j γ) (γ' : S.G E) (hx : x ≤ S.meetNorm s) (h_top : x ≠ 1 → 𝔰.ϱ \u003c j) (h_corank : x ≠ 1 → S.linkCorank γ γ' = 0) : Nonempty (S.LinkSplitting c c' j x γ γ' (S.linkCorank γ γ')) := by\n  sorry\n"
+    },
+    {
+      "id": "C1_T2",
+      "split": "train",
+      "track": "New.Spanning.RemainingTerms",
+      "tier": "medium",
+      "name": "New.exists_polar",
+      "signature": "theorem New.exists_polar {ε : n → ℤˣ} (g : USign ε) : ∃ (k : maxCompactU ε) (z : USign ε), z.val.val.PosDef ∧ g = k * z ∧ z ∈ Set.range expU",
+      "baseline_code": "-- Baseline New.exists_polar\ntheorem New.exists_polar {ε : n → ℤˣ} (g : USign ε) : ∃ (k : maxCompactU ε) (z : USign ε), z.val.val.PosDef ∧ g = k * z ∧ z ∈ Set.range expU := by\n  sorry\n"
+    },
+    {
+      "id": "C1_T3",
+      "split": "train",
+      "track": "New.Spanning.RemainingTerms",
+      "tier": "medium",
+      "name": "New.weightMinors_eq_det_zpow_mul_prod",
+      "signature": "theorem weightMinors_eq_det_zpow_mul_prod (hx : x.det ≠ 0) (a b : ℤ) (hw : ∀ i : n, a ≤ w i ∧ w i ≤ b) : weightMinors w x = x.det ^ a * ∏ t ∈ Ioc a b, principalMinor x (t ≤ w ·)",
+      "baseline_code": "-- Baseline New.weightMinors_eq_det_zpow_mul_prod\ntheorem weightMinors_eq_det_zpow_mul_prod (hx : x.det ≠ 0) (a b : ℤ) (hw : ∀ i : n, a ≤ w i ∧ w i ≤ b) : weightMinors w x = x.det ^ a * ∏ t ∈ Ioc a b, principalMinor x (t ≤ w ·) := by\n  sorry\n"
+    },
+    {
+      "id": "C1_H1",
+      "split": "heldout",
+      "track": "New.Spanning.RemainingTerms",
+      "tier": "simple",
+      "name": "New.valRingCp.dvd_iff_norm_le",
+      "signature": "lemma valRingCp.dvd_iff_norm_le {x y : valRingCp p} : x ∣ y ↔ ‖(y : ℂ_[p])‖ ≤ ‖(x : ℂ_[p])‖",
+      "baseline_code": "-- Baseline New.valRingCp.dvd_iff_norm_le\nlemma valRingCp.dvd_iff_norm_le {x y : valRingCp p} : x ∣ y ↔ ‖(y : ℂ_[p])‖ ≤ ‖(x : ℂ_[p])‖ := by\n  sorry\n"
+    },
+    {
+      "id": "C1_H2",
+      "split": "heldout",
+      "track": "New.Spanning.RemainingTerms",
+      "tier": "medium",
+      "name": "New.CMLattice.subst_mem_multiSeriesRing",
+      "signature": "lemma subst_mem_multiSeriesRing (μ : I → X → ℂ_[p]) {v : PowerSeries ℂ_[p]} (hv : v ∈ C.integralSeriesRing) (i : I) : v.subst (linearSeries (μ i)) ∈ C.multiSeriesRing μ",
+      "baseline_code": "-- Baseline New.CMLattice.subst_mem_multiSeriesRing\nlemma subst_mem_multiSeriesRing (μ : I → X → ℂ_[p]) {v : PowerSeries ℂ_[p]} (hv : v ∈ C.integralSeriesRing) (i : I) : v.subst (linearSeries (μ i)) ∈ C.multiSeriesRing μ := by\n  sorry\n"
+    },
+    {
+      "id": "C1_H3",
+      "split": "heldout",
+      "track": "New.Spanning.RemainingTerms",
+      "tier": "hard",
+      "name": "New.classInner_evalGL_prod",
+      "signature": "lemma classInner_evalGL_prod [Finite k] {s : Finset ι} (hs : ∀ i : n, b i ∈ s) (Y : GL n k → ℂ) (hY : IsClassFunction Y) : classInner (∏ a ∈ s, (F a).rankPart (Fintype.card {i // b i = a})).evalGL Y = classInner (∏ a ∈ s, (F a).evalGL ∘ blockHom b a) fun g : parabolic (R",
+      "baseline_code": "-- Baseline New.classInner_evalGL_prod\nlemma classInner_evalGL_prod [Finite k] {s : Finset ι} (hs : ∀ i : n, b i ∈ s) (Y : GL n k → ℂ) (hY : IsClassFunction Y) : classInner (∏ a ∈ s, (F a).rankPart (Fintype.card {i // b i = a})).evalGL Y = classInner (∏ a ∈ s, (F a).evalGL ∘ blockHom b a) fun g : parabolic (R := by\n  sorry\n"
+    }
+  ]
+}
