@@ -38,6 +38,7 @@ func newExpCmd() *cobra.Command {
 		newExpGradeCmd(),
 		newExpExportGraphCmd(),
 		newExpClusterCorpusCmd(),
+		newExpSubdivideClusterCmd(),
 		newExpExportClustersCmd(),
 		newExpBackpropCmd(),
 		newExpDiffCmd(),
