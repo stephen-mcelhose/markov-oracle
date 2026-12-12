@@ -79,11 +79,13 @@ make check RELATE_LIB_DIR=/Users/stephen.mcelhose.ext/repos/relate/target/releas
 
 Branch off `exp/adaptive-evolution` into a new worktree (`git worktree add -b track-b/lean-rh-phase0 .worktrees/track-b-lean-rh-phase0 exp/adaptive-evolution`).
 
-### Phase 0 — Streaming Proof-DAG Ingest into Isolated RelateDB (Zero LLM Cost)
+### Phase 0 — Domain Verification & Streaming Proof-DAG Ingest (Zero LLM Cost)
+> **Preliminary Research Notice:** The ontology in `experiments/lean-rh-evolution/CONTEXT.md` is a **preliminary working draft** from a read-only spike. Before writing RelateDB DDL, the executing agent **MUST** inspect the primary source documents (`grh-lean` / `riemann-hypothesis` `.lean` files, `GUIDE.md`, `CONTENTS.md`, Lean 4 `ConstantInfo` docs, and `docs/research/*.md`) to verify and refine every node/edge definition.
+
 Stream `.lean` files from `riemann-hypothesis/src/` (or `grh-lean/grh/`) into `experiments/lean-rh-evolution/data/lean_dag.rl` (never touch `data/markov.rl` or `data/provenance.rl`):
-- **Nodes**: `:Module`, `:Theorem`, `:Lemma`, `:Definition` (props: `urn`, `file`, `line_start`, `line_count`, `signature`, `tier`).
-- **Edges**: `[:IN_MODULE]`, `[:USES]` (extracted from proof body identifier references + `import` graph), `[:SEE_ALSO]` (learned by `internal/selfimprove`).
-- **Profile hotspots**: Rank subgraphs by `(line_count × in_degree)` to find bloated, high-reuse lemmas — **these are your compression targets**.
+- **Nodes (Preliminary — verify against source)**: `:Module`, `:Declaration` (single label with `kernel_kind` + `surface_kind`, `visibility`, `exposed`, `is_prop`, inline `signature`), `:Proof` (deductive kernel proof object distinct from empirical *Evidence*, carrying `proof_term_size`, `heartbeats`), `:Axiom`, `:Attribute`.
+- **Edges (Preliminary — verify against source)**: `[:IMPORTS]` (`public`/`private`), `[:DEFINED_IN]`, `[:HAS_PROOF]`, `[:MENTIONS_IN_TYPE]` *(invariant)*, `[:USES_IN_PROOF]` *(mutable provenance DAG)*, `[:DEPENDS_ON_AXIOM]`, `[:HAS_ATTRIBUTE]`, `[:SEE_ALSO]` *(optimizer-learned)*.
+- **Profile hotspots**: Rank subgraphs by `(proof_size × in_degree)` to find bloated, high-reuse declarations — **these are your compression targets**.
 
 ### Phase 1 — Minimal 6-Tool Lean 4 Toolbelt (Reusing `internal/selfimprove` + `internal/opsbench/bandit.go`)
 1. `lean_get_theorem(urn)` — returns exact Lean signature, file slice, and direct `[:USES]` dependencies.
