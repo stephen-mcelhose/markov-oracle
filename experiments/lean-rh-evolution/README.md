@@ -90,6 +90,7 @@
 | **`OVERVIEW.md`** | Executive landing page: Core problem (AI proof sprawl), 3-step loop, and empirical scorecard. |
 | **`docs/hypothesis.md`** | Theoretical grounding: *"Finding the Closest Math"*, MDL corpus compression, Markov hitting times, 3-scale empirical ladder, and verified literature citations. |
 | **`docs/mathematical-overlays.md`** | Core Eureka Theory: Mathematical overlays as task-specific coordinate transformations over the background universe of all known math. |
+| **`docs/research/category-theory-and-renormalization.md`** | Theoretical grounding in Functorial Semantics (Category Theory) and Renormalization Group (RG) coarse-graining for formal proof-DAGs. |
 | **`docs/downstream-value.md`** | Longitudinal tracking of downstream mathematical impact (human inspectability, compiler robustness, reusable number theory APIs). |
 | **`docs/architecture.md`** | End-to-end 4-layer system architecture (Data, Oracle, Agent, Observability). |
 | **`docs/evals.md`** | Formal evaluation methodology, stratified benchmark suites, and longitudinal results. |
