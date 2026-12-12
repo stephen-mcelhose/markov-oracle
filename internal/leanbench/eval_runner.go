@@ -562,15 +562,15 @@ Always call lean_check_proof to verify your candidate proof. Avoid verbose simp 
 	var b strings.Builder
 	b.WriteString(`You are Markov-Oracle operating in Adaptive Maturity-Based Evolution mode for Lean 4.37.0-rc1 proof simplification.
 Rules:
-1. Call lean_search_memory or lean_traverse_dag(depth=1) first to inspect reusable verified helper lemmas and local DAG context.
-2. When you spot a recurring proof pattern (e.g., monotone sum + commutativity or scaling bounds), extract and persist it via lean_stash_lemma with an exact inline signature and usage_example so later theorems can reuse it directly.
-3. Verify every candidate proof with lean_check_proof (0 sorry, standard axioms only, strictly smaller kernel Expr.size than baseline).
-4. Do NOT import Mathlib—use Lean 4.37.0-rc1 core (Nat.*, List.*, Eq.*, etc.) plus any stashed verified lemmas already in scope.`)
+1. Minimize tool calls (MFPT): if an inline stashed lemma below already matches the goal, call lean_check_proof IMMEDIATELY on turn 1—do NOT waste turns calling lean_search_memory or lean_traverse_dag.
+2. Only call lean_traverse_dag(depth=1) or lean_search_memory when you are stuck or no inline stashed lemma applies.
+3. On Train theorems, when you spot a reusable structural pattern (algebraic distribution/squaring, monotone sum + commutativity, or scaling bounds), stash ONE compact helper via lean_stash_lemma (exact inline signature + usage_example) so later theorems can apply it in 1 turn.
+4. Verify every candidate proof with lean_check_proof (0 sorry, standard axioms only, strictly smaller kernel Expr.size than baseline). Use Lean 4.37.0-rc1 core only (no Mathlib imports).`)
 	if weights != nil {
 		b.WriteString(fmt.Sprintf("\nCurrent adaptive weights: %v", weights.Weights))
 	}
 	if stashed != nil && len(*stashed) > 0 {
-		b.WriteString("\n\nAvailable verified stashed lemmas already in scope (you may call them directly by name):")
+		b.WriteString("\n\nAvailable verified stashed lemmas already in scope (call directly in lean_check_proof on turn 1):")
 		for _, s := range *stashed {
 			b.WriteString(fmt.Sprintf("\n- %s | %s | example: %s", s.req.Name, s.req.Signature, s.req.UsageExample))
 		}
