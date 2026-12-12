@@ -44,3 +44,20 @@ When mathematicians say one branch of mathematics is "the right tool" or "closer
 1. **Held-Out Generalization Is Mandatory:** A basis $B$ only counts as "closer math" if it reduces `Expr.size` and `FullMFPT` on **unseen held-out theorems**—never on Train alone.
 2. **Library Bloat Penalty:** Stashing low-utility lemmas clutters context and increases MFPT (observed directly in Iteration 2 when `cap_2_global` starved `R1`/`R2`). Useful abstractions MUST pay for their retrieval cost in realized held-out MFPT reduction.
 3. **Kernel Ground Truth Only:** Every claim is gated by Lean's kernel (`0 sorry`, `{propext, Quot.sound, Classical.choice}`, exact `Expr.size` and `UsedConstants`) inside `--network none --read-only` isolation.
+
+---
+
+## 5. Verified Literature Grounding
+
+Each pillar of this meta-hypothesis maps to established results in mathematical logic, information theory, Markov graph geometry, and neuro-symbolic library learning:
+
+| Pillar | Citation | Verified Identifier | Connection to Track B |
+| :--- | :--- | :--- | :--- |
+| **Proof-Length Speedup from Abstraction** | K. Gödel (1936), *Über die Länge von Beweisen* (*On the Length of Proofs*), *Ergebnisse eines mathematischen Kolloquiums* 7, pp. 23–24 | Classic result (collected in *Kurt Gödel: Collected Works*, Vol. I, OUP 1986) | Stepping up a level of abstraction (lemmas / richer formal basis) produces non-elementary reductions in shortest proof length. |
+| **Corpus Compression as Optimal Theory (MDL)** | J. Rissanen (1978), *Modeling by shortest data description*, *Automatica* 14(5), pp. 465–471 | DOI: [`10.1016/0005-1098(78)90005-5`](https://doi.org/10.1016/0005-1098(78)90005-5) | Formalizes "best mathematical basis" as minimizing joint description length across a corpus (`Expr.size` on held-out theorems), not single-proof golfing. |
+| **Graph Distance via MFPT & Hitting Times** | J. G. Kemeny & J. L. Snell (1960/1976), *Finite Markov Chains* (Springer); L. Lovász (1993), *Random Walks on Graphs: A Survey*, *Combinatorics, Paul Erdős is Eighty*, Vol. 2, pp. 1–46 | Springer ISBN `978-0-387-90192-3` / Bolyai Soc. Math. Studies Vol. 2 | Defines Mean First-Passage Time (`solve.MFPTToTarget`) and hitting times as an operational distance metric on dependency graphs. |
+| **Wake-Sleep Library Learning** | K. Ellis et al. (PLDI 2021), *DreamCoder: Bootstrapping Inductive Program Synthesis with Wake-Sleep Library Learning* | [`arXiv:2006.08381`](https://arxiv.org/abs/2006.08381) | Iteratively refactoring solutions into reusable primitives shrinks search depth for harder downstream tasks. |
+| **Corpus-Guided Abstraction Search** | M. Bowers et al. (POPL 2023), *Top-Down Synthesis for Library Learning* (**Stitch**) | [`arXiv:2211.16605`](https://arxiv.org/abs/2211.16605) | Directly optimizes corpus-wide compression when selecting abstractions. |
+| **Neural Lemma Extraction in Formal Proofs** | J. Zhou et al. (ICLR 2024), *REFACTOR: Learning to Extract Theorems from Proofs* | [`arXiv:2310.16911`](https://arxiv.org/abs/2310.16911) | Extracts reusable sub-proofs as standalone lemmas to shorten formal proofs and reduce prover search depth. |
+| **LLM Theorem Proving with Growing Libraries** | H. Wang et al. (ICLR 2024 Oral), *LEGO-Prover: Neural Theorem Proving with Growing Libraries* | [`arXiv:2310.00656`](https://arxiv.org/abs/2310.00656) | Evolves a verified lemma library alongside an LLM prover to solve harder held-out theorems. |
+
