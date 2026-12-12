@@ -151,6 +151,28 @@ end Outer
 				require.True(t, okSub, "unicode subscript MUST stay intact")
 			},
 		},
+		{
+			name: "MUST NOT falsely link Nat.succ or bare succ to unrelated Type.succ dot-method",
+			files: map[string]string{
+				"Lib/Gram.lean": `module
+namespace New
+lemma HasGramDensity.succ : True := by
+  trivial
+end New
+`,
+				"New/Other.lean": `module
+public import Lib.Gram
+namespace New
+theorem uses_nat_succ (n : Nat) : Nat.succ n = n + 1 := by
+  simp [Nat.succ]
+end New
+`,
+			},
+			wantModules:    2,
+			wantDecls:      2,
+			wantProofs:     2,
+			wantProofEdges: 0,
+		},
 	}
 
 	for _, tc := range testCases {

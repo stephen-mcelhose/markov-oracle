@@ -447,14 +447,58 @@ func resolveIdent(
 			return urn, true
 		}
 	}
-	candidates := byShort[lastSegment(tok)]
+
+	// Dotted tokens (e.g. Nat.succ or HasGramDensity.succ) MUST match by exact
+	// suffix, never by bare lastSegment, preventing Nat.succ -> Foo.succ collisions.
+	if strings.Contains(tok, ".") {
+		suffix := "." + tok
+		candidates := byShort[lastSegment(tok)]
+		var matched []Declaration
+		for _, c := range candidates {
+			if strings.HasSuffix(c.QualifiedName, suffix) {
+				matched = append(matched, c)
+			}
+		}
+		return pickCandidate(matched, owner, importedBy)
+	}
+
+	// Bare tokens (e.g. succ, bind, pi) only match declarations in the same
+	// module or directly imported module within a compatible namespace—never
+	// unrelated dot-methods across the corpus.
+	candidates := byShort[tok]
+	if len(candidates) == 0 {
+		return "", false
+	}
+	var compatible []Declaration
+	ownerNS := parentNamespace(owner.QualifiedName)
+	for _, c := range candidates {
+		cNS := parentNamespace(c.QualifiedName)
+		if c.ModuleURN == owner.ModuleURN {
+			if cNS == ownerNS || cNS == "" || strings.HasPrefix(ownerNS, cNS+".") {
+				compatible = append(compatible, c)
+			}
+			continue
+		}
+		if _, imp := importedBy[owner.ModuleURN][c.ModuleURN]; imp {
+			if cNS == "" || cNS == ownerNS || strings.HasPrefix(ownerNS, cNS+".") {
+				compatible = append(compatible, c)
+			}
+		}
+	}
+	return pickCandidate(compatible, owner, importedBy)
+}
+
+func pickCandidate(
+	candidates []Declaration,
+	owner Declaration,
+	importedBy map[string]map[string]struct{},
+) (string, bool) {
 	if len(candidates) == 0 {
 		return "", false
 	}
 	if len(candidates) == 1 {
 		return candidates[0].URN, true
 	}
-	// Prefer same module, then directly imported module.
 	for _, c := range candidates {
 		if c.ModuleURN == owner.ModuleURN {
 			return c.URN, true
