@@ -49,4 +49,3 @@ Lightweight reference index for the formal concepts underlying `markov-oracle` &
 | [`category-theory.md`](./category-theory.md) | Functors, Natural Transformations, Monads, Optics/Lenses | `Stream -> Strategy -> Proposal` composition, bidirectional backpropagation (lenses), quotient/contraction maps |
 | [`graph-theory-and-markov.md`](./graph-theory-and-markov.md) | DAGs, Sinks, Absorbing Markov Chains, MFPT, Schur Reduction | Backbone sinks, trajectory graphs, Schur trace-chain decomposition, sink saturation & contraction |
 | [`probability-and-causality.md`](./probability-and-causality.md) | Bayesian Priors, Falsification, Causal DAGs, Stopping Rules | `p = 0.5` upward-escape prior, confounder hygiene, sensitivity vs. specificity (collateral evals) |
-| [`../roadmap.md`](../roadmap.md) | Epistemology, Confounders, Sinks, Stopping Rules | Open gaps & dogfooding roadmap for formalizing `Proof` / `uses_in_proof` |
