@@ -1,0 +1,67 @@
+{
+  "suite_name": "rh",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "H1",
+      "split": "train",
+      "tier": "Simple",
+      "name": "rh1_colength_of_dvd",
+      "signature": "theorem rh1_colength_of_dvd {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] {M N : Submodule O V} {z z' : O} (hMN : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z ∧ ∀ i, ∑ k, m i k • Φ k ∈ N) (hz : z ∣ z') : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z' ∧ ∀ i, ∑ k, m i k • Φ k ∈ N",
+      "baseline_code": "import Mathlib.LinearAlgebra.Matrix.DotProduct\nimport Mathlib.Algebra.Module.Submodule.Basic\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\n\ntheorem rh1_colength_of_dvd {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] {M N : Submodule O V} {z z' : O} (hMN : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z ∧ ∀ i, ∑ k, m i k • Φ k ∈ N) (hz : z ∣ z') : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z' ∧ ∀ i, ∑ k, m i k • Φ k ∈ N := by\n  intro n Φ hΦ\n  have hex := hMN n Φ hΦ\n  rcases hex with ⟨m, h_det, h_mem⟩\n  have hdvd : Matrix.det m ∣ z' := dvd_trans h_det hz\n  exact ⟨m, hdvd, h_mem⟩\n",
+      "related_dag_urn": "urn:lean:decl:New.ColengthDvd.of_dvd",
+      "hint": "Stash this lemma! It allows weakening colength divisibility bounds along any lattice reduction."
+    },
+    {
+      "id": "H2",
+      "split": "train",
+      "tier": "Medium",
+      "name": "rh2_colength_of_le",
+      "signature": "theorem rh2_colength_of_le {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] {M N : Submodule O V} {z : O} (hMN : M ≤ N) : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z ∧ ∀ i, ∑ k, m i k • Φ k ∈ N",
+      "baseline_code": "import Mathlib.LinearAlgebra.Matrix.DotProduct\nimport Mathlib.Algebra.Module.Submodule.Basic\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\n\ntheorem rh2_colength_of_le {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] {M N : Submodule O V} {z : O} (hMN : M ≤ N) : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z ∧ ∀ i, ∑ k, m i k • Φ k ∈ N := by\n  intro n Φ hΦ\n  refine ⟨1, ?_, ?_⟩\n  · simp\n  · intro i\n    simp [Matrix.one_apply, hMN (hΦ i)]\n",
+      "related_dag_urn": "urn:lean:decl:New.ColengthDvd.of_le",
+      "hint": "Identity matrix with det 1 trivially divides any colength bound for submodule inclusions."
+    },
+    {
+      "id": "H3",
+      "split": "train",
+      "tier": "Medium",
+      "name": "rh3_submodule_scale_mem",
+      "signature": "theorem rh3_submodule_scale_mem {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] (M : Submodule O V) (c : O) (x : V) (hx : x ∈ M) : c • x ∈ M",
+      "baseline_code": "import Mathlib.Algebra.Module.Submodule.Basic\n\ntheorem rh3_submodule_scale_mem {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] (M : Submodule O V) (c : O) (x : V) (hx : x ∈ M) : c • x ∈ M := by\n  have h : c • x ∈ M := Submodule.smul_mem M c hx\n  exact h\n",
+      "related_dag_urn": "urn:lean:decl:New.isCuspKernel_typeKernel",
+      "hint": "Submodule.smul_mem directly proves scalar closure."
+    },
+    {
+      "id": "H4",
+      "split": "heldout",
+      "tier": "Hard",
+      "name": "rh4_colength_chain_weaken",
+      "signature": "theorem rh4_colength_chain_weaken {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] {M N : Submodule O V} {z z' z'' : O} (hMN : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z ∧ ∀ i, ∑ k, m i k • Φ k ∈ N) (hz1 : z ∣ z') (hz2 : z' ∣ z'') : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z'' ∧ ∀ i, ∑ k, m i k • Φ k ∈ N",
+      "baseline_code": "import Mathlib.LinearAlgebra.Matrix.DotProduct\nimport Mathlib.Algebra.Module.Submodule.Basic\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\n\ntheorem rh4_colength_chain_weaken {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] {M N : Submodule O V} {z z' z'' : O} (hMN : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z ∧ ∀ i, ∑ k, m i k • Φ k ∈ N) (hz1 : z ∣ z') (hz2 : z' ∣ z'') : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z'' ∧ ∀ i, ∑ k, m i k • Φ k ∈ N := by\n  intro n Φ hΦ\n  have hex := hMN n Φ hΦ\n  rcases hex with ⟨m, h_det, h_mem⟩\n  have hdvd1 : Matrix.det m ∣ z' := dvd_trans h_det hz1\n  have hdvd2 : Matrix.det m ∣ z'' := dvd_trans hdvd1 hz2\n  exact ⟨m, hdvd2, h_mem⟩\n",
+      "related_dag_urn": "urn:lean:decl:New.ColengthDvd.trans",
+      "hint": "Reuse stashed rh1_colength_of_dvd to bridge the 2-step divisibility chain in one line."
+    },
+    {
+      "id": "H5",
+      "split": "heldout",
+      "tier": "Hard",
+      "name": "rh5_colength_of_le_weaken",
+      "signature": "theorem rh5_colength_of_le_weaken {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] {M N : Submodule O V} {z z' : O} (hMN : M ≤ N) (hz : z ∣ z') : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z' ∧ ∀ i, ∑ k, m i k • Φ k ∈ N",
+      "baseline_code": "import Mathlib.LinearAlgebra.Matrix.DotProduct\nimport Mathlib.Algebra.Module.Submodule.Basic\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\n\ntheorem rh5_colength_of_le_weaken {O V : Type*} [CommRing O] [AddCommGroup V] [Module O V] {M N : Submodule O V} {z z' : O} (hMN : M ≤ N) (hz : z ∣ z') : ∀ (n : ℕ) (Φ : Fin n → V), (∀ k, Φ k ∈ M) → ∃ m : Matrix (Fin n) (Fin n) O, Matrix.det m ∣ z' ∧ ∀ i, ∑ k, m i k • Φ k ∈ N := by\n  intro n Φ hΦ\n  refine ⟨1, ?_, ?_⟩\n  · simp\n  · intro i\n    simp [Matrix.one_apply, hMN (hΦ i)]\n",
+      "related_dag_urn": "urn:lean:decl:New.ColengthDvd.of_dvd",
+      "hint": "Combine rh2_colength_of_le and rh1_colength_of_dvd."
+    },
+    {
+      "id": "H6",
+      "split": "heldout",
+      "tier": "Hard",
+      "name": "rh6_matrix_adjoint_dot",
+      "signature": "theorem rh6_matrix_adjoint_dot {A : Type*} [CommRing A] [StarRing A] {m n : Type*} [Fintype m] [Fintype n] (B : Matrix m n A) (x : n → A) (y : m → A) : star (B *ᵥ x) ⬝ᵥ y = star x ⬝ᵥ Bᴴ *ᵥ y",
+      "baseline_code": "import Mathlib.LinearAlgebra.Matrix.DotProduct\n\nopen Matrix\n\ntheorem rh6_matrix_adjoint_dot {A : Type*} [CommRing A] [StarRing A] {m n : Type*} [Fintype m] [Fintype n] (B : Matrix m n A) (x : n → A) (y : m → A) : star (B *ᵥ x) ⬝ᵥ y = star x ⬝ᵥ Bᴴ *ᵥ y := by\n  have h1 : star (B *ᵥ x) = star x ᵥ* Bᴴ := star_mulVec B x\n  have h2 : star x ᵥ* Bᴴ ⬝ᵥ y = star x ⬝ᵥ Bᴴ *ᵥ y := (dotProduct_mulVec (star x) Bᴴ y).symm\n  rw [h1, h2]\n",
+      "related_dag_urn": "urn:lean:decl:toPoly_weylEval",
+      "hint": "Matrix.star_mulVec and Matrix.dotProduct_mulVec prove this directly without redundant have-bindings."
+    }
+  ]
+}
