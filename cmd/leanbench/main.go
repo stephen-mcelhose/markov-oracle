@@ -463,6 +463,8 @@ func runEvalRun(ctx context.Context, args []string) error {
 	envFile := fs.String("env-file", "", "optional path to .env file (never printed)")
 	epochs := fs.Int("epochs", 5, "number of evolutionary epochs")
 	maxTurns := fs.Int("max-turns", 8, "max tool-calling turns per theorem")
+	minEarlyExitComp := fs.Float64("min-early-exit-compression", 0, "minimum compression ratio (0-1) required before early-exiting when baseline >= min-early-exit-baseline")
+	minEarlyExitBase := fs.Int("min-early-exit-baseline", 10000, "baseline Expr.size threshold above which min-early-exit-compression applies")
 	outPath := fs.String("out", "experiments/lean-rh-evolution/results/phase3_run.json", "output JSON artifact path")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -522,14 +524,16 @@ func runEvalRun(ctx context.Context, args []string) error {
 	}
 
 	report, err := leanbench.RunCalibrationEval(ctx, leanbench.EvalConfig{
-		Suite:          *suiteName,
-		Model:          *model,
-		Location:       *location,
-		Project:        project,
-		Epochs:         *epochs,
-		MaxTurns:       *maxTurns,
-		TurnTimeout:    45 * time.Second,
-		TheoremTimeout: 120 * time.Second,
+		Suite:                   *suiteName,
+		Model:                   *model,
+		Location:                *location,
+		Project:                 project,
+		Epochs:                  *epochs,
+		MaxTurns:                *maxTurns,
+		TurnTimeout:             45 * time.Second,
+		TheoremTimeout:          120 * time.Second,
+		MinEarlyExitCompression: *minEarlyExitComp,
+		MinEarlyExitBaseline:    *minEarlyExitBase,
 	}, tb)
 	if err != nil {
 		return err

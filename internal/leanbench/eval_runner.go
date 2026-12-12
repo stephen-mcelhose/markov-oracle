@@ -14,14 +14,31 @@ import (
 
 // EvalConfig controls a Phase 3 multi-epoch Adaptive vs. Vanilla experiment.
 type EvalConfig struct {
-	Suite          string // "core" (default) or "mathlib"
-	Model          string
-	Location       string
-	Project        string
-	Epochs         int
-	MaxTurns       int
-	TurnTimeout    time.Duration
-	TheoremTimeout time.Duration
+	Suite                   string // "core" (default) or "mathlib"
+	Model                   string
+	Location                string
+	Project                 string
+	Epochs                  int
+	MaxTurns                int
+	TurnTimeout             time.Duration
+	TheoremTimeout          time.Duration
+	MinEarlyExitCompression float64 // when > 0 and baseline >= MinEarlyExitBaseline, require compression >= threshold before early-exit
+	MinEarlyExitBaseline    int     // minimum baseline Expr.size for MinEarlyExitCompression (default 10000 when threshold > 0)
+}
+
+// ShouldEarlyExit reports whether a verified candidate proof with exprSize
+// satisfies the early-exit compression threshold relative to baselineSize.
+// When minCompression <= 0 or baselineSize < minBaseline, any strict
+// improvement (exprSize < baselineSize) exits immediately.
+func ShouldEarlyExit(baselineSize, exprSize, minBaseline int, minCompression float64) bool {
+	if baselineSize <= 0 || exprSize >= baselineSize {
+		return false
+	}
+	if minCompression <= 0 || baselineSize < minBaseline {
+		return true
+	}
+	compression := float64(baselineSize-exprSize) / float64(baselineSize)
+	return compression >= minCompression
 }
 
 // TheoremTrialResult captures one kernel-verified trial for one theorem in one epoch.
@@ -103,6 +120,9 @@ func RunCalibrationEval(
 	}
 	if cfg.TheoremTimeout <= 0 {
 		cfg.TheoremTimeout = 120 * time.Second
+	}
+	if cfg.MinEarlyExitCompression > 0 && cfg.MinEarlyExitBaseline <= 0 {
+		cfg.MinEarlyExitBaseline = 10000
 	}
 
 	suite := SuiteByName(cfg.Suite)
@@ -328,7 +348,7 @@ func runSingleTheorem(
 				beforeStashLen = len(*stashed)
 			}
 			callResp, status, touched, improved := executeLeanToolCall(
-				thCtx, tb, th, baseline, isAdaptive, stashed, stashedNames, &res, fc.Name, fc.Args,
+				thCtx, tb, cfg, th, baseline, isAdaptive, stashed, stashedNames, &res, fc.Name, fc.Args,
 			)
 			if stashed != nil && len(*stashed) > beforeStashLen {
 				stashedThisTheorem = true
@@ -367,6 +387,7 @@ func runSingleTheorem(
 func executeLeanToolCall(
 	ctx context.Context,
 	tb *Toolbelt,
+	cfg EvalConfig,
 	th BenchmarkTheorem,
 	baseline ProofCheckResult,
 	isAdaptive bool,
@@ -509,7 +530,6 @@ func executeLeanToolCall(
 		}
 
 		// Anti-aesop check: verified proof must strictly shrink kernel Expr.size.
-		improved := false
 		if check.ExprSize > baseline.ExprSize {
 			res.AntiAesopBlocked = true
 		}
@@ -517,10 +537,8 @@ func executeLeanToolCall(
 			res.Verified = true
 			res.BestExprSize = check.ExprSize
 			res.BestCode = cand
-			if check.ExprSize < baseline.ExprSize {
-				improved = true
-			}
 		}
+		improved := ShouldEarlyExit(baseline.ExprSize, check.ExprSize, cfg.MinEarlyExitBaseline, cfg.MinEarlyExitCompression)
 
 		// Detect objective cross-theorem reuse of stashed lemmas via kernel UsedConstants.
 		if isAdaptive && len(stashedNames) > 0 {
@@ -536,14 +554,27 @@ func executeLeanToolCall(
 			}
 		}
 
-		return map[string]any{
-			"verified":             true,
-			"expr_size":            check.ExprSize,
-			"baseline_expr_size":   baseline.ExprSize,
-			"strictly_compressed":  check.ExprSize < baseline.ExprSize,
-			"axioms":               check.Axioms,
-			"used_constants_count": len(check.UsedConstants),
-		}, "ok", nil, improved
+		compression := 0.0
+		if baseline.ExprSize > 0 {
+			compression = float64(baseline.ExprSize-check.ExprSize) / float64(baseline.ExprSize)
+		}
+		respPayload := map[string]any{
+			"verified":                true,
+			"expr_size":               check.ExprSize,
+			"baseline_expr_size":      baseline.ExprSize,
+			"compression_ratio":       compression,
+			"strictly_compressed":     check.ExprSize < baseline.ExprSize,
+			"meets_early_exit_target": improved,
+			"axioms":                  check.Axioms,
+			"used_constants_count":    len(check.UsedConstants),
+		}
+		if check.ExprSize < baseline.ExprSize && !improved {
+			respPayload["guidance"] = fmt.Sprintf(
+				"Verified (%.1f%% compression), but below the %.0f%% early-exit target. Eliminate heavy decision tactics (linarith/nlinarith) or compose targeted/stashed lemmas for a much smaller Expr.size.",
+				compression*100, cfg.MinEarlyExitCompression*100,
+			)
+		}
+		return respPayload, "ok", nil, improved
 
 	default:
 		return map[string]any{"error": "unknown tool " + name}, "error", nil, false
