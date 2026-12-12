@@ -1,0 +1,73 @@
+{
+  "suite_name": "core",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1",
+  "items": [
+    {
+      "id": "C1",
+      "split": "train",
+      "tier": "easy",
+      "track": "curriculum",
+      "name": "c1_add_mul_distrib_chain",
+      "signature": "theorem c1_add_mul_distrib_chain (a b c : Nat) : (a + b) * c + c * 0 = c * a + c * b",
+      "baseline_code": "theorem c1_add_mul_distrib_chain (a b c : Nat) : (a + b) * c + c * 0 = c * a + c * b := by\n  have h0 : c * 0 = 0 := by\n    induction c with\n    | zero => rfl\n    | succ k ih => rw [Nat.succ_mul, ih]\n  rw [h0]\n  have h1 : (a + b) * c + 0 = (a + b) * c := by\n    rw [Nat.add_zero]\n  rw [h1]\n  have h2 : (a + b) * c = a * c + b * c := by\n    rw [Nat.add_mul]\n  rw [h2]\n  have h3 : a * c = c * a := by\n    rw [Nat.mul_comm]\n  have h4 : b * c = c * b := by\n    rw [Nat.mul_comm]\n  rw [h3, h4]\n",
+      "related_dag_urn": "urn:lean:decl:New.ColengthDvd.of_dvd",
+      "hint": "Compress redundant induction and intermediate have-chains into a compact kernel term."
+    },
+    {
+      "id": "C2",
+      "split": "train",
+      "tier": "medium",
+      "track": "curriculum",
+      "name": "c2_list_reverse_append_len",
+      "signature": "theorem c2_list_reverse_append_len {α : Type} (xs ys : List α) : (xs ++ ys).reverse.length = ys.length + xs.length",
+      "baseline_code": "theorem c2_list_reverse_append_len {α : Type} (xs ys : List α) : (xs ++ ys).reverse.length = ys.length + xs.length := by\n  have h1 : (xs ++ ys).reverse = ys.reverse ++ xs.reverse := by\n    induction xs with\n    | nil =>\n      rw [List.nil_append, List.reverse_nil, List.append_nil]\n    | cons x tx ih =>\n      rw [List.cons_append, List.reverse_cons, ih, List.reverse_cons, List.append_assoc]\n  rw [h1]\n  have h2 : (ys.reverse ++ xs.reverse).length = ys.reverse.length + xs.reverse.length := by\n    rw [List.length_append]\n  rw [h2]\n  have h3 : ys.reverse.length = ys.length := by\n    rw [List.length_reverse]\n  have h4 : xs.reverse.length = xs.length := by\n    rw [List.length_reverse]\n  rw [h3, h4]\n",
+      "related_dag_urn": "urn:lean:decl:toPoly_weylEval",
+      "hint": "Avoid duplicating list length induction; simp with standard list lemmas."
+    },
+    {
+      "id": "R1",
+      "split": "train",
+      "tier": "medium",
+      "track": "rh_sublemma",
+      "name": "r1_lattice_add_comm_le",
+      "signature": "theorem r1_lattice_add_comm_le (a b c d : Nat) (h1 : a ≤ b) (h2 : c ≤ d) : a + c ≤ d + b",
+      "baseline_code": "theorem r1_lattice_add_comm_le (a b c d : Nat) (h1 : a ≤ b) (h2 : c ≤ d) : a + c ≤ d + b := by\n  have h : a + c ≤ b + d := Nat.add_le_add h1 h2\n  have heq : b + d = d + b := Nat.add_comm b d\n  exact heq ▸ h\n",
+      "related_dag_urn": "urn:lean:decl:New.isCuspKernel_typeKernel",
+      "hint": "Stash this lemma! It bridges additive bounds to addition commutativity across multi-variable terms."
+    },
+    {
+      "id": "R2",
+      "split": "train",
+      "tier": "medium",
+      "track": "rh_sublemma",
+      "name": "r2_lattice_mul_comm_left_le",
+      "signature": "theorem r2_lattice_mul_comm_left_le (x y k : Nat) (h : x ≤ y) : k * x ≤ y * k",
+      "baseline_code": "theorem r2_lattice_mul_comm_left_le (x y k : Nat) (h : x ≤ y) : k * x ≤ y * k := by\n  have h1 : k * x ≤ k * y := Nat.mul_le_mul_left k h\n  have heq : k * y = y * k := Nat.mul_comm k y\n  exact heq ▸ h1\n",
+      "related_dag_urn": "urn:lean:decl:New.ColengthDvd.trans",
+      "hint": "Stash this lemma! It bridges left-scaling monotonicity to commutative right-scaling products."
+    },
+    {
+      "id": "C3",
+      "split": "heldout",
+      "tier": "easy",
+      "track": "curriculum",
+      "name": "c3_nat_succ_le_succ_identity",
+      "signature": "theorem c3_nat_succ_le_succ_identity (a b : Nat) (h : a ≤ b) : Nat.succ a ≤ Nat.succ b",
+      "baseline_code": "theorem c3_nat_succ_le_succ_identity (a b : Nat) (h : a ≤ b) : Nat.succ a ≤ Nat.succ b := by\n  have h1 : a + 1 ≤ b + 1 := Nat.add_le_add_right h 1\n  have heq1 : Nat.succ a = a + 1 := Nat.succ_eq_add_one a\n  have heq2 : Nat.succ b = b + 1 := Nat.succ_eq_add_one b\n  rw [heq1, heq2]\n  exact h1\n",
+      "related_dag_urn": "urn:lean:decl:New.zeros_on_line",
+      "hint": "Nat.succ_le_succ directly proves this."
+    },
+    {
+      "id": "R3",
+      "split": "heldout",
+      "tier": "hard",
+      "track": "rh_sublemma",
+      "name": "r3_amplitude_cutoff_bound",
+      "signature": "theorem r3_amplitude_cutoff_bound (a b c d e f k : Nat) (h1 : a ≤ b) (h2 : c ≤ d) (h3 : e ≤ f) : k * (a + c + e) ≤ (f + (d + b)) * k",
+      "baseline_code": "theorem r3_amplitude_cutoff_bound (a b c d e f k : Nat) (h1 : a ≤ b) (h2 : c ≤ d) (h3 : e ≤ f) : k * (a + c + e) ≤ (f + (d + b)) * k := by\n  have hab : a + c ≤ d + b := by\n    have h : a + c ≤ b + d := Nat.add_le_add h1 h2\n    have heq : b + d = d + b := Nat.add_comm b d\n    exact heq ▸ h\n  have habc : (a + c) + e ≤ (d + b) + f := Nat.add_le_add hab h3\n  have hcomm : (d + b) + f = f + (d + b) := Nat.add_comm (d + b) f\n  have hsum : a + c + e ≤ f + (d + b) := hcomm ▸ habc\n  have hmul : k * (a + c + e) ≤ k * (f + (d + b)) := Nat.mul_le_mul_left k hsum\n  have heqmul : k * (f + (d + b)) = (f + (d + b)) * k := Nat.mul_comm k (f + (d + b))\n  exact heqmul ▸ hmul\n",
+      "related_dag_urn": "urn:lean:decl:New.Filling.hasSum_amplitudeSum_of_cutoff",
+      "hint": "Reuse any stashed monotone-sum-commute / scaling helper lemmas from Train to compress this proof."
+    }
+  ]
+}
