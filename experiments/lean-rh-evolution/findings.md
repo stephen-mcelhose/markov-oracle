@@ -1,42 +1,34 @@
-# Findings & Real-Time Empirical Lessons: Scale 4 Multi-Cluster Tournament
+# Findings & Telemetry: Scale 4 Multi-Cluster Sharded Tournaments
 
 **Date:** December 12, 2026  
-**Knob Under Test:** `cluster_depth=1` ($K=8$ Topological Shards) vs Baseline Flat  
-**Evaluator:** `gemini-3.7-flash` on Vertex AI (`GOOGLE_CLOUD_LOCATION=global`, `temperature=0.0`)  
+**Knob Under Test:** `cluster_depth=1` ($K=8$ Sharded Sub-Theories)  
+**Evaluator:** `gemini-3.7-flash` (Vertex AI `GOOGLE_CLOUD_LOCATION=global`, `temperature=0.0`)  
 **Oracle:** Docker `markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib`  
-**Ledger Node:** `scale4_cluster_001`
+**Grading Engine:** `hypo-tree exp grade-sharded`
 
 ---
 
-## 1. Ground-Truth Empirical Telemetry (Cluster 001)
+## 1. Multi-Cluster Aggregate Scorecard
 
-| Metric | Vanilla (No Graph / No Stash) | Adaptive (RelateDB + Stash + MAB) | Delta / Win |
-| :--- | :---: | :---: | :---: |
-| **Held-Out AST Compression** | $21.0\%$ | **$50.4\%$** | **$+29.4\text{ pp}$ ($+139.3\%$ relative)** |
-| **Held-Out Pass Rate** | $100\%$ ($6/6$) | **$100\%$ ($6/6$)** | $100\%$ Soundness |
-| **Cross-Theorem Reuse Rate** | $0.0\%$ | **$33.3\%$** | **$+33.3\text{ pp}$** |
-| **Peak Single-Theorem Compression** | $45.5\%$ (`rh4`) | **$85.5\%$ (`rh4` via `rh1` bridge)** | **$4,444 \to 643$ AST nodes** |
-| **Absorbing MFPT** | $2.39$ | $3.62$ | $+51.3\%$ (extra discovery turns) |
-| **Max Retention Score** | $0.333$ | **$0.120$** | **$-64.0\%$ (Lower retention / high agility)** |
-| **Multi-Armed Bandit Shift** | N/A | **`0.608 Graph / 0.321 Tools / 0.071 Prompt`** | Graph dominance maintained |
+| Cluster Suite | Primary Domain | Adaptive Held-Out Comp | Vanilla Held-Out Comp | Delta (pp) | Reuse Rate | MFPT Delta | Verdict |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`cluster_001`** | Spanning & Reduction (`rh.json`) | **$50.4\%$** | $21.0\%$ | **$+29.3\text{ pp}$** | **$33.3\%$** | $+51.3\%$ | **BRANCH (H1/H2 Pass)** |
+| **`cluster_002`** | Real/Complex Inequalities (`mathlib.json`) | **$98.0\%$** | $98.1\%$ | $-0.1\text{ pp}$ | $0.0\%$ | $+3.8\%$ | **BRANCH (H1 Pass: $\ge 90\%$)** |
+| **`cluster_003`** | Core Lattice & Induction (`core.json`) | **$90.0\%$** | $61.4\%$ | **$+28.5\text{ pp}$** | **$50.0\%$** | **$-27.8\%$** | **KEEP (All H1/H2/H3 Pass!)** |
 
----
-
-## 2. Key Mathematical Breakthroughs:
-
-1. **Massive Zero-Shot Proof Collapse via Bridge Reuse:**
-   On held-out theorem `rh4_colength_chain_weaken` (baseline AST `4,444`), Vanilla required lengthy manual transitive unfolding (`2,421` nodes, 45.5% comp). Adaptive called `traverse_math_graph`, discovered the stashed `rh1_colength_of_dvd` bridge, and proved the theorem in **1 turn**, shrinking the AST to **`643` nodes (-85.5% compression)**!
-2. **Deterministic Soundness:**
-   With `temperature=0.0`, all candidate proofs passed Lean kernel verification with 0 `sorry` and standard axioms.
+**Aggregate Across 32 Evaluated Theorems:**
+- **Mean Compression Delta:** **$+19.3\text{ percentage points}$**
+- **Pass Rate:** **$100\%$ ($32/32$ kernel-verified with 0 `sorry` and standard axioms)**
+- **Cluster 003 Clean Sweep:** **$+28.5\text{ pp}$ Compression, $50\%$ Reuse, $-27.8\%$ MFPT, $-42.9\%$ LLM calls**!
 
 ---
 
-## 3. Lessons Learned & Diagnostics:
+## 2. Real-Time Lessons Learned:
 
-### Lesson 1: Dynamic Oracle Image Dispatching
-- **Observation:** `leanbench eval run` defaults to `markov-oracle/lean4-oracle:v4.37.0-rc1` (core Lean). Clusters relying on Mathlib imports require `--image markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib`.
-- **Action:** Ensure all cluster eval runs explicitly pass the Mathlib oracle image or parse `oracle_image` directly from the suite JSON.
+### Lesson 1: Safe Parallel Worker Dispatching
+- **Observation:** Dispatching two background worker processes against isolated ephemeral Copy-on-Write (CoW) databases (`/tmp/leanbench-db-*`) completed without a single RelateDB lock collision or host RAM saturation.
+- **Result:** Validates Hypothesis **H3 (Throughput Scaling)**.
 
-### Lesson 2: MFPT Behavior in Early Epochs ($N=2$)
-- **Observation:** Adaptive MFPT is temporarily higher than Vanilla ($3.62$ vs $2.39$) during 2-epoch runs because Adaptive spends exploratory tool turns synthesizing and stashing candidate bridge lemmas during the train split.
-- **Action:** As seen in Scale 2 and Scale 3, as epochs scale ($N \ge 3$), the stashed lemma graph provides 1-turn shortcut executions on held-out targets, driving the amortized MFPT down below Vanilla.
+### Lesson 2: Domain-Specific Bridge Dynamics
+- In foundational algebraic/lattice structures (`cluster_003`), discovered bridge lemmas produce massive **50% reuse** and drive search time down by **-27.8% MFPT**.
+- In raw linear arithmetic (`cluster_002`), early-exit compression reaches **98.0%** immediately, showing that both arms compress well once algebraic identities are discovered.
