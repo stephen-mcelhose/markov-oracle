@@ -94,6 +94,7 @@
 | **`docs/hypothesis-tree.md`** | Guided Hypothesis Tree (Arbor HTR) node ledger and branching lifecycle. |
 | **`../../docs/runbooks/hypo-tree.md`** | Operational runbook for `hypo-tree` (`init`, `pre-register`, `diagnose`, `grade`, `diff`, `backpropagate`). |
 | **`../../docs/runbooks/leanbench.md`** | Operational runbook for `leanbench` (kernel oracle, DAG reconciliation, baseline check, dry run, and eval execution). |
+| **`../../docs/runbooks/leandag-ingest.md`** | Operational runbook for `leandag-ingest` (corpus validation, RelateDB Golden Master ingestion, and DAG audit). |
 | **`AGENTS.md`** | Execution & governance contract: Mandatory pre-registration, single-knob cadence, fail-closed Docker oracle, secrets hygiene, and verbatim lessons learned. |
 | **`findings.md`** | Longitudinal findings: Verbatim metric comparison tables (Iterations 1–3 + Scale 2 Mathlib), 95% bootstrap CIs, stashed lemma proofs, and structured lessons learned. |
 | **`experiment-spec.md`** | Pre-registered specification for Scale 1 Iteration 1 (`mandatory_first`). |
