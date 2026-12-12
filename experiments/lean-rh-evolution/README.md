@@ -102,6 +102,7 @@
 | **`experiment-spec-scale2.md`** | Pre-registered specification for Scale 2 Mathlib4 sub-theory selection (`ℝ`). |
 | **`CONTEXT.md` & `SOURCES.md`** | Lean 4.37.0-rc1 domain terminology and pinned external repository commit SHAs. |
 | **`Dockerfile.lean4`** | Hardened container specification for non-root Lean 4.37.0-rc1 + official Mathlib4 `.olean` cache. |
+| **`EvolvedProofs.lean`** | Compendium of exact, kernel-verified Lean 4 proof artifacts discovered, stashed, and composed across all 3 scales. |
 | **`results/`** | Raw, unmutated JSON telemetry artifacts for every completed benchmark run. |
 
 ---
