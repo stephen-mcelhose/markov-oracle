@@ -1,0 +1,3800 @@
+{
+  "model": "gemini-3.7-flash",
+  "location": "global",
+  "timestamp": "2026-12-12T02:24:36.165154Z",
+  "arms": [
+    {
+      "arm": "pre_mvp",
+      "split": "heldout",
+      "trials": 6,
+      "passes": 5,
+      "pass_rate": 0.8333333333333334,
+      "mean_calls": 10,
+      "full_mfpt": 12.680424658994887,
+      "trace_mfpt": 2.4766858618983356,
+      "mean_spoke_dwell": 2.9706920432678805,
+      "max_retention": 0.9879999999999998,
+      "entropy_bits": 1.5209114559580292,
+      "dominant_strategy": "suggest_tool",
+      "trajectories": [
+        {
+          "session_id": "pre_mvp_inc-09",
+          "start_time": "2026-12-12T02:20:25.023644Z",
+          "end_time": "2026-12-12T02:20:42.736953Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:admin-portal"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:27.221199Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:28.636478Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc",
+                "urn:ops:module:shipping-svc:handler",
+                "urn:ops:module:shipping-svc:client",
+                "urn:ops:module:shipping-svc:config",
+                "urn:ops:runbook:rb_14",
+                "urn:ops:module:order-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:30.378323Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:admin-portal",
+                "urn:ops:service:order-api",
+                "urn:ops:service:shipping-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:33.362232Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:35.437969Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:37.108862Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:39.011338Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:40.996931Z"
+            },
+            {
+              "session_id": "",
+              "seq": 9,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:42.736953Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "pre_mvp_inc-10",
+          "start_time": "2026-12-12T02:20:42.736969Z",
+          "end_time": "2026-12-12T02:20:58.733998Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:edge-gateway"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:44.874844Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:46.505641Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc",
+                "urn:ops:module:auth-svc:handler",
+                "urn:ops:module:auth-svc:client",
+                "urn:ops:module:auth-svc:config",
+                "urn:ops:runbook:rb_13",
+                "urn:ops:module:account-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:48.076612Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:52.124905Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:53.723134Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:55.346118Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:57.170748Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:58.733998Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "pre_mvp_inc-11",
+          "start_time": "2026-12-12T02:20:25.023638Z",
+          "end_time": "0001-01-01T00:00:00Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:27.359667Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:28.999101Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:service:shipping-svc",
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:30.570296Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:32.211423Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:runbook:rb_17"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:36.378838Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_01",
+                "urn:ops:runbook:rb_11",
+                "urn:ops:runbook:rb_13"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:39.282812Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:runbook:rb_08"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:41.376742Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:module:order-api:handler",
+                "urn:ops:module:order-api:client",
+                "urn:ops:module:order-api:config",
+                "urn:ops:runbook:rb_08",
+                "urn:ops:runbook:rb_28"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:49.118166Z"
+            },
+            {
+              "session_id": "",
+              "seq": 9,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:51.524702Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 10,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:53.067162Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 11,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:55.126578Z"
+            },
+            {
+              "session_id": "",
+              "seq": 12,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:56.73414Z"
+            },
+            {
+              "session_id": "",
+              "seq": 13,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:02.786796Z"
+            },
+            {
+              "session_id": "",
+              "seq": 14,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:04.196105Z"
+            },
+            {
+              "session_id": "",
+              "seq": 15,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:06.843339Z"
+            },
+            {
+              "session_id": "",
+              "seq": 16,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:08.31621Z"
+            }
+          ],
+          "success": false
+        },
+        {
+          "session_id": "pre_mvp_inc-12",
+          "start_time": "2026-12-12T02:20:44.447559Z",
+          "end_time": "2026-12-12T02:21:02.979305Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:mobile-bff"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:46.876338Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:48.443246Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:mobile-bff",
+                "urn:ops:service:checkout-api",
+                "urn:ops:service:payment-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:50.057201Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc",
+                "urn:ops:module:payment-svc:handler",
+                "urn:ops:module:payment-svc:client",
+                "urn:ops:module:payment-svc:config",
+                "urn:ops:runbook:rb_10",
+                "urn:ops:runbook:rb_30"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:51.991845Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:55.617334Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:57.468722Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:59.478958Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:00.995991Z"
+            },
+            {
+              "session_id": "",
+              "seq": 9,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:02.979306Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "pre_mvp_inc-13",
+          "start_time": "2026-12-12T02:20:58.734011Z",
+          "end_time": "2026-12-12T02:21:13.641784Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:checkout-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:00.527167Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:01.723996Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:03.232548Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:07.178241Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:08.690574Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:10.512123Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:12.101235Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:13.641784Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "pre_mvp_inc-14",
+          "start_time": "2026-12-12T02:20:25.023625Z",
+          "end_time": "2026-12-12T02:20:44.447531Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:27.444088Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:module:order-api:handler",
+                "urn:ops:module:order-api:client",
+                "urn:ops:module:order-api:config",
+                "urn:ops:runbook:rb_08",
+                "urn:ops:runbook:rb_28"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:28.923685Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:30.696878Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:event-bus"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:32.416029Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:event-bus",
+                "urn:ops:module:event-bus:handler",
+                "urn:ops:module:event-bus:client",
+                "urn:ops:module:event-bus:config",
+                "urn:ops:runbook:rb_20",
+                "urn:ops:module:payment-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:34.95123Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:37.479817Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "change_code_artifact",
+              "status": "error",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:39.284488Z",
+              "error": "sandbox write lock conflict: retry patch submission"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:41.02814Z"
+            },
+            {
+              "session_id": "",
+              "seq": 9,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:42.678477Z"
+            },
+            {
+              "session_id": "",
+              "seq": 10,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:20:44.447532Z"
+            }
+          ],
+          "success": true
+        }
+      ]
+    },
+    {
+      "arm": "post_mvp_train",
+      "split": "train",
+      "trials": 8,
+      "passes": 8,
+      "pass_rate": 1,
+      "mean_calls": 6.75,
+      "full_mfpt": 7.956477417934909,
+      "trace_mfpt": 1.3576169135906961,
+      "mean_spoke_dwell": 1.939038366182926,
+      "max_retention": 0.9880952380952379,
+      "entropy_bits": 0.74841225306678,
+      "dominant_strategy": "suggest_graph",
+      "trajectories": [
+        {
+          "session_id": "post_mvp_train_inc-01",
+          "start_time": "2026-12-12T02:21:41.409641Z",
+          "end_time": "2026-12-12T02:21:53.729645Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:checkout-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:44.248651Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:45.62271Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:47.14344Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:50.36654Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:52.191326Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:53.729646Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_train_inc-02",
+          "start_time": "2026-12-12T02:21:39.525509Z",
+          "end_time": "2026-12-12T02:21:49.820943Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:mobile-bff"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:41.390939Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:session-redis"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:42.926242Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:session-redis",
+                "urn:ops:module:session-redis:handler",
+                "urn:ops:module:session-redis:client",
+                "urn:ops:module:session-redis:config",
+                "urn:ops:runbook:rb_18",
+                "urn:ops:module:pricing-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:44.216889Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:session-redis:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:46.91742Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:session-redis:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:48.348291Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:session-redis:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:49.820944Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_train_inc-03",
+          "start_time": "2026-12-12T02:21:29.315647Z",
+          "end_time": "2026-12-12T02:21:41.409628Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:31.037478Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:ledger-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:33.061595Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:service:payment-svc",
+                "urn:ops:service:ledger-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:34.580895Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:ledger-db",
+                "urn:ops:module:ledger-db:handler",
+                "urn:ops:module:ledger-db:client",
+                "urn:ops:module:ledger-db:config",
+                "urn:ops:runbook:rb_16",
+                "urn:ops:module:payment-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:36.364379Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:ledger-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:38.59326Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:ledger-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:40.075757Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:ledger-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:41.409628Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_train_inc-04",
+          "start_time": "2026-12-12T02:21:13.681708Z",
+          "end_time": "2026-12-12T02:21:24.84084Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:catalog-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:15.717455Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:search-index"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:17.775444Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:search-index",
+                "urn:ops:module:search-index:handler",
+                "urn:ops:module:search-index:client",
+                "urn:ops:module:search-index:config",
+                "urn:ops:runbook:rb_19",
+                "urn:ops:module:catalog-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:19.166493Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:search-index:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:21.618244Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:search-index:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:23.229932Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:search-index:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:24.840841Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_train_inc-05",
+          "start_time": "2026-12-12T02:21:35.728837Z",
+          "end_time": "2026-12-12T02:21:50.674396Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:partner-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:37.450869Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:event-bus"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:38.606223Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:partner-api",
+                "urn:ops:service:order-api",
+                "urn:ops:service:event-bus"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:41.931353Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:event-bus",
+                "urn:ops:module:event-bus:handler",
+                "urn:ops:module:event-bus:client",
+                "urn:ops:module:event-bus:config",
+                "urn:ops:runbook:rb_20",
+                "urn:ops:module:payment-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:43.899651Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:47.544819Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:49.058953Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:50.674396Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_train_inc-06",
+          "start_time": "2026-12-12T02:21:13.681736Z",
+          "end_time": "2026-12-12T02:21:29.315633Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:checkout-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:16.776055Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:session-redis"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:18.362773Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:checkout-api",
+                "urn:ops:service:pricing-svc",
+                "urn:ops:service:session-redis"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:20.135076Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:session-redis",
+                "urn:ops:module:session-redis:handler",
+                "urn:ops:module:session-redis:client",
+                "urn:ops:module:session-redis:config",
+                "urn:ops:runbook:rb_18",
+                "urn:ops:module:pricing-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:21.66235Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:session-redis:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:24.74543Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:session-redis:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:27.759524Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:session-redis:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:29.315633Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_train_inc-07",
+          "start_time": "2026-12-12T02:21:24.840877Z",
+          "end_time": "2026-12-12T02:21:39.525498Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:account-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:27.434788Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:notification-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:29.398067Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:account-api",
+                "urn:ops:module:account-api:handler",
+                "urn:ops:module:account-api:client",
+                "urn:ops:module:account-api:config",
+                "urn:ops:runbook:rb_07",
+                "urn:ops:runbook:rb_27"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:32.275461Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config",
+                "urn:ops:runbook:rb_05",
+                "urn:ops:runbook:rb_07",
+                "urn:ops:runbook:rb_14",
+                "urn:ops:module:event-bus:handler",
+                "urn:ops:module:event-bus:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:34.484752Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:36.60926Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:37.98004Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:39.525498Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_train_inc-08",
+          "start_time": "2026-12-12T02:21:13.681703Z",
+          "end_time": "2026-12-12T02:21:35.728824Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:search-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:15.904254Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:17.308641Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:search-api",
+                "urn:ops:service:pricing-svc",
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:18.878209Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:23.417237Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:28.496128Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:32.469926Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:33.98651Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:35.728824Z"
+            }
+          ],
+          "success": true
+        }
+      ]
+    },
+    {
+      "arm": "post_mvp_baseline",
+      "split": "heldout",
+      "trials": 6,
+      "passes": 6,
+      "pass_rate": 1,
+      "mean_calls": 7.166666666666667,
+      "full_mfpt": 8.406184140078201,
+      "trace_mfpt": 1.601870162679864,
+      "mean_spoke_dwell": 1.793455212394278,
+      "max_retention": 0.9843750000000002,
+      "entropy_bits": 0.9390911090394994,
+      "dominant_strategy": "suggest_graph",
+      "trajectories": [
+        {
+          "session_id": "post_mvp_baseline_inc-09",
+          "start_time": "2026-12-12T02:21:53.83995Z",
+          "end_time": "2026-12-12T02:22:06.068441Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:admin-portal"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:55.596542Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:57.530072Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc",
+                "urn:ops:module:shipping-svc:handler",
+                "urn:ops:module:shipping-svc:client",
+                "urn:ops:module:shipping-svc:config",
+                "urn:ops:runbook:rb_14",
+                "urn:ops:module:order-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:58.892753Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:01.964391Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:04.002018Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:06.068442Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_baseline_inc-10",
+          "start_time": "2026-12-12T02:22:20.288553Z",
+          "end_time": "2026-12-12T02:22:31.983648Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:edge-gateway"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:22.128709Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:23.740093Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc",
+                "urn:ops:module:auth-svc:handler",
+                "urn:ops:module:auth-svc:client",
+                "urn:ops:module:auth-svc:config",
+                "urn:ops:runbook:rb_13",
+                "urn:ops:module:account-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:25.483912Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:28.869389Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:30.354168Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:31.983648Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_baseline_inc-11",
+          "start_time": "2026-12-12T02:21:53.839935Z",
+          "end_time": "2026-12-12T02:22:27.717508Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:55.725366Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:57.152196Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:58.930907Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:service:shipping-svc",
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:01.467537Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:runbook:rb_17"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:04.370683Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:06.13565Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_01",
+                "urn:ops:runbook:rb_11",
+                "urn:ops:runbook:rb_13"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:11.281948Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:24.688148Z"
+            },
+            {
+              "session_id": "",
+              "seq": 9,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:26.193894Z"
+            },
+            {
+              "session_id": "",
+              "seq": 10,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:27.717508Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_baseline_inc-12",
+          "start_time": "2026-12-12T02:22:06.06845Z",
+          "end_time": "2026-12-12T02:22:20.288538Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:mobile-bff"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:07.81833Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:09.460932Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:mobile-bff",
+                "urn:ops:service:checkout-api",
+                "urn:ops:service:payment-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:11.057373Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc",
+                "urn:ops:module:payment-svc:handler",
+                "urn:ops:module:payment-svc:client",
+                "urn:ops:module:payment-svc:config",
+                "urn:ops:runbook:rb_10",
+                "urn:ops:runbook:rb_30"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:12.809213Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:17.226575Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:18.684889Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:20.288539Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_baseline_inc-13",
+          "start_time": "2026-12-12T02:22:12.531135Z",
+          "end_time": "2026-12-12T02:22:28.426065Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:checkout-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:17.993854Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:19.647555Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:21.330297Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:25.396125Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:26.909915Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:28.426066Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "post_mvp_baseline_inc-14",
+          "start_time": "2026-12-12T02:21:53.839915Z",
+          "end_time": "2026-12-12T02:22:12.531114Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:56.347478Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:module:order-api:handler",
+                "urn:ops:module:order-api:client",
+                "urn:ops:module:order-api:config",
+                "urn:ops:runbook:rb_08",
+                "urn:ops:runbook:rb_28"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:21:57.981448Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:00.484454Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:event-bus"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:02.987717Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:event-bus",
+                "urn:ops:module:event-bus:handler",
+                "urn:ops:module:event-bus:client",
+                "urn:ops:module:event-bus:config",
+                "urn:ops:runbook:rb_20",
+                "urn:ops:module:payment-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:06.024484Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:08.853591Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:10.658795Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:12.531114Z"
+            }
+          ],
+          "success": true
+        }
+      ]
+    },
+    {
+      "arm": "arm_graph",
+      "split": "heldout",
+      "trials": 6,
+      "passes": 6,
+      "pass_rate": 1,
+      "mean_calls": 6.666666666666667,
+      "full_mfpt": 7.930729947811752,
+      "trace_mfpt": 1.4574293088739034,
+      "mean_spoke_dwell": 1.8576498458379855,
+      "max_retention": 0.9843750000000002,
+      "entropy_bits": 0.9881885961122748,
+      "dominant_strategy": "suggest_graph",
+      "learned_edges": 20,
+      "heldout_reward": 0.022624019856982383,
+      "trajectories": [
+        {
+          "session_id": "arm_graph_inc-09",
+          "start_time": "2026-12-12T02:22:32.030726Z",
+          "end_time": "2026-12-12T02:22:43.902624Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:admin-portal"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:33.805316Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:35.591808Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc",
+                "urn:ops:module:shipping-svc:handler",
+                "urn:ops:module:shipping-svc:client",
+                "urn:ops:module:shipping-svc:config",
+                "urn:ops:runbook:rb_14",
+                "urn:ops:module:order-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:37.339897Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:40.738712Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:42.356546Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:43.902625Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_graph_inc-10",
+          "start_time": "2026-12-12T02:22:54.08845Z",
+          "end_time": "2026-12-12T02:23:05.554613Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:edge-gateway"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:56.034368Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:57.375051Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc",
+                "urn:ops:module:auth-svc:handler",
+                "urn:ops:module:auth-svc:client",
+                "urn:ops:module:auth-svc:config",
+                "urn:ops:runbook:rb_13",
+                "urn:ops:module:account-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:58.932468Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:02.180969Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:03.96669Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:05.554614Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_graph_inc-11",
+          "start_time": "2026-12-12T02:22:32.030661Z",
+          "end_time": "2026-12-12T02:22:54.088433Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:33.830568Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:35.568273Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:service:shipping-svc",
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:37.234928Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:39.290564Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:43.887921Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:50.252867Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:51.807716Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:54.088434Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_graph_inc-12",
+          "start_time": "2026-12-12T02:22:43.902634Z",
+          "end_time": "2026-12-12T02:22:58.181202Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:mobile-bff"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:45.908265Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:47.259443Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc",
+                "urn:ops:module:payment-svc:handler",
+                "urn:ops:module:payment-svc:client",
+                "urn:ops:module:payment-svc:config",
+                "urn:ops:runbook:rb_10",
+                "urn:ops:runbook:rb_30"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:49.223802Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:54.767667Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:56.503514Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:58.181202Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_graph_inc-13",
+          "start_time": "2026-12-12T02:22:57.201213Z",
+          "end_time": "2026-12-12T02:23:19.393205Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:checkout-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:59.686145Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:01.287363Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:02.709304Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:15.403923Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:17.645088Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:19.393205Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_graph_inc-14",
+          "start_time": "2026-12-12T02:22:32.030641Z",
+          "end_time": "2026-12-12T02:22:57.201204Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:35.303833Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:module:order-api:handler",
+                "urn:ops:module:order-api:client",
+                "urn:ops:module:order-api:config",
+                "urn:ops:runbook:rb_08",
+                "urn:ops:runbook:rb_28"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:37.489394Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:39.883105Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:event-bus"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:41.869121Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config",
+                "urn:ops:runbook:rb_05",
+                "urn:ops:runbook:rb_07",
+                "urn:ops:runbook:rb_14",
+                "urn:ops:module:account-api:client",
+                "urn:ops:module:account-api:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:48.641303Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:53.637906Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:55.288031Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:22:57.201205Z"
+            }
+          ],
+          "success": true
+        }
+      ]
+    },
+    {
+      "arm": "arm_tools",
+      "split": "heldout",
+      "trials": 6,
+      "passes": 6,
+      "pass_rate": 1,
+      "mean_calls": 7.166666666666667,
+      "full_mfpt": 8.392643224627678,
+      "trace_mfpt": 1.4452459527879031,
+      "mean_spoke_dwell": 2.0913876298176626,
+      "max_retention": 0.9880952380952379,
+      "entropy_bits": 1.0169190317445802,
+      "dominant_strategy": "suggest_graph",
+      "heldout_reward": 0.000644331136452945,
+      "trajectories": [
+        {
+          "session_id": "arm_tools_inc-09",
+          "start_time": "2026-12-12T02:23:19.441241Z",
+          "end_time": "2026-12-12T02:23:31.731904Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_and_analyze_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:template:drain_002",
+                "urn:ops:template:drain_001",
+                "urn:ops:sig:admin-portal:timeout"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:21.43779Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "get_and_analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:23.238022Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc",
+                "urn:ops:module:shipping-svc:handler",
+                "urn:ops:module:shipping-svc:client",
+                "urn:ops:module:shipping-svc:config",
+                "urn:ops:runbook:rb_14",
+                "urn:ops:module:order-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:25.028989Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:28.318848Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:30.046597Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:31.731904Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_tools_inc-10",
+          "start_time": "2026-12-12T02:23:31.731923Z",
+          "end_time": "2026-12-12T02:23:45.090713Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_and_analyze_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:template:drain_002",
+                "urn:ops:template:drain_001",
+                "urn:ops:sig:edge-gateway:timeout"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:34.082511Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "get_and_analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:35.82588Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc",
+                "urn:ops:module:auth-svc:handler",
+                "urn:ops:module:auth-svc:client",
+                "urn:ops:module:auth-svc:config",
+                "urn:ops:runbook:rb_13",
+                "urn:ops:module:account-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:37.502806Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:40.907101Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:43.50219Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:45.090713Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_tools_inc-11",
+          "start_time": "2026-12-12T02:23:19.44122Z",
+          "end_time": "2026-12-12T02:23:58.208789Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_and_analyze_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:template:drain_002",
+                "urn:ops:template:drain_001",
+                "urn:ops:sig:order-api:timeout"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:22.582846Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "get_and_analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:24.644225Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:27.034008Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:service:shipping-svc",
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:31.673921Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:35.770702Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:44.890392Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:46.548402Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:49.372543Z"
+            },
+            {
+              "session_id": "",
+              "seq": 9,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:51.723903Z"
+            },
+            {
+              "session_id": "",
+              "seq": 10,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:54.607025Z"
+            },
+            {
+              "session_id": "",
+              "seq": 11,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:56.561214Z"
+            },
+            {
+              "session_id": "",
+              "seq": 12,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:58.20879Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_tools_inc-12",
+          "start_time": "2026-12-12T02:23:45.090727Z",
+          "end_time": "2026-12-12T02:23:57.810682Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_and_analyze_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:template:drain_002",
+                "urn:ops:template:drain_001",
+                "urn:ops:sig:mobile-bff:timeout"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:46.685479Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "get_and_analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:48.261084Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc",
+                "urn:ops:module:payment-svc:handler",
+                "urn:ops:module:payment-svc:client",
+                "urn:ops:module:payment-svc:config",
+                "urn:ops:runbook:rb_10",
+                "urn:ops:runbook:rb_30"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:50.072061Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:54.242689Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:56.015595Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:57.810683Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_tools_inc-13",
+          "start_time": "2026-12-12T02:23:35.078724Z",
+          "end_time": "2026-12-12T02:23:51.122168Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_and_analyze_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:template:drain_002",
+                "urn:ops:template:drain_001",
+                "urn:ops:sig:checkout-api:timeout"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:37.271984Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "get_and_analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:39.712057Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:42.610253Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:47.365431Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:49.386404Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:51.122169Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_tools_inc-14",
+          "start_time": "2026-12-12T02:23:19.441208Z",
+          "end_time": "2026-12-12T02:23:35.078712Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_and_analyze_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:template:drain_002",
+                "urn:ops:template:drain_001",
+                "urn:ops:sig:order-api:timeout"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:21.6632Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:module:order-api:handler",
+                "urn:ops:module:order-api:client",
+                "urn:ops:module:order-api:config",
+                "urn:ops:runbook:rb_08",
+                "urn:ops:runbook:rb_28"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:23.945987Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "get_and_analyze_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:sig:order-api:timeout"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:27.245859Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "get_and_analyze_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:template:drain_001",
+                "urn:ops:sig:order-api:timeout"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:29.106674Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:31.854545Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:33.472794Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:23:35.078713Z"
+            }
+          ],
+          "success": true
+        }
+      ]
+    },
+    {
+      "arm": "arm_prompt",
+      "split": "heldout",
+      "trials": 6,
+      "passes": 6,
+      "pass_rate": 1,
+      "mean_calls": 6.833333333333333,
+      "full_mfpt": 8.17669586773928,
+      "trace_mfpt": 1.474308140859812,
+      "mean_spoke_dwell": 1.8740852283010425,
+      "max_retention": 0.9865771812080538,
+      "entropy_bits": 1.065257853255275,
+      "dominant_strategy": "suggest_graph",
+      "heldout_reward": 0.010919973605849953,
+      "trajectories": [
+        {
+          "session_id": "arm_prompt_inc-09",
+          "start_time": "2026-12-12T02:23:58.274755Z",
+          "end_time": "2026-12-12T02:24:12.85093Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:admin-portal"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:01.112596Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:02.793707Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:shipping-svc",
+                "urn:ops:module:shipping-svc:handler",
+                "urn:ops:module:shipping-svc:client",
+                "urn:ops:module:shipping-svc:config",
+                "urn:ops:runbook:rb_14",
+                "urn:ops:module:order-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:04.661859Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:09.244954Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:10.987537Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:shipping-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:12.85093Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_prompt_inc-10",
+          "start_time": "2026-12-12T02:24:25.377217Z",
+          "end_time": "2026-12-12T02:24:36.112532Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:edge-gateway"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:27.434001Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:29.228922Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:auth-svc",
+                "urn:ops:module:auth-svc:handler",
+                "urn:ops:module:auth-svc:client",
+                "urn:ops:module:auth-svc:config",
+                "urn:ops:runbook:rb_13",
+                "urn:ops:module:account-api:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:31.554014Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:33.457901Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:34.75304Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:auth-svc:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:36.112533Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_prompt_inc-11",
+          "start_time": "2026-12-12T02:23:58.274732Z",
+          "end_time": "2026-12-12T02:24:25.3772Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:00.832384Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:02.513606Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:04.414357Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "get_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:service:shipping-svc",
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:09.309313Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:runbook:rb_17"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:12.414502Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:17.531032Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:19.376936Z"
+            },
+            {
+              "session_id": "",
+              "seq": 8,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:21.922445Z"
+            },
+            {
+              "session_id": "",
+              "seq": 9,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:23.688155Z"
+            },
+            {
+              "session_id": "",
+              "seq": 10,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:25.3772Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_prompt_inc-12",
+          "start_time": "2026-12-12T02:24:12.850939Z",
+          "end_time": "2026-12-12T02:24:25.712453Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:mobile-bff"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:14.744925Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:17.379973Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:payment-svc",
+                "urn:ops:module:payment-svc:handler",
+                "urn:ops:module:payment-svc:client",
+                "urn:ops:module:payment-svc:config",
+                "urn:ops:runbook:rb_10",
+                "urn:ops:runbook:rb_30"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:19.369379Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:22.504141Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:24.087669Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:payment-svc:client"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:25.712453Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_prompt_inc-13",
+          "start_time": "2026-12-12T02:24:13.678331Z",
+          "end_time": "2026-12-12T02:24:25.782991Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:checkout-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:16.252852Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_trace",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:18.141071Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:inventory-db",
+                "urn:ops:module:inventory-db:handler",
+                "urn:ops:module:inventory-db:client",
+                "urn:ops:module:inventory-db:config",
+                "urn:ops:runbook:rb_17",
+                "urn:ops:module:inventory-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:19.563657Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:22.798719Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:24.296269Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:inventory-db:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:25.782992Z"
+            }
+          ],
+          "success": true
+        },
+        {
+          "session_id": "arm_prompt_inc-14",
+          "start_time": "2026-12-12T02:23:58.274723Z",
+          "end_time": "2026-12-12T02:24:13.678318Z",
+          "calls": [
+            {
+              "session_id": "",
+              "seq": 1,
+              "tool_name": "get_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:00.534546Z"
+            },
+            {
+              "session_id": "",
+              "seq": 2,
+              "tool_name": "analyze_logs",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:template:drain_002",
+                "urn:ops:template:drain_001",
+                "urn:ops:sig:order-api:timeout"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:02.130472Z"
+            },
+            {
+              "session_id": "",
+              "seq": 3,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:order-api",
+                "urn:ops:module:order-api:handler",
+                "urn:ops:module:order-api:client",
+                "urn:ops:module:order-api:config",
+                "urn:ops:runbook:rb_08",
+                "urn:ops:runbook:rb_28"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:04.429857Z"
+            },
+            {
+              "session_id": "",
+              "seq": 4,
+              "tool_name": "traverse_ops_graph",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:service:event-bus",
+                "urn:ops:module:event-bus:handler",
+                "urn:ops:module:event-bus:client",
+                "urn:ops:module:event-bus:config",
+                "urn:ops:runbook:rb_20",
+                "urn:ops:module:payment-svc:handler"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:07.25737Z"
+            },
+            {
+              "session_id": "",
+              "seq": 5,
+              "tool_name": "change_code_artifact",
+              "status": "committed",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:09.954413Z"
+            },
+            {
+              "session_id": "",
+              "seq": 6,
+              "tool_name": "review_code_artifact",
+              "status": "read",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:11.908496Z"
+            },
+            {
+              "session_id": "",
+              "seq": 7,
+              "tool_name": "deploy_artifact",
+              "status": "verified",
+              "touched_urns": [
+                "urn:ops:module:event-bus:config"
+              ],
+              "duration": 0,
+              "timestamp": "2026-12-12T02:24:13.678318Z"
+            }
+          ],
+          "success": true
+        }
+      ]
+    }
+  ],
+  "initial_post_mvp_weights": {
+    "improve_graph": 0.45,
+    "improve_prompt": 0.1,
+    "improve_tools": 0.45
+  },
+  "final_post_mvp_weights": {
+    "improve_graph": 0.45248952852804647,
+    "improve_prompt": 0.09996650717088074,
+    "improve_tools": 0.4475439643010728
+  },
+  "winner": "improve_graph"
+}
