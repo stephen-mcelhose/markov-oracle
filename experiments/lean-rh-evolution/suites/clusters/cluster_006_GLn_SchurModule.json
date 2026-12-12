@@ -1,0 +1,61 @@
+{
+  "suite_name": "cluster_006",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "C6_T1",
+      "split": "train",
+      "track": "Lib.GLn.SchurModule",
+      "tier": "medium",
+      "name": "New.isCuspKernel_typeKernel",
+      "signature": "theorem isCuspKernel_typeKernel [Nonempty n] {l : NumberField.InfinitePlace E → n → ℤ} {B : ℕ} (h : ∀ w : NumberField.InfinitePlace E, (toHCParam s (l w)).HasLargeGap B) : IsCuspKernel B (typeKernel (E",
+      "baseline_code": "-- Baseline New.isCuspKernel_typeKernel\ntheorem isCuspKernel_typeKernel [Nonempty n] {l : NumberField.InfinitePlace E → n → ℤ} {B : ℕ} (h : ∀ w : NumberField.InfinitePlace E, (toHCParam s (l w)).HasLargeGap B) : IsCuspKernel B (typeKernel (E := by\n  sorry\n"
+    },
+    {
+      "id": "C6_T2",
+      "split": "train",
+      "track": "Lib.GLn.SchurModule",
+      "tier": "simple",
+      "name": "toPoly_weylEval",
+      "signature": "lemma toPoly_weylEval : toPoly n κ (weylEval n κ y) = weylKernel n κ y",
+      "baseline_code": "-- Baseline toPoly_weylEval\nlemma toPoly_weylEval : toPoly n κ (weylEval n κ y) = weylKernel n κ y := by\n  sorry\n"
+    },
+    {
+      "id": "C6_T3",
+      "split": "train",
+      "track": "Lib.GLn.SchurModule",
+      "tier": "medium",
+      "name": "New.LevelPlaces.LevelForm.innerAt_eq_stdClassSum",
+      "signature": "lemma innerAt_eq_stdClassSum : innerAt σ φ φ' = σ⁻¹ (stdClassSum (levelOf S.placeAt H) fun g : Gf E n ↦ gramForm (σ ∘ φ g) (σ ∘ φ' g))",
+      "baseline_code": "-- Baseline New.LevelPlaces.LevelForm.innerAt_eq_stdClassSum\nlemma innerAt_eq_stdClassSum : innerAt σ φ φ' = σ⁻¹ (stdClassSum (levelOf S.placeAt H) fun g : Gf E n ↦ gramForm (σ ∘ φ g) (σ ∘ φ' g)) := by\n  sorry\n"
+    },
+    {
+      "id": "C6_H1",
+      "split": "heldout",
+      "track": "Lib.GLn.SchurModule",
+      "tier": "medium",
+      "name": "New.Filling.coe_weylElem_mul",
+      "signature": "theorem coe_weylElem_mul (hσ : σ ∈ floorGroup 𝔰.ϱ) : ((weylElem 𝔰.ϱ p * σ : T.G) : Matrix 𝔰.BesselIndex 𝔰.BesselIndex A) = fromBlocks 0 (fromCols 0 (diagonal fun a : Fin 𝔰.ϱ ↦ star ((p a)⁻¹ : Aˣ).val)) (fromRows 0 (diagonal fun a : Fin 𝔰.ϱ ↦ (p a).val)) (fromBlocks (σ : Matrix 𝔰.BesselIndex 𝔰.BesselIndex A).toBlocks₂₂.toBlocks₁₁ 0 0 0)",
+      "baseline_code": "-- Baseline New.Filling.coe_weylElem_mul\ntheorem coe_weylElem_mul (hσ : σ ∈ floorGroup 𝔰.ϱ) : ((weylElem 𝔰.ϱ p * σ : T.G) : Matrix 𝔰.BesselIndex 𝔰.BesselIndex A) = fromBlocks 0 (fromCols 0 (diagonal fun a : Fin 𝔰.ϱ ↦ star ((p a)⁻¹ : Aˣ).val)) (fromRows 0 (diagonal fun a : Fin 𝔰.ϱ ↦ (p a).val)) (fromBlocks (σ : Matrix 𝔰.BesselIndex 𝔰.BesselIndex A).toBlocks₂₂.toBlocks₁₁ 0 0 0) := by\n  sorry\n"
+    },
+    {
+      "id": "C6_H2",
+      "split": "heldout",
+      "track": "Lib.GLn.SchurModule",
+      "tier": "hard",
+      "name": "New.SiegelWeil.siegel_weil",
+      "signature": "theorem New.SiegelWeil.siegel_weil (P : SiegelWeil.CompleteSplitting S p) (hm : 2 * card p \u003c card m) : (Summable fun L : Lagrangian S ↦ ‖Lagrangian.zeroTerm T L‖) ∧ ∀ f : 𝒮 (S.hom T), Integrable (fun h : G E t ↦ θ (S.hom T) (splitWeil S T (1, h) f)) T.quotMeasure ∧ ∫ h : G E t, θ (S.hom T) (splitWeil S T (1, h) f) ∂T.quotMeasure = T.quotMeasure.real univ * ∑' L : Lagrangian S, Lagrangian.zeroTerm T L f",
+      "baseline_code": "-- Baseline New.SiegelWeil.siegel_weil\ntheorem New.SiegelWeil.siegel_weil (P : SiegelWeil.CompleteSplitting S p) (hm : 2 * card p \u003c card m) : (Summable fun L : Lagrangian S ↦ ‖Lagrangian.zeroTerm T L‖) ∧ ∀ f : 𝒮 (S.hom T), Integrable (fun h : G E t ↦ θ (S.hom T) (splitWeil S T (1, h) f)) T.quotMeasure ∧ ∫ h : G E t, θ (S.hom T) (splitWeil S T (1, h) f) ∂T.quotMeasure = T.quotMeasure.real univ * ∑' L : Lagrangian S, Lagrangian.zeroTerm T L f := by\n  sorry\n"
+    },
+    {
+      "id": "C6_H3",
+      "split": "heldout",
+      "track": "Lib.GLn.SchurModule",
+      "tier": "medium",
+      "name": "New.exists_smear_dsCoeffSmooth_eq",
+      "signature": "theorem exists_smear_dsCoeffSmooth_eq (hg : l.HasLargeGap A) (f : l.DsModule) : ∃ β : Bumps ε, (smear l.dsCoeffSmooth.val) β = f.val",
+      "baseline_code": "-- Baseline New.exists_smear_dsCoeffSmooth_eq\ntheorem exists_smear_dsCoeffSmooth_eq (hg : l.HasLargeGap A) (f : l.DsModule) : ∃ β : Bumps ε, (smear l.dsCoeffSmooth.val) β = f.val := by\n  sorry\n"
+    }
+  ]
+}

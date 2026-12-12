@@ -1,0 +1,61 @@
+{
+  "suite_name": "cluster_004",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "C4_T1",
+      "split": "train",
+      "track": "New.Congruences.FirstOrder",
+      "tier": "hard",
+      "name": "New.Space.mem_range_schrodingerCombination",
+      "signature": "lemma _root_.New.Space.mem_range_schrodingerCombination {S : Set (FinPlace E)} (hS : S.IsConjDisjoint) {Φ : (n → 𝔸f E) → ℂ} (hΦ : IsSchwartzBruhat S Φ) : ∃ c : (n → 𝔸f E) →₀ ℂ, schrodingerCombination S c = Φ",
+      "baseline_code": "-- Baseline New.Space.mem_range_schrodingerCombination\nlemma _root_.New.Space.mem_range_schrodingerCombination {S : Set (FinPlace E)} (hS : S.IsConjDisjoint) {Φ : (n → 𝔸f E) → ℂ} (hΦ : IsSchwartzBruhat S Φ) : ∃ c : (n → 𝔸f E) →₀ ℂ, schrodingerCombination S c = Φ := by\n  sorry\n"
+    },
+    {
+      "id": "C4_T2",
+      "split": "train",
+      "track": "New.Congruences.FirstOrder",
+      "tier": "hard",
+      "name": "New.Variety.exists_isTodaCancellation_etaClass",
+      "signature": "lemma exists_isTodaCancellation_etaClass [Algebra A ℂ_[ℓ]] : ∃ (δ : freeAb twoDiscs ⟶ freeAb twoDiscs) (q : freeAb twoDiscs ⟶ freeAb (projLineAlong (genericTestOver A))) (B K : AbFunctor PadicTest) (j : B ⟶ freeAb (projLineAlong (genericTestOver A))) (y : freeAb (onePointFunctor PadicTest) ⟶ K) (ω : TotalH B K), IsTodaCancellation gluing δ q (etaClass (genericTestOver A)) (tateGen (genericTestOver A)) j y ω",
+      "baseline_code": "-- Baseline New.Variety.exists_isTodaCancellation_etaClass\nlemma exists_isTodaCancellation_etaClass [Algebra A ℂ_[ℓ]] : ∃ (δ : freeAb twoDiscs ⟶ freeAb twoDiscs) (q : freeAb twoDiscs ⟶ freeAb (projLineAlong (genericTestOver A))) (B K : AbFunctor PadicTest) (j : B ⟶ freeAb (projLineAlong (genericTestOver A))) (y : freeAb (onePointFunctor PadicTest) ⟶ K) (ω : TotalH B K), IsTodaCancellation gluing δ q (etaClass (genericTestOver A)) (tateGen (genericTestOver A)) j y ω := by\n  sorry\n"
+    },
+    {
+      "id": "C4_T3",
+      "split": "train",
+      "track": "New.Congruences.FirstOrder",
+      "tier": "hard",
+      "name": "New.Variety.isLerayHirschBasis_of_forall_isField",
+      "signature": "lemma isLerayHirschBasis_of_forall_isField [InvertsPrime A ℓ] {F : AbFunctor D} {I : Type*} {d : I → ℕ} (h_detect : IsDetectedAtPoints g F) {θ : (i : I) → H ((restrictAlong g).obj (locConstAlong (𝟭 (TestOver A)))) F (d i)} {c : TestOver A} (h_field : ∀ k : TestOver A, (c ⟶ k) → IsField k.obj → IsLerayHirschBasis θ (freeAb (reprBy k))) : IsLerayHirschBasis θ (freeAb (reprBy c))",
+      "baseline_code": "-- Baseline New.Variety.isLerayHirschBasis_of_forall_isField\nlemma isLerayHirschBasis_of_forall_isField [InvertsPrime A ℓ] {F : AbFunctor D} {I : Type*} {d : I → ℕ} (h_detect : IsDetectedAtPoints g F) {θ : (i : I) → H ((restrictAlong g).obj (locConstAlong (𝟭 (TestOver A)))) F (d i)} {c : TestOver A} (h_field : ∀ k : TestOver A, (c ⟶ k) → IsField k.obj → IsLerayHirschBasis θ (freeAb (reprBy k))) : IsLerayHirschBasis θ (freeAb (reprBy c)) := by\n  sorry\n"
+    },
+    {
+      "id": "C4_H1",
+      "split": "heldout",
+      "track": "New.Congruences.FirstOrder",
+      "tier": "hard",
+      "name": "New.Variety.isCohomEquiv_tensorPoint_tateGen",
+      "signature": "lemma isCohomEquiv_tensorPoint_tateGen (hS : ∀ (c : C) (x : S c), ℓ • x = 0) (hF : HasZariskiDescent (ringOf g) F) : IsCohomEquiv F (tensorPoint (tateGen g) S)",
+      "baseline_code": "-- Baseline New.Variety.isCohomEquiv_tensorPoint_tateGen\nlemma isCohomEquiv_tensorPoint_tateGen (hS : ∀ (c : C) (x : S c), ℓ • x = 0) (hF : HasZariskiDescent (ringOf g) F) : IsCohomEquiv F (tensorPoint (tateGen g) S) := by\n  sorry\n"
+    },
+    {
+      "id": "C4_H2",
+      "split": "heldout",
+      "track": "New.Congruences.FirstOrder",
+      "tier": "medium",
+      "name": "New.PlaceAboveLevel.bijective_orbits",
+      "signature": "lemma PlaceAboveLevel.bijective_orbits {A : FinPlace K → ClosurePlace} (hA : ∀ v : FinPlace K, IsPlaceOver (A v) v) : let liftFinite (v : {v : FinPlace K | (N : 𝓞 K) ∈ v.asIdeal}) : {B : ClosurePlace // B.valuation N \u003c 1}",
+      "baseline_code": "-- Baseline New.PlaceAboveLevel.bijective_orbits\nlemma PlaceAboveLevel.bijective_orbits {A : FinPlace K → ClosurePlace} (hA : ∀ v : FinPlace K, IsPlaceOver (A v) v) : let liftFinite (v : {v : FinPlace K | (N : 𝓞 K) ∈ v.asIdeal}) : {B : ClosurePlace // B.valuation N \u003c 1} := by\n  sorry\n"
+    },
+    {
+      "id": "C4_H3",
+      "split": "heldout",
+      "track": "New.Congruences.FirstOrder",
+      "tier": "medium",
+      "name": "New.realPairWeil_polyVector",
+      "signature": "lemma realPairWeil_polyVector {x : GInf E s} {y : GInf E s'} (hx : ∀ w : NumberField.InfinitePlace E, (x w : Matrix n n ℂ) ∈ blockDiagAlg s) (hy : ∀ w : NumberField.InfinitePlace E, (y w : Matrix n' n' ℂ) ∈ blockDiagAlg s') (P : MvPolynomial (NumberField.InfinitePlace E × n' × n) ℂ) : realPairWeil γ γ' (x, y) (polyVector (realSigns E (homSigns s s')) P) = (∏ w : NumberField.InfinitePlace E, ∏ σ ∈ ({1, -1} : Finset ℤˣ), principalMinor (y w) (s' · = σ) ^ (γ w - Nat.card {i : n  ...",
+      "baseline_code": "-- Baseline New.realPairWeil_polyVector\nlemma realPairWeil_polyVector {x : GInf E s} {y : GInf E s'} (hx : ∀ w : NumberField.InfinitePlace E, (x w : Matrix n n ℂ) ∈ blockDiagAlg s) (hy : ∀ w : NumberField.InfinitePlace E, (y w : Matrix n' n' ℂ) ∈ blockDiagAlg s') (P : MvPolynomial (NumberField.InfinitePlace E × n' × n) ℂ) : realPairWeil γ γ' (x, y) (polyVector (realSigns E (homSigns s s')) P) = (∏ w : NumberField.InfinitePlace E, ∏ σ ∈ ({1, -1} : Finset ℤˣ), principalMinor (y w) (s' · = σ) ^ (γ w - Nat.card {i : n  ... := by\n  sorry\n"
+    }
+  ]
+}

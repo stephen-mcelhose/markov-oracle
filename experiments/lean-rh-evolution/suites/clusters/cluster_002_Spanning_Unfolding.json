@@ -1,0 +1,61 @@
+{
+  "suite_name": "cluster_002",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "C2_T1",
+      "split": "train",
+      "track": "New.Spanning.Unfolding",
+      "tier": "hard",
+      "name": "New.Filling.hasSum_amplitudeSum_of_cutoff",
+      "signature": "lemma hasSum_amplitudeSum_of_cutoff (hT : S.IsStable T) (c : S.Classes) (s : S.ResidueGL) (c' : S.Classes) (φ : S.G E → (InfinitePlace E → 𝔰.G₁) → ℝ≥0∞) (h_sum : ∀ γ ∈ T ∩ S.termsOver c s c', ∀ y : InfinitePlace E → 𝔰.G₁, ∑' u : S.classUnipotent c × S.classUnipotent c', φ (u.1 * γ * u.2⁻¹) (S.ratToInf u.1 * y) = 1) (hφ_meas : ∀ γ : S.G E, Measurable (φ γ)) : HasSum (fun γ : ↥(T ∩ S.termsOver c s c') ↦ ∫ y : InfinitePlace E → 𝔰.G₁, (φ γ y).toReal • S.besselKernel side γ y) (S. ...",
+      "baseline_code": "-- Baseline New.Filling.hasSum_amplitudeSum_of_cutoff\nlemma hasSum_amplitudeSum_of_cutoff (hT : S.IsStable T) (c : S.Classes) (s : S.ResidueGL) (c' : S.Classes) (φ : S.G E → (InfinitePlace E → 𝔰.G₁) → ℝ≥0∞) (h_sum : ∀ γ ∈ T ∩ S.termsOver c s c', ∀ y : InfinitePlace E → 𝔰.G₁, ∑' u : S.classUnipotent c × S.classUnipotent c', φ (u.1 * γ * u.2⁻¹) (S.ratToInf u.1 * y) = 1) (hφ_meas : ∀ γ : S.G E, Measurable (φ γ)) : HasSum (fun γ : ↥(T ∩ S.termsOver c s c') ↦ ∫ y : InfinitePlace E → 𝔰.G₁, (φ γ y).toReal • S.besselKernel side γ y) (S. ... := by\n  sorry\n"
+    },
+    {
+      "id": "C2_T2",
+      "split": "train",
+      "track": "New.Spanning.Unfolding",
+      "tier": "hard",
+      "name": "New.GaloisRep.exists_isQuadraticStep",
+      "signature": "lemma exists_isQuadraticStep (E : Type) [Field E] [EmbeddedNumberField E] [IsCMField E] [HasEnoughRootsOfUnity E 5040] (n : ℕ) (hn : n ≠ 0) : ∃ (χ : QZChar Gal(Ω/E)) (D : ℕ) (_ : HasQuadSubfield D (stepField χ)), IsQuadraticStep E n χ D",
+      "baseline_code": "-- Baseline New.GaloisRep.exists_isQuadraticStep\nlemma exists_isQuadraticStep (E : Type) [Field E] [EmbeddedNumberField E] [IsCMField E] [HasEnoughRootsOfUnity E 5040] (n : ℕ) (hn : n ≠ 0) : ∃ (χ : QZChar Gal(Ω/E)) (D : ℕ) (_ : HasQuadSubfield D (stepField χ)), IsQuadraticStep E n χ D := by\n  sorry\n"
+    },
+    {
+      "id": "C2_T3",
+      "split": "train",
+      "track": "New.Spanning.Unfolding",
+      "tier": "medium",
+      "name": "New.Filling.exists_eichler_classUnipotent",
+      "signature": "lemma exists_eichler_classUnipotent [HasEnoughRootsOfUnity E 5040] (c : S.Classes) (a : Fin 𝔰.ϱ) {l : Fin 𝔰.ϱ ⊕ 𝔰.MiddleIndex ⊕ Fin 𝔰.ϱ → E} (hl_free : ∀ j : 𝔰.BesselIndex, ¬RealPlace.IsFreeEntry (a, j) → l j = 0) (hl_int : algebraMap E (𝔸f E) ∘ l ᵥ* (classBasis c).val ∈ intVectors (Ô E) (Fin 𝔰.ϱ ⊕ 𝔰.MiddleIndex ⊕ Fin 𝔰.ϱ)) (s : skewAdjoint (𝓞 E)) : ∃ γ : S.classUnipotent c, ∀ (b : Fin 𝔰.ϱ) (j : SplitIndex 𝔰.ϱ 𝔰.MiddleIndex), j ≠ eStar a ∨ l = 0 → γ.val.val (Sum.inl b) j = (i ...",
+      "baseline_code": "-- Baseline New.Filling.exists_eichler_classUnipotent\nlemma exists_eichler_classUnipotent [HasEnoughRootsOfUnity E 5040] (c : S.Classes) (a : Fin 𝔰.ϱ) {l : Fin 𝔰.ϱ ⊕ 𝔰.MiddleIndex ⊕ Fin 𝔰.ϱ → E} (hl_free : ∀ j : 𝔰.BesselIndex, ¬RealPlace.IsFreeEntry (a, j) → l j = 0) (hl_int : algebraMap E (𝔸f E) ∘ l ᵥ* (classBasis c).val ∈ intVectors (Ô E) (Fin 𝔰.ϱ ⊕ 𝔰.MiddleIndex ⊕ Fin 𝔰.ϱ)) (s : skewAdjoint (𝓞 E)) : ∃ γ : S.classUnipotent c, ∀ (b : Fin 𝔰.ϱ) (j : SplitIndex 𝔰.ϱ 𝔰.MiddleIndex), j ≠ eStar a ∨ l = 0 → γ.val.val (Sum.inl b) j = (i ... := by\n  sorry\n"
+    },
+    {
+      "id": "C2_H1",
+      "split": "heldout",
+      "track": "New.Spanning.Unfolding",
+      "tier": "medium",
+      "name": "New.GaloisRep.sphericalCompat_std",
+      "signature": "lemma New.GaloisRep.sphericalCompat_std {ℓ : ℕ} {E n : Type} [ThePrime ℓ] [PadicIso ℓ] [Field E] [EmbeddedNumberField E] [CMType E] [Fintype n] [DecidableEq n] [Nonempty n] [WeilData E] (w : FinPlace E) : SphericalCompat (ℓ",
+      "baseline_code": "-- Baseline New.GaloisRep.sphericalCompat_std\nlemma New.GaloisRep.sphericalCompat_std {ℓ : ℕ} {E n : Type} [ThePrime ℓ] [PadicIso ℓ] [Field E] [EmbeddedNumberField E] [CMType E] [Fintype n] [DecidableEq n] [Nonempty n] [WeilData E] (w : FinPlace E) : SphericalCompat (ℓ := by\n  sorry\n"
+    },
+    {
+      "id": "C2_H2",
+      "split": "heldout",
+      "track": "New.Spanning.Unfolding",
+      "tier": "medium",
+      "name": "New.Patching.BaseLevel.formsOfLevel_le_of_eigensystem",
+      "signature": "lemma formsOfLevel_le_of_eigensystem {N : Submodule ℂ (V.forms κ)} (hN : ∀ x : D.Eigensystem L, (x : Isotypic V κ).val ⊓ D.formsOfLevel L ≤ N) : D.formsOfLevel L ≤ N",
+      "baseline_code": "-- Baseline New.Patching.BaseLevel.formsOfLevel_le_of_eigensystem\nlemma formsOfLevel_le_of_eigensystem {N : Submodule ℂ (V.forms κ)} (hN : ∀ x : D.Eigensystem L, (x : Isotypic V κ).val ⊓ D.formsOfLevel L ≤ N) : D.formsOfLevel L ≤ N := by\n  sorry\n"
+    },
+    {
+      "id": "C2_H3",
+      "split": "heldout",
+      "track": "New.Spanning.Unfolding",
+      "tier": "hard",
+      "name": "New.Filling.amplitudeSum_besselS_one_eq_ite",
+      "signature": "lemma amplitudeSum_besselS_one_eq_ite {E : Type} [Field E] [CMType E] {𝔰 : Shape} {S : Filling E 𝔰} [S.IsAdmissible] [HasEnoughRootsOfUnity E 5040] (c c' : S.Classes) (i j : S.BesselCoord) : S.amplitudeSum .full (S.ratMiddle E).besselS c 1 c' (i, j) = (if c = c' ∧ i = j then S.unipotentCovolume else 0 : ℝ)",
+      "baseline_code": "-- Baseline New.Filling.amplitudeSum_besselS_one_eq_ite\nlemma amplitudeSum_besselS_one_eq_ite {E : Type} [Field E] [CMType E] {𝔰 : Shape} {S : Filling E 𝔰} [S.IsAdmissible] [HasEnoughRootsOfUnity E 5040] (c c' : S.Classes) (i j : S.BesselCoord) : S.amplitudeSum .full (S.ratMiddle E).besselS c 1 c' (i, j) = (if c = c' ∧ i = j then S.unipotentCovolume else 0 : ℝ) := by\n  sorry\n"
+    }
+  ]
+}
