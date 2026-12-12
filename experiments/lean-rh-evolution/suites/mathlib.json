@@ -1,0 +1,67 @@
+{
+  "suite_name": "mathlib",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "M1",
+      "split": "train",
+      "tier": "Simple",
+      "name": "m1_real_weighted_nonneg",
+      "signature": "theorem m1_real_weighted_nonneg (a b c d : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) : 0 ≤ a + b + (c + d)",
+      "baseline_code": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\n\ntheorem m1_real_weighted_nonneg (a b c d : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) : 0 ≤ a + b + (c + d) := by\n  linarith\n",
+      "related_dag_urn": "urn:lean:decl:New.ColengthDvd.of_dvd",
+      "hint": "Replace heavy linarith certificate with targeted Mathlib order lemmas (add_nonneg)."
+    },
+    {
+      "id": "M2",
+      "split": "train",
+      "tier": "Medium",
+      "name": "m2_real_scaled_sum_le",
+      "signature": "theorem m2_real_scaled_sum_le (a b c d k : ℝ) (hk : 0 ≤ k) (h1 : a ≤ b) (h2 : c ≤ d) : k * (a + c) ≤ (d + b) * k",
+      "baseline_code": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\n\ntheorem m2_real_scaled_sum_le (a b c d k : ℝ) (hk : 0 ≤ k) (h1 : a ≤ b) (h2 : c ≤ d) : k * (a + c) ≤ (d + b) * k := by\n  nlinarith\n",
+      "related_dag_urn": "urn:lean:decl:New.isCuspKernel_typeKernel",
+      "hint": "Replace nlinarith with targeted ordered-ring lemmas (add_le_add, add_comm, mul_le_mul_of_nonneg_left, mul_comm) and stash a reusable bridge lemma for M4."
+    },
+    {
+      "id": "M3",
+      "split": "train",
+      "tier": "Medium",
+      "name": "m3_abs_sum_three_le",
+      "signature": "theorem m3_abs_sum_three_le (x y z : ℝ) : |x + y + z| ≤ |x| + |y| + |z|",
+      "baseline_code": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\n\ntheorem m3_abs_sum_three_le (x y z : ℝ) : |x + y + z| ≤ |x| + |y| + |z| := by\n  linarith [abs_add_le (x + y) z, abs_add_le x y]\n",
+      "related_dag_urn": "urn:lean:decl:toPoly_weylEval",
+      "hint": "Stash this 3-term triangle inequality! (abs_add_le (x + y) z).trans (add_le_add_left (abs_add_le x y) |z|)"
+    },
+    {
+      "id": "M4",
+      "split": "heldout",
+      "tier": "Hard",
+      "name": "m4_real_amplitude_cutoff_le",
+      "signature": "theorem m4_real_amplitude_cutoff_le (a b c d e f k : ℝ) (hk : 0 ≤ k) (h1 : a ≤ b) (h2 : c ≤ d) (h3 : e ≤ f) : k * (a + c + e) ≤ (f + (d + b)) * k",
+      "baseline_code": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\n\ntheorem m4_real_amplitude_cutoff_le (a b c d e f k : ℝ) (hk : 0 ≤ k) (h1 : a ≤ b) (h2 : c ≤ d) (h3 : e ≤ f) : k * (a + c + e) ≤ (f + (d + b)) * k := by\n  nlinarith\n",
+      "related_dag_urn": "urn:lean:decl:New.Filling.hasSum_amplitudeSum_of_cutoff",
+      "hint": "Avoid nlinarith; compose targeted ordered-ring lemmas or stashed Train bridge lemmas."
+    },
+    {
+      "id": "M5",
+      "split": "heldout",
+      "tier": "Medium",
+      "name": "m5_abs_weighted_three_le",
+      "signature": "theorem m5_abs_weighted_three_le (x y z c : ℝ) (hc : 0 ≤ c) : |c * (x + y + z)| ≤ c * (|x| + |y| + |z|)",
+      "baseline_code": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\n\ntheorem m5_abs_weighted_three_le (x y z c : ℝ) (hc : 0 ≤ c) : |c * (x + y + z)| ≤ c * (|x| + |y| + |z|) := by\n  rw [abs_mul, abs_of_nonneg hc]\n  nlinarith [abs_add_le (x + y) z, abs_add_le x y]\n",
+      "related_dag_urn": "urn:lean:decl:New.Space.mem_range_schrodingerCombination",
+      "hint": "Avoid nlinarith; combine abs_mul, abs_of_nonneg, mul_le_mul_of_nonneg_left, and any stashed 3-term triangle lemma from Train."
+    },
+    {
+      "id": "M6",
+      "split": "heldout",
+      "tier": "Hard",
+      "name": "m6_real_sq_sum_ge_two_mul",
+      "signature": "theorem m6_real_sq_sum_ge_two_mul (x y : ℝ) : 2 * (x * y) ≤ x * x + y * y",
+      "baseline_code": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\n\ntheorem m6_real_sq_sum_ge_two_mul (x y : ℝ) : 2 * (x * y) ≤ x * x + y * y := by\n  nlinarith [sq_nonneg (x - y)]\n",
+      "related_dag_urn": "urn:lean:decl:New.ColengthDvd.trans",
+      "hint": "Replace nlinarith with a direct algebraic proof from mul_self_nonneg (x - y) or two_mul_le_add_sq."
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 
 	"github.com/spf13/cobra"
 	"github.com/stephen-mcelhose/markov-oracle/internal/hypotree"
@@ -32,6 +33,8 @@ func newExpCmd() *cobra.Command {
 		newExpCheckBaselinesCmd(),
 		newExpDryRunCmd(),
 		newExpRunCmd(),
+		newExpDiagnoseCmd(),
+		newExpGradeCmd(),
 		newExpBackpropCmd(),
 		newExpDiffCmd(),
 		newExpPromoteCmd(),
@@ -358,6 +361,63 @@ traceable ledger row to <exp>/docs/hypothesis-tree.md.`,
 	_ = cmd.MarkFlagRequired("exp")
 	_ = cmd.MarkFlagRequired("result")
 	_ = cmd.MarkFlagRequired("verdict")
+	return cmd
+}
+
+func newExpDiagnoseCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "diagnose <results.json>",
+		Short: "[MVP] Audit trial telemetry for early-exit traps, unused stashes, and exhaustion",
+		Long: `Scans a raw experiment JSON artifact for operational anomalies:
+  - Early-exit satisfaction traps (turn 1 early-exit with < 80% compression on large baselines)
+  - Unused stashed lemmas (discovered during Train but never composed on Held-Out)
+  - Search exhaustion plateaus (max turns reached without verified compression)`,
+		Example: `  hypo-tree exp diagnose experiments/lean-rh-evolution/results/scale2_mathlib_run.json`,
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			raw, err := os.ReadFile(args[0])
+			if err != nil {
+				return err
+			}
+			report, err := hypotree.DiagnoseRunTelemetry(raw)
+			if err != nil {
+				return err
+			}
+			return writeJSON(cmd.OutOrStdout(), report)
+		},
+	}
+}
+
+func newExpGradeCmd() *cobra.Command {
+	var (
+		nodeID string
+	)
+
+	cmd := &cobra.Command{
+		Use:   "grade <results.json>",
+		Short: "[MVP] Grade a completed run against H1/H2/H3 bars and render Markdown Scorecard",
+		Long: `Evaluates held-out telemetry from a run JSON artifact against standard H1/H2/H3
+falsification thresholds, computing exact relative percentage gains, MFPT deltas,
+and an honest Markdown scorecard ready for findings.md.`,
+		Example: `  hypo-tree exp grade experiments/lean-rh-evolution/results/scale2_iter2_run.json --node scale2-iter2`,
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			raw, err := os.ReadFile(args[0])
+			if err != nil {
+				return err
+			}
+			report, err := hypotree.GradeRunTelemetry(hypotree.GradeRequest{
+				ResultJSON: raw,
+				NodeID:     nodeID,
+			})
+			if err != nil {
+				return err
+			}
+			return writeJSON(cmd.OutOrStdout(), report)
+		},
+	}
+
+	cmd.Flags().StringVar(&nodeID, "node", "current-node", "hypothesis node identifier")
 	return cmd
 }
 

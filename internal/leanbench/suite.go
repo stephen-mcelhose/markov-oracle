@@ -1,9 +1,13 @@
 package leanbench
 
 import (
+	"encoding/json"
+	"fmt"
 	"math"
 	"math/rand"
+	"os"
 	"sort"
+	"strings"
 )
 
 // BenchmarkTheorem defines a single Lean 4 proof-simplification task with a
@@ -189,12 +193,57 @@ func CalibrationSuite() []BenchmarkTheorem {
 	}
 }
 
-// SuiteByName returns the named benchmark suite ("core" or "mathlib").
+// SuiteByName returns the named benchmark suite ("core", "mathlib", or a JSON file path).
 func SuiteByName(name string) []BenchmarkTheorem {
+	if strings.HasSuffix(name, ".json") {
+		if ths, err := LoadSuiteFile(name); err == nil && len(ths) > 0 {
+			return ths
+		}
+	}
 	if name == "mathlib" {
 		return MathlibSuite()
 	}
 	return CalibrationSuite()
+}
+
+// LoadSuiteFile loads a declarative suite JSON manifest into BenchmarkTheorem slices.
+func LoadSuiteFile(path string) ([]BenchmarkTheorem, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("leanbench/suite: read %q: %w", path, err)
+	}
+	var manifest struct {
+		SuiteName string `json:"suite_name"`
+		Items     []struct {
+			ID            string `json:"id"`
+			Split         string `json:"split"`
+			Track         string `json:"track"`
+			Tier          string `json:"tier"`
+			Name          string `json:"name"`
+			Signature     string `json:"signature"`
+			BaselineCode  string `json:"baseline_code"`
+			RelatedDAGURN string `json:"related_dag_urn"`
+			Hint          string `json:"hint"`
+		} `json:"items"`
+	}
+	if err := json.Unmarshal(raw, &manifest); err != nil {
+		return nil, fmt.Errorf("leanbench/suite: parse %q: %w", path, err)
+	}
+	ths := make([]BenchmarkTheorem, len(manifest.Items))
+	for i, it := range manifest.Items {
+		ths[i] = BenchmarkTheorem{
+			ID:            it.ID,
+			Split:         it.Split,
+			Track:         it.Track,
+			Tier:          it.Tier,
+			TheoremName:   it.Name,
+			Signature:     it.Signature,
+			BaselineCode:  it.BaselineCode,
+			RelatedDAGURN: it.RelatedDAGURN,
+			Hint:          it.Hint,
+		}
+	}
+	return ths, nil
 }
 
 // MathlibSuite returns the 6 Scale-2 Mathlib4 competing sub-theory theorems
