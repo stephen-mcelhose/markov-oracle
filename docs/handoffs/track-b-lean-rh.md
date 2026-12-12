@@ -17,16 +17,30 @@
 
 ---
 
-## 2. Verified Upstream Datasets (Live-Checked via GitHub API)
+## 2. Verified Upstream Datasets & Security Review (Read-Only API Audit)
 
-Do **NOT** try to prove RH from scratch. Use these **kernel-verified** Lean 4 corpora as your dataset:
+Do **NOT** blindly run `lake exe cache get`, `scripts/*.py`, or `lake build` on your host machine.
 
-| Repo | Size | Lean Toolchain | Purpose in Track B |
-| :--- | :---: | :---: | :--- |
-| **`lsernau/grh-lean`** | **11.8 MB** *(fast clone!)* | `v4.35.0` | **Start here.** Contains `grh/` (~300k LOC readable) AND `grh-compact/` (~76k LOC compact) — gives you an existing compression benchmark (`300k -> 76k`)! |
-| **`leanprover-community/riemann-hypothesis`** | 1.29 GB *(use `--depth 1`)* | `leanprover/lean4:v4.37.0-rc1` | **Primary target.** `src/Lib/` (498 background files) + `src/New/` (307 RH proof files), `INDEX.md`, `CONTENTS.md`, `GUIDE.md`, `Challenge.lean`, `comparator/` (verifies exact axioms `{propext, Quot.sound, Classical.choice}`). `original` branch = raw 17M-line Nov 2026 Alpöge proof. |
-| **`AlexKontorovich/PrimeNumberTheoremAnd`** | 10.1 MB | `leanprover/lean4:v4.36.0` | Mid-tier analytic number theory curriculum & held-out theorems. |
-| **`leanprover-community/mathlib4`** | 530 MB | pinned by above | Bottom-up curriculum tiers: `Algebra -> Linear Algebra -> Real/Complex Analysis -> Hilbert Spaces & Spectral/Operator Theory` *(use Spectral/Operator Theory instead of raw Quantum Physics — Mathlib4 has deep coverage there)*. |
+### Provenance & Supply-Chain Audit
+| Repo | Owner / License | Trust Tier | External Exec / Cache Surface |
+| :--- | :--- | :---: | :--- |
+| **`leanprover-community/riemann-hypothesis`** | Official `leanprover-community` org, Apache-2.0 | High (org) / **Medium (3rd-party cache)** | Pulls `TauCetiProject/TauCeti` (`1fb0789b`), `mathlib-initiative/literature-links` (`330833d6`), and downloads binary `.olean` caches from `rh-cache.taucetiproject.org` / `cache.taucetiproject.org` via `scripts/*.py`. `CACHE.md` explicitly warns the cache does not verify anything. |
+| **`lsernau/grh-lean`** | Individual user (Anthropic PBC copyright), Apache-2.0, 11.8 MB | Medium | Contains `grh/` (~300k LOC) & `grh-compact/` (~76k LOC). Lean v4.35.0. |
+| **`AlexKontorovich/PrimeNumberTheoremAnd`** | Individual user (active since Jan 2024), Apache-2.0, 10.1 MB | Medium-High | Standard Mathlib4 `lakefile.toml`, Lean v4.36.0. |
+| **`leanprover-community/mathlib4`** | Official `leanprover-community` org, Apache-2.0 | High | `lakefile.lean` executes Lean code at config time; `proofwidgets` pulls JS artifacts. |
+
+### Mandatory Security Guardrails (Non-Negotiable)
+1. **Phase 0 (Pure Text Ingestion — Zero Code Execution on Host)**:
+   - Clone with `--depth 1` and treat `src/**/*.lean` as **untrusted UTF-8 text only**.
+   - **NEVER** run `scripts/*.py`, `lakefile.toml`, or `lake exe cache get` on your host Mac.
+   - Pin exact git commit SHAs before ingesting into `experiments/lean-rh-evolution/data/lean_dag.rl`.
+2. **Phase 1–3 (Sandboxed Lean Kernel Execution)**:
+   - **Lean 4 compilation executes arbitrary metaprogramming** (`#eval`, elaborators, `IO.Process`).
+   - Run `elan` / `lean` / `lake` **STRICTLY inside an isolated, non-root Docker container** with:
+     - **NO** host `$HOME` or `~/.config/gcloud` ADC credentials mounted inside the Lean container,
+     - **Network disabled** (`--network none`) during `lean` compilation & proof checking (enable network only during an explicit, audited image-build layer for `mathlib` cache),
+     - Read-only mount of the pinned corpus + isolated scratch dir for candidate proofs.
+   - Prefer **`lake exe mathlib/cache get`** (official Mathlib cache only) over third-party `taucetiproject.org` `.olean` caches, and verify `#print axioms` (`{propext, Quot.sound, Classical.choice}`).
 
 ---
 
@@ -36,19 +50,17 @@ Checked live on this machine (`/Users/stephen.mcelhose.ext/repos/`):
 - **Already installed**: `go` (`/opt/homebrew/bin/go`), `cargo`, `gh`, and RelateDB FFI (`/Users/stephen.mcelhose.ext/repos/relate/target/release/librelate_ffi.dylib`).
 - **NOT yet installed**: `elan`, `lean`, `lake`.
 
-### Step 0: Install `elan` & Clone Fast Starting Corpus
+### Step 0: Safe Data Pull (Text-Only on Host) & Sandboxed Lean Container
 ```bash
-# 1. Install elan (Lean version manager) — note: uses host SSL_CERT_FILE if behind corporate proxy
-curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
-export PATH="$HOME/.elan/bin:$PATH"
+# 1. Text-only shallow clone for Phase 0 DAG streaming (DO NOT execute scripts/ or lake on host)
+git clone --depth 1 https://github.com/lsernau/grh-lean.git /Users/stephen.mcelhose.ext/repos/grh-lean
+# (or shallow clone leanprover-community/riemann-hypothesis for src/Lib + src/New)
 
-# 2. Clone lsernau/grh-lean (11.8 MB) OR shallow clone leanprover-community/riemann-hypothesis
-git clone --depth 1 https://github.com/leanprover-community/riemann-hypothesis.git /Users/stephen.mcelhose.ext/repos/riemann-hypothesis
-cd /Users/stephen.mcelhose.ext/repos/riemann-hypothesis
-
-# 3. CRITICAL: Fetch prebuilt olean caches BEFORE editing ANY .lean file (saves 2+ hours!)
-lake exe cache get
-lake build src/Statements.lean
+# 2. For Phase 1-3 kernel verification, install elan + run lake INSIDE an isolated Docker container
+# with NO ~/.config/gcloud mounted and --network none during proof checking.
+# Inside container image build layer only:
+#   curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+#   lake exe mathlib/cache get   # official Mathlib cache only (skip 3rd-party taucetiproject.org S3)
 ```
 
 ### Always Build/Test `markov-oracle` With:
