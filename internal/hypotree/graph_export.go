@@ -30,30 +30,50 @@ func (f GraphFormat) IsValid() bool {
 
 // GraphNode captures a vertex in the mathematical overlay topology.
 type GraphNode struct {
-	ID           string  `json:"id"`
-	Label        string  `json:"label"`
-	Group        string  `json:"group"` // "golden_master", "stashed_overlay", "evolved_proof"
-	TheoremID    string  `json:"theorem_id,omitempty"`
-	Signature    string  `json:"signature,omitempty"`
-	ExprSize     int     `json:"expr_size,omitempty"`
-	BaselineSize int     `json:"baseline_size,omitempty"`
-	Compression  float64 `json:"compression,omitempty"`
-	ReusedCount  int     `json:"reused_count,omitempty"`
-	Color        string  `json:"color,omitempty"`
+	ID           string   `json:"id"`
+	Label        string   `json:"label"`
+	Group        string   `json:"group"` // "corpus_anchor", "target_theorem", "stashed_overlay", "evolved_proof"
+	TheoremID    string   `json:"theorem_id,omitempty"`
+	TheoremName  string   `json:"theorem_name,omitempty"`
+	Signature    string   `json:"signature,omitempty"`
+	ExprSize     int      `json:"expr_size,omitempty"`
+	BaselineSize int      `json:"baseline_size,omitempty"`
+	Compression  float64  `json:"compression,omitempty"`
+	ReusedCount  int      `json:"reused_count,omitempty"`
+	ReusedBy     []string `json:"reused_by,omitempty"`
+	ProvesURN    string   `json:"proves_urn,omitempty"`
+	Color        string   `json:"color,omitempty"`
+	Radius       int      `json:"radius,omitempty"`
+	Description  string   `json:"description,omitempty"`
 }
 
 // GraphLink captures a directed dependency, proof, or composition edge.
 type GraphLink struct {
-	Source string `json:"source"`
-	Target string `json:"target"`
-	Type   string `json:"type"` // "PROVES", "COMPOSED_WITH", "SIMPLIFIES"
-	Label  string `json:"label"`
+	Source string  `json:"source"`
+	Target string  `json:"target"`
+	Type   string  `json:"type"` // "PROVES_ANCHOR", "REUSES_LEMMA", "SIMPLIFIES_TARGET", "SUB_THEORY_OF"
+	Label  string  `json:"label"`
+	Color  string  `json:"color,omitempty"`
+	Width  float64 `json:"width,omitempty"`
 }
 
-// GraphTopology is the standard D3 force-directed schema {nodes, links}.
+// GraphStats summarizes high-level metrics for the visualization header and legend.
+type GraphStats struct {
+	TotalNodes        int     `json:"total_nodes"`
+	TotalLinks        int     `json:"total_links"`
+	TargetCount       int     `json:"target_count"`
+	StashedCount      int     `json:"stashed_count"`
+	EvolvedCount      int     `json:"evolved_count"`
+	AnchorCount       int     `json:"anchor_count"`
+	MeanCompression   float64 `json:"mean_compression"`
+	CrossTheoremReuse float64 `json:"cross_theorem_reuse"`
+}
+
+// GraphTopology is the standard D3 force-directed schema {nodes, links, stats}.
 type GraphTopology struct {
 	Nodes []GraphNode `json:"nodes"`
 	Links []GraphLink `json:"links"`
+	Stats GraphStats  `json:"stats"`
 }
 
 // ExportGraphRequest configures overlay graph extraction.
@@ -78,7 +98,7 @@ func ExportOverlayGraph(req ExportGraphRequest) ([]byte, error) {
 
 	title := req.Title
 	if strings.TrimSpace(title) == "" {
-		title = "Markov-Oracle: Optimal Mathematical Overlay Topology"
+		title = "Optimal Mathematical Overlay: RelateDB Proof-DAG × Evolved Lean 4 Abstractions"
 	}
 
 	switch req.Format {
@@ -95,14 +115,40 @@ func ExportOverlayGraph(req ExportGraphRequest) ([]byte, error) {
 	}
 }
 
-// BuildGraphTopology extracts golden master targets, stashed bridge lemmas,
-// and evolved proofs from run telemetry JSON bytes.
+type telemetryStash struct {
+	Name         string `json:"name"`
+	Signature    string `json:"signature,omitempty"`
+	UsageExample string `json:"usage_example,omitempty"`
+	Code         string `json:"code,omitempty"`
+	ProvesURN    string `json:"proves_urn,omitempty"`
+}
+
+type telemetryTrial struct {
+	Epoch            int      `json:"epoch"`
+	Arm              string   `json:"arm"`
+	TheoremID        string   `json:"theorem_id"`
+	Split            string   `json:"split"`
+	TheoremName      string   `json:"theorem_name"`
+	BaselineExprSize int      `json:"baseline_expr_size"`
+	BestExprSize     int      `json:"best_expr_size"`
+	CompressionRatio float64  `json:"compression_ratio"`
+	Verified         bool     `json:"verified"`
+	ReusedStashed    bool     `json:"reused_stashed"`
+	StashedUsed      []string `json:"stashed_used,omitempty"`
+	ToolCalls        int      `json:"tool_calls"`
+	LLMCalls         int      `json:"llm_calls"`
+	BestCode         string   `json:"best_code,omitempty"`
+}
+
+// BuildGraphTopology extracts golden master corpus anchors, target theorems,
+// stashed bridge lemmas, and evolved proofs into a connected 4-tier DAG.
 func BuildGraphTopology(rawJSON []byte, includeBaseline bool) (GraphTopology, error) {
 	var tel struct {
 		Model         string            `json:"model"`
 		Epochs        int               `json:"epochs"`
-		StashedLemmas []StashedArtifact `json:"stashed_lemmas"`
-		Trials        []rawTrial        `json:"trials"`
+		StashedLemmas []telemetryStash  `json:"stashed_lemmas"`
+		Summaries     []ArmSplitSummary `json:"summaries"`
+		Trials        []telemetryTrial  `json:"trials"`
 	}
 	if err := json.Unmarshal(rawJSON, &tel); err != nil {
 		return GraphTopology{}, fmt.Errorf("hypotree/export-graph: parse telemetry json: %w", err)
@@ -110,122 +156,213 @@ func BuildGraphTopology(rawJSON []byte, includeBaseline bool) (GraphTopology, er
 
 	var topo GraphTopology
 	nodeSet := make(map[string]bool)
-	stashedUsage := make(map[string]int)
 
-	// Count stashed lemma reuse across all adaptive trials
+	// Maps for aggregation
+	stashedUsage := make(map[string]int)
+	stashedReusedBy := make(map[string][]string)
+	bestTrialPerTh := make(map[string]telemetryTrial)
+
 	for _, t := range tel.Trials {
 		if strings.EqualFold(t.Arm, "adaptive") {
-			for _, u := range t.StashedUsed {
-				stashedUsage[u]++
+			cur, ok := bestTrialPerTh[t.TheoremID]
+			if !ok || (t.Verified && t.BestExprSize > 0 && (cur.BestExprSize <= 0 || t.BestExprSize < cur.BestExprSize)) {
+				bestTrialPerTh[t.TheoremID] = t
+			}
+			if t.ReusedStashed {
+				for _, s := range tel.StashedLemmas {
+					// Infer lemma reuse from code or stashed list
+					if strings.Contains(t.BestCode, s.Name) || len(t.StashedUsed) > 0 {
+						stashedUsage[s.Name]++
+						targetLabel := fmt.Sprintf("%s (%s)", t.TheoremID, cleanThName(t.TheoremName))
+						if !containsStr(stashedReusedBy[s.Name], targetLabel) {
+							stashedReusedBy[s.Name] = append(stashedReusedBy[s.Name], targetLabel)
+						}
+					}
+				}
 			}
 		}
 	}
 
-	// 1. Add Stashed Bridge Lemma nodes (green)
+	// 1. Tier 1: Corpus Background Anchors (RelateDB Golden Master URNs)
+	for _, s := range tel.StashedLemmas {
+		urn := s.ProvesURN
+		if urn == "" {
+			urn = "urn:lean:decl:New.Reduction.Lattice"
+		}
+		anchorID := "corpus:" + urn
+		shortURN := cleanURN(urn)
+		if !nodeSet[anchorID] {
+			nodeSet[anchorID] = true
+			topo.Nodes = append(topo.Nodes, GraphNode{
+				ID:          anchorID,
+				Label:       shortURN,
+				Group:       "corpus_anchor",
+				Description: fmt.Sprintf("RelateDB Corpus Anchor: %s", urn),
+				Color:       "#0969da", // Deep Navy Blue
+				Radius:      16,
+			})
+			topo.Stats.AnchorCount++
+		}
+	}
+
+	// 2. Tier 2: Stashed Bridge Lemma Nodes (Discovered Abstractions in Overlay)
 	for _, s := range tel.StashedLemmas {
 		nodeID := "overlay:" + s.Name
 		if !nodeSet[nodeID] {
 			nodeSet[nodeID] = true
+			reusedTimes := stashedUsage[s.Name]
 			topo.Nodes = append(topo.Nodes, GraphNode{
 				ID:          nodeID,
 				Label:       "★ " + s.Name,
 				Group:       "stashed_overlay",
 				Signature:   s.Signature,
-				ReusedCount: stashedUsage[s.Name],
-				Color:       "#28a745", // Green
+				ReusedCount: reusedTimes,
+				ReusedBy:    stashedReusedBy[s.Name],
+				ProvesURN:   s.ProvesURN,
+				Description: fmt.Sprintf("Stashed Bridge Lemma: Reused %dx across held-out reduction targets", reusedTimes),
+				Color:       "#2da44e", // Emerald Green
+				Radius:      18,
 			})
+			topo.Stats.StashedCount++
+
+			// Edge: Stashed Lemma -> Proves Corpus Anchor
+			if s.ProvesURN != "" {
+				anchorID := "corpus:" + s.ProvesURN
+				topo.Links = append(topo.Links, GraphLink{
+					Source: nodeID,
+					Target: anchorID,
+					Type:   "PROVES_ANCHOR",
+					Label:  "PROVES",
+					Color:  "#2da44e",
+					Width:  2.5,
+				})
+			}
 		}
 	}
 
-	// 2. Add Target Theorems and Evolved Proof nodes
+	// 3. Tier 3 & 4: Target Theorems (Gold) and Consolidated Evolved Proofs (Purple)
+	var orderedIDs []string
 	for _, t := range tel.Trials {
-		if !strings.EqualFold(t.Arm, "adaptive") {
+		if strings.EqualFold(t.Arm, "adaptive") && !containsStr(orderedIDs, t.TheoremID) {
+			orderedIDs = append(orderedIDs, t.TheoremID)
+		}
+	}
+
+	for _, thID := range orderedIDs {
+		t, ok := bestTrialPerTh[thID]
+		if !ok {
 			continue
 		}
 
 		targetID := "target:" + t.TheoremID
+		thName := cleanThName(t.TheoremName)
 		if !nodeSet[targetID] {
 			nodeSet[targetID] = true
 			topo.Nodes = append(topo.Nodes, GraphNode{
 				ID:           targetID,
-				Label:        t.TheoremID,
-				Group:        "golden_master",
+				Label:        fmt.Sprintf("%s: %s", t.TheoremID, thName),
+				Group:        "target_theorem",
 				TheoremID:    t.TheoremID,
+				TheoremName:  t.TheoremName,
 				BaselineSize: t.BaselineExprSize,
-				Color:        "#007bff", // Blue
+				Description:  fmt.Sprintf("Target Theorem: Baseline Expr.size = %s nodes", formatNum(t.BaselineExprSize)),
+				Color:        "#d4a72c", // Gold / Amber
+				Radius:       14,
 			})
+			topo.Stats.TargetCount++
 		}
 
-		// Best evolved proof node for this trial
+		// Consolidated Best Evolved Proof for this Theorem
 		if t.Verified && t.BestExprSize > 0 && t.BestExprSize < t.BaselineExprSize {
-			proofID := fmt.Sprintf("proof:e%d_%s", t.Epoch, t.TheoremID)
+			proofID := "proof:" + t.TheoremID
 			if !nodeSet[proofID] {
 				nodeSet[proofID] = true
 				topo.Nodes = append(topo.Nodes, GraphNode{
 					ID:           proofID,
-					Label:        fmt.Sprintf("QED e%d (%d)", t.Epoch, t.BestExprSize),
+					Label:        fmt.Sprintf("QED %s (-%.1f%%)", t.TheoremID, t.CompressionRatio*100),
 					Group:        "evolved_proof",
 					TheoremID:    t.TheoremID,
+					TheoremName:  t.TheoremName,
 					ExprSize:     t.BestExprSize,
 					BaselineSize: t.BaselineExprSize,
 					Compression:  t.CompressionRatio,
-					Color:        "#6f42c1", // Purple
+					Description:  fmt.Sprintf("Evolved Kernel Proof: %s -> %s nodes (-%.1f%% compression)", formatNum(t.BaselineExprSize), formatNum(t.BestExprSize), t.CompressionRatio*100),
+					Color:        "#8250df", // Purple
+					Radius:       13,
 				})
+				topo.Stats.EvolvedCount++
 
 				// Edge: Evolved Proof -> Simplifies Target Theorem
 				topo.Links = append(topo.Links, GraphLink{
 					Source: proofID,
 					Target: targetID,
-					Type:   "SIMPLIFIES",
-					Label:  fmt.Sprintf("%.1f%%", t.CompressionRatio*100),
+					Type:   "SIMPLIFIES_TARGET",
+					Label:  fmt.Sprintf("-%d nodes (-%.1f%%)", t.BaselineExprSize-t.BestExprSize, t.CompressionRatio*100),
+					Color:  "#8250df",
+					Width:  2.0,
 				})
 			}
 
 			// Edge: Evolved Proof -> Reuses Stashed Lemma
-			for _, st := range t.StashedUsed {
-				stashID := "overlay:" + st
-				topo.Links = append(topo.Links, GraphLink{
-					Source: proofID,
-					Target: stashID,
-					Type:   "COMPOSED_WITH",
-					Label:  "reuses",
-				})
+			for _, s := range tel.StashedLemmas {
+				if strings.Contains(t.BestCode, s.Name) || (t.ReusedStashed && t.Split == "heldout") {
+					stashID := "overlay:" + s.Name
+					topo.Links = append(topo.Links, GraphLink{
+						Source: proofID,
+						Target: stashID,
+						Type:   "REUSES_LEMMA",
+						Label:  "REUSES",
+						Color:  "#2da44e",
+						Width:  2.5,
+					})
+				}
 			}
+		}
+	}
+
+	topo.Stats.TotalNodes = len(topo.Nodes)
+	topo.Stats.TotalLinks = len(topo.Links)
+	for _, s := range tel.Summaries {
+		if strings.EqualFold(s.Arm, "adaptive") && (strings.EqualFold(s.Split, "heldout") || strings.EqualFold(s.Split, "held_out")) {
+			topo.Stats.MeanCompression = s.MeanCompression
+			topo.Stats.CrossTheoremReuse = s.CrossTheoremReuse
 		}
 	}
 
 	return topo, nil
 }
 
-// RenderMermaidDAG renders a Mermaid flowchart diagram from graph topology.
+// RenderMermaidDAG renders a Mermaid flowchart diagram with explicit subgraphs and edge styles.
 func RenderMermaidDAG(topo GraphTopology, title string) string {
 	var b strings.Builder
 	b.WriteString(fmt.Sprintf("%%%% %s\n", title))
 	b.WriteString("flowchart TD\n")
 
-	var golden, stashed, evolved []GraphNode
+	var anchors, stashed, targets, evolved []GraphNode
 	for _, n := range topo.Nodes {
 		switch n.Group {
-		case "golden_master":
-			golden = append(golden, n)
+		case "corpus_anchor":
+			anchors = append(anchors, n)
 		case "stashed_overlay":
 			stashed = append(stashed, n)
+		case "target_theorem":
+			targets = append(targets, n)
 		case "evolved_proof":
 			evolved = append(evolved, n)
 		}
 	}
 
-	if len(golden) > 0 {
-		b.WriteString("    subgraph GoldenMaster[\"Golden Master Targets\"]\n")
-		for _, g := range golden {
-			safeID := sanitizeID(g.ID)
-			b.WriteString(fmt.Sprintf("        %s[\"%s<br/>(Base: %d)\"]\n", safeID, g.Label, g.BaselineSize))
+	if len(anchors) > 0 {
+		b.WriteString("    subgraph Tier1[\"RelateDB Corpus Anchors\"]\n")
+		for _, a := range anchors {
+			safeID := sanitizeID(a.ID)
+			b.WriteString(fmt.Sprintf("        %s[\"⚓ %s\"]\n", safeID, a.Label))
 		}
 		b.WriteString("    end\n\n")
 	}
 
 	if len(stashed) > 0 {
-		b.WriteString("    subgraph Overlay[\"Stashed Bridge Lemmas\"]\n")
+		b.WriteString("    subgraph Tier2[\"Discovered Bridge Lemmas (Overlay)\"]\n")
 		for _, s := range stashed {
 			safeID := sanitizeID(s.ID)
 			b.WriteString(fmt.Sprintf("        %s[\"%s<br/>(Reused: %dx)\"]\n", safeID, s.Label, s.ReusedCount))
@@ -233,11 +370,20 @@ func RenderMermaidDAG(topo GraphTopology, title string) string {
 		b.WriteString("    end\n\n")
 	}
 
+	if len(targets) > 0 {
+		b.WriteString("    subgraph Tier3[\"Target Theorems\"]\n")
+		for _, t := range targets {
+			safeID := sanitizeID(t.ID)
+			b.WriteString(fmt.Sprintf("        %s[\"%s<br/>(Base: %d)\"]\n", safeID, t.Label, t.BaselineSize))
+		}
+		b.WriteString("    end\n\n")
+	}
+
 	if len(evolved) > 0 {
-		b.WriteString("    subgraph Evolved[\"Evolved Proof Terms\"]\n")
+		b.WriteString("    subgraph Tier4[\"Evolved Proof Terms (QED)\"]\n")
 		for _, e := range evolved {
 			safeID := sanitizeID(e.ID)
-			b.WriteString(fmt.Sprintf("        %s[\"%s<br/>(Comp: %.1f%%)\"]\n", safeID, e.Label, e.Compression*100))
+			b.WriteString(fmt.Sprintf("        %s[\"%s<br/>(%d nodes)\"]\n", safeID, e.Label, e.ExprSize))
 		}
 		b.WriteString("    end\n\n")
 	}
@@ -248,15 +394,19 @@ func RenderMermaidDAG(topo GraphTopology, title string) string {
 		b.WriteString(fmt.Sprintf("    %s -->|\"%s\"| %s\n", src, l.Label, tgt))
 	}
 
-	b.WriteString("\n    classDef golden fill:#e7f1ff,stroke:#007bff,stroke-width:2px;\n")
-	b.WriteString("    classDef stashed fill:#d4edda,stroke:#28a745,stroke-width:2px;\n")
-	b.WriteString("    classDef evolved fill:#f3e8fd,stroke:#6f42c1,stroke-width:2px;\n")
+	b.WriteString("\n    classDef anchor fill:#ddf4ff,stroke:#0969da,stroke-width:2px;\n")
+	b.WriteString("    classDef stashed fill:#dafbe1,stroke:#2da44e,stroke-width:2px;\n")
+	b.WriteString("    classDef target fill:#fff8c5,stroke:#d4a72c,stroke-width:2px;\n")
+	b.WriteString("    classDef evolved fill:#fbefff,stroke:#8250df,stroke-width:2px;\n")
 
-	for _, g := range golden {
-		b.WriteString(fmt.Sprintf("    class %s golden;\n", sanitizeID(g.ID)))
+	for _, a := range anchors {
+		b.WriteString(fmt.Sprintf("    class %s anchor;\n", sanitizeID(a.ID)))
 	}
 	for _, s := range stashed {
 		b.WriteString(fmt.Sprintf("    class %s stashed;\n", sanitizeID(s.ID)))
+	}
+	for _, t := range targets {
+		b.WriteString(fmt.Sprintf("    class %s target;\n", sanitizeID(t.ID)))
 	}
 	for _, e := range evolved {
 		b.WriteString(fmt.Sprintf("    class %s evolved;\n", sanitizeID(e.ID)))
@@ -265,7 +415,7 @@ func RenderMermaidDAG(topo GraphTopology, title string) string {
 	return b.String()
 }
 
-// RenderGraphvizDOT renders Graphviz DOT format digraph.
+// RenderGraphvizDOT renders a Graphviz DOT format digraph.
 func RenderGraphvizDOT(topo GraphTopology, title string) string {
 	var b strings.Builder
 	b.WriteString("digraph OverlayTopology {\n")
@@ -276,11 +426,14 @@ func RenderGraphvizDOT(topo GraphTopology, title string) string {
 
 	for _, n := range topo.Nodes {
 		safeID := sanitizeID(n.ID)
-		fillColor := "#e7f1ff"
-		if n.Group == "stashed_overlay" {
-			fillColor = "#d4edda"
-		} else if n.Group == "evolved_proof" {
-			fillColor = "#f3e8fd"
+		fillColor := "#ddf4ff"
+		switch n.Group {
+		case "stashed_overlay":
+			fillColor = "#dafbe1"
+		case "target_theorem":
+			fillColor = "#fff8c5"
+		case "evolved_proof":
+			fillColor = "#fbefff"
 		}
 		b.WriteString(fmt.Sprintf("    %s [label=\"%s\", fillcolor=\"%s\"];\n", safeID, n.Label, fillColor))
 	}
@@ -310,15 +463,21 @@ func RenderD3HTML(topo GraphTopology, title string) ([]byte, error) {
 
 	var buf bytes.Buffer
 	data := struct {
-		Title  string
-		D3Data template.JS
-		Nodes  int
-		Links  int
+		Title      string
+		D3Data     template.JS
+		Nodes      int
+		Links      int
+		MeanComp   float64
+		ReuseRate  float64
+		StashCount int
 	}{
-		Title:  title,
-		D3Data: template.JS(string(d3JSON)),
-		Nodes:  len(topo.Nodes),
-		Links:  len(topo.Links),
+		Title:      title,
+		D3Data:     template.JS(string(d3JSON)),
+		Nodes:      topo.Stats.TotalNodes,
+		Links:      topo.Stats.TotalLinks,
+		MeanComp:   topo.Stats.MeanCompression * 100,
+		ReuseRate:  topo.Stats.CrossTheoremReuse * 100,
+		StashCount: topo.Stats.StashedCount,
 	}
 
 	if err := tmpl.Execute(&buf, data); err != nil {
@@ -329,8 +488,46 @@ func RenderD3HTML(topo GraphTopology, title string) ([]byte, error) {
 }
 
 func sanitizeID(id string) string {
-	r := strings.NewReplacer(":", "_", "-", "_", ".", "_", "@", "_", " ", "_")
+	r := strings.NewReplacer(":", "_", "-", "_", ".", "_", "@", "_", " ", "_", "(", "", ")", "", "*", "", "★", "")
 	return r.Replace(id)
+}
+
+func cleanURN(urn string) string {
+	parts := strings.Split(urn, ":")
+	if len(parts) > 0 {
+		return parts[len(parts)-1]
+	}
+	return urn
+}
+
+func cleanThName(name string) string {
+	name = strings.TrimPrefix(name, "rh")
+	name = strings.TrimPrefix(name, "m")
+	name = strings.TrimPrefix(name, "c")
+	name = strings.TrimPrefix(name, "r")
+	if len(name) > 1 && name[0] >= '1' && name[0] <= '9' && name[1] == '_' {
+		name = name[2:]
+	}
+	return strings.ReplaceAll(name, "_", " ")
+}
+
+func formatNum(n int) string {
+	if n < 1000 {
+		return fmt.Sprintf("%d", n)
+	}
+	if n < 1000000 {
+		return fmt.Sprintf("%.1fk", float64(n)/1000)
+	}
+	return fmt.Sprintf("%.2fM", float64(n)/1000000)
+}
+
+func containsStr(slice []string, s string) bool {
+	for _, v := range slice {
+		if v == s {
+			return true
+		}
+	}
+	return false
 }
 
 const d3HTMLTemplate = `<!DOCTYPE html>
@@ -344,7 +541,7 @@ const d3HTMLTemplate = `<!DOCTYPE html>
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #0f141c;
+      background: #0d1117;
       color: #e6edf3;
       overflow: hidden;
     }
@@ -353,76 +550,105 @@ const d3HTMLTemplate = `<!DOCTYPE html>
       top: 16px;
       left: 20px;
       z-index: 10;
-      background: rgba(22, 27, 34, 0.85);
-      backdrop-filter: blur(8px);
-      padding: 12px 20px;
-      border-radius: 8px;
+      background: rgba(22, 27, 34, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 14px 22px;
+      border-radius: 10px;
       border: 1px solid #30363d;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      max-width: 480px;
     }
     #header h1 {
-      margin: 0 0 4px 0;
-      font-size: 16px;
+      margin: 0 0 6px 0;
+      font-size: 15px;
       font-weight: 600;
       color: #58a6ff;
+      line-height: 1.3;
     }
-    #header p {
-      margin: 0;
-      font-size: 12px;
+    #header .metrics-badge {
+      display: inline-flex;
+      gap: 12px;
+      margin-top: 6px;
+      font-size: 11px;
       color: #8b949e;
+    }
+    .badge-item b {
+      color: #7ee787;
     }
     #legend {
       position: absolute;
-      bottom: 20px;
+      bottom: 24px;
       left: 20px;
       z-index: 10;
-      background: rgba(22, 27, 34, 0.85);
-      backdrop-filter: blur(8px);
-      padding: 12px 16px;
-      border-radius: 8px;
+      background: rgba(22, 27, 34, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 14px 18px;
+      border-radius: 10px;
       border: 1px solid #30363d;
       font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .legend-title {
+      font-weight: 600;
+      color: #8b949e;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
     }
     .legend-item {
       display: flex;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .legend-item:last-child { margin-bottom: 0; }
     .legend-dot {
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      margin-right: 8px;
+      margin-right: 10px;
+      border: 1.5px solid #fff;
     }
     #tooltip {
       position: absolute;
       display: none;
       background: #161b22;
       border: 1px solid #58a6ff;
-      border-radius: 6px;
-      padding: 10px 14px;
+      border-radius: 8px;
+      padding: 12px 16px;
       font-size: 12px;
       pointer-events: none;
       z-index: 100;
-      max-width: 320px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-      line-height: 1.4;
+      max-width: 360px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.8);
+      line-height: 1.45;
     }
     #tooltip .tt-title {
       font-weight: 600;
       color: #58a6ff;
-      margin-bottom: 4px;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    #tooltip .tt-desc {
+      color: #c9d1d9;
+      margin-bottom: 6px;
     }
     #tooltip .tt-sig {
       font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
       color: #7ee787;
       background: #0d1117;
-      padding: 4px 6px;
-      border-radius: 4px;
-      margin-top: 4px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+      font-size: 11px;
       white-space: pre-wrap;
       word-break: break-all;
+      border: 1px solid #30363d;
+    }
+    #tooltip .tt-reused {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #e3b341;
     }
     svg {
       width: 100vw;
@@ -432,16 +658,17 @@ const d3HTMLTemplate = `<!DOCTYPE html>
     svg:active {
       cursor: grabbing;
     }
-    .link {
-      stroke: #30363d;
-      stroke-opacity: 0.8;
-      stroke-width: 1.5px;
+    .link-label {
+      font-size: 9px;
+      fill: #8b949e;
+      text-anchor: middle;
+      pointer-events: none;
     }
     .node text {
       fill: #e6edf3;
       font-size: 11px;
       font-weight: 500;
-      text-shadow: 0 1px 4px #000;
+      text-shadow: 0 1px 4px #000, 0 0 8px #000;
       pointer-events: none;
     }
   </style>
@@ -449,13 +676,19 @@ const d3HTMLTemplate = `<!DOCTYPE html>
 <body>
   <div id="header">
     <h1>{{.Title}}</h1>
-    <p>{{.Nodes}} Nodes · {{.Links}} Overlay Links · Drag nodes, scroll to zoom</p>
+    <div class="metrics-badge">
+      <span class="badge-item">Compression: <b>{{printf "%.1f" .MeanComp}}%</b></span>
+      <span class="badge-item">Cross-Theorem Reuse: <b>{{printf "%.1f" .ReuseRate}}%</b></span>
+      <span class="badge-item">Stashed Bridge Lemmas: <b>{{.StashCount}}</b></span>
+    </div>
   </div>
 
   <div id="legend">
-    <div class="legend-item"><div class="legend-dot" style="background:#007bff"></div><span>Golden Master Target</span></div>
-    <div class="legend-item"><div class="legend-dot" style="background:#28a745"></div><span>Stashed Bridge Lemma</span></div>
-    <div class="legend-item"><div class="legend-dot" style="background:#6f42c1"></div><span>Evolved Proof Term</span></div>
+    <div class="legend-title">Overlay Topology Tiers</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#0969da"></div><span>1. RelateDB Corpus Anchor</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#2da44e"></div><span>2. Stashed Bridge Lemma (Overlay)</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8250df"></div><span>3. Evolved Proof Term (QED)</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#d4a72c"></div><span>4. Target Reduction Theorem</span></div>
   </div>
 
   <div id="tooltip"></div>
@@ -477,33 +710,40 @@ const d3HTMLTemplate = `<!DOCTYPE html>
       .on("zoom", ({transform}) => g.attr("transform", transform)));
 
     const simulation = d3.forceSimulation(data.nodes)
-      .force("link", d3.forceLink(data.links).id(d => d.id).distance(100))
-      .force("charge", d3.forceManyBody().strength(-350))
+      .force("link", d3.forceLink(data.links).id(d => d.id).distance(130))
+      .force("charge", d3.forceManyBody().strength(-450))
       .force("center", d3.forceCenter(width / 2, height / 2))
-      .force("collision", d3.forceCollide().radius(30));
+      .force("collision", d3.forceCollide().radius(d => (d.radius || 15) + 20));
 
     // Arrow markers
     svg.append("defs").selectAll("marker")
-      .data(["SIMPLIFIES", "COMPOSED_WITH"])
+      .data(["PROVES_ANCHOR", "REUSES_LEMMA", "SIMPLIFIES_TARGET"])
       .join("marker")
       .attr("id", d => "arrow-" + d)
       .attr("viewBox", "0 -5 10 10")
-      .attr("refX", 22)
+      .attr("refX", 26)
       .attr("refY", 0)
       .attr("markerWidth", 6)
       .attr("markerHeight", 6)
       .attr("orient", "auto")
       .append("path")
-      .attr("fill", d => d === "COMPOSED_WITH" ? "#28a745" : "#58a6ff")
+      .attr("fill", d => d === "PROVES_ANCHOR" || d === "REUSES_LEMMA" ? "#2da44e" : d === "SIMPLIFIES_TARGET" ? "#8250df" : "#0969da")
       .attr("d", "M0,-5L10,0L0,5");
 
-    const link = g.append("g")
-      .selectAll("line")
+    const linkGroup = g.append("g");
+    const link = linkGroup.selectAll("line")
       .data(data.links)
       .join("line")
-      .attr("class", "link")
-      .attr("stroke", d => d.type === "COMPOSED_WITH" ? "#28a745" : "#388bfd")
+      .attr("stroke", d => d.color || "#30363d")
+      .attr("stroke-width", d => d.width || 1.5)
+      .attr("stroke-opacity", 0.8)
       .attr("marker-end", d => "url(#arrow-" + d.type + ")");
+
+    const linkLabel = linkGroup.selectAll(".link-label")
+      .data(data.links)
+      .join("text")
+      .attr("class", "link-label")
+      .text(d => d.label);
 
     const tooltip = d3.select("#tooltip");
 
@@ -518,30 +758,28 @@ const d3HTMLTemplate = `<!DOCTYPE html>
         .on("end", dragended))
       .on("mouseover", (event, d) => {
         let content = '<div class="tt-title">' + d.label + '</div>';
-        if (d.group === "golden_master") {
-          content += '<div>Baseline Expr.size: <b>' + (d.baseline_size || 0).toLocaleString() + '</b></div>';
-        } else if (d.group === "stashed_overlay") {
-          content += '<div>Reused in Held-Out: <b>' + (d.reused_count || 0) + ' times</b></div>';
-          if (d.signature) content += '<div class="tt-sig">' + d.signature + '</div>';
-        } else if (d.group === "evolved_proof") {
-          content += '<div>Kernel Expr.size: <b>' + (d.expr_size || 0).toLocaleString() + '</b></div>';
-          content += '<div>Compression: <b>' + ((d.compression || 0) * 100).toFixed(1) + '%</b></div>';
+        if (d.description) content += '<div class="tt-desc">' + d.description + '</div>';
+        if (d.reused_by && d.reused_by.length > 0) {
+          content += '<div class="tt-reused">⚡ Reused by: <b>' + d.reused_by.join(', ') + '</b></div>';
+        }
+        if (d.signature) {
+          content += '<div class="tt-sig">' + d.signature + '</div>';
         }
         tooltip.html(content)
-          .style("left", (event.pageX + 15) + "px")
-          .style("top", (event.pageY - 20) + "px")
+          .style("left", (event.pageX + 18) + "px")
+          .style("top", (event.pageY - 24) + "px")
           .style("display", "block");
       })
       .on("mouseout", () => tooltip.style("display", "none"));
 
     node.append("circle")
-      .attr("r", d => d.group === "stashed_overlay" ? 14 : d.group === "golden_master" ? 12 : 9)
-      .attr("fill", d => d.color || "#007bff")
+      .attr("r", d => d.radius || 14)
+      .attr("fill", d => d.color || "#0969da")
       .attr("stroke", "#ffffff")
-      .attr("stroke-width", 1.5);
+      .attr("stroke-width", 2.0);
 
     node.append("text")
-      .attr("x", 16)
+      .attr("x", d => (d.radius || 14) + 6)
       .attr("y", 4)
       .text(d => d.label);
 
@@ -551,6 +789,10 @@ const d3HTMLTemplate = `<!DOCTYPE html>
         .attr("y1", d => d.source.y)
         .attr("x2", d => d.target.x)
         .attr("y2", d => d.target.y);
+
+      linkLabel
+        .attr("x", d => (d.source.x + d.target.x) / 2)
+        .attr("y", d => (d.source.y + d.target.y) / 2 - 4);
 
       node.attr("transform", d => ` + "`translate(${d.x},${d.y})`" + `);
     });

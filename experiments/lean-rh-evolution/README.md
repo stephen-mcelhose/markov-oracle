@@ -89,6 +89,7 @@
 | :--- | :--- |
 | **`OVERVIEW.md`** | Executive landing page: Core problem (AI proof sprawl), 3-step loop, and empirical scorecard. |
 | **`docs/hypothesis.md`** | Theoretical grounding: *"Finding the Closest Math"*, MDL corpus compression, Markov hitting times, 3-scale empirical ladder, and verified literature citations. |
+| **`docs/mathematical-overlays.md`** | Core Eureka Theory: Mathematical overlays as task-specific coordinate transformations over the background universe of all known math. |
 | **`docs/architecture.md`** | End-to-end 4-layer system architecture (Data, Oracle, Agent, Observability). |
 | **`docs/evals.md`** | Formal evaluation methodology, stratified benchmark suites, and longitudinal results. |
 | **`docs/hypothesis-tree.md`** | Guided Hypothesis Tree (Arbor HTR) node ledger and branching lifecycle. |
