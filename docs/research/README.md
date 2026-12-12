@@ -38,3 +38,15 @@ flowchart TB
 - `../markov`: module `github.com/stephen-mcelhose/markov`, `go 1.27.3`, zero cgo, depends on `gonum.org/v1/gonum v0.17.0` and `pgregory.net/rapid v1.3.0`.
 - `../relate/clients/go`: module `github.com/relatedb/relate/clients/go`, `go 1.22`, cgo ABI v2, `../relate/target/debug/librelate_ffi.dylib` and `librelate_ffi.a` already built.
 - `../adk-go`: module `google.golang.org/adk`, `go 1.24.4`, zero cgo, depends on `google.golang.org/genai v1.40.0`, `github.com/google/jsonschema-go v0.4.2`, and `github.com/modelcontextprotocol/go-sdk v1.4.0`.
+
+## Formal & Mathematical Foundations Backbone
+
+Lightweight reference index for the formal concepts underlying `markov-oracle` & Track B (#48) proof/experiment rigor:
+
+| Backbone Doc | Core Domains | Primary Hook |
+|---|---|---|
+| [`lean-and-proof.md`](./lean-and-proof.md) | Lean 4, Type Theory, Proof Terms, Provenance | Grounding `Proof` vs. `Evidence`, `[:USES_IN_PROOF]` provenance chains, formal vs. empirical gates |
+| [`category-theory.md`](./category-theory.md) | Functors, Natural Transformations, Monads, Optics/Lenses | `Stream -> Strategy -> Proposal` composition, bidirectional backpropagation (lenses), quotient/contraction maps |
+| [`graph-theory-and-markov.md`](./graph-theory-and-markov.md) | DAGs, Sinks, Absorbing Markov Chains, MFPT, Schur Reduction | Backbone sinks, trajectory graphs, Schur trace-chain decomposition, sink saturation & contraction |
+| [`probability-and-causality.md`](./probability-and-causality.md) | Bayesian Priors, Falsification, Causal DAGs, Stopping Rules | `p = 0.5` upward-escape prior, confounder hygiene, sensitivity vs. specificity (collateral evals) |
+| [`../roadmap.md`](../roadmap.md) | Epistemology, Confounders, Sinks, Stopping Rules | Open gaps & dogfooding roadmap for formalizing `Proof` / `uses_in_proof` |
