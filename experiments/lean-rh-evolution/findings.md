@@ -59,3 +59,64 @@ theorem r3_amplitude_cutoff_bound (a b c d e f k : Nat) (h1 : a ≤ b) (h2 : c �
 2. **Global stash caps cause early-task starvation (Iter 2 -> Iter 3):** A hardcoded `cap_2_global` early-stop let `C1`/`C2` consume both slots and starved `R1`/`R2`, collapsing Held-Out reuse from `50% -> 0%`. Changing the single knob `stash_budget` to `per_train_theorem` immediately restored `50%` Held-Out reuse and lifted Held-Out compression to **70.0%** (+34.0% relative over Vanilla) while keeping MFPT below Vanilla.
 3. **Static lexical DAGs MUST be audited against real corpus edge cases & reconciled by a Kernel Oracle:** Our Phase 0 audit caught `Nat.succ -> HasGramDensity.succ` short-name collisions (eliminating 78,000 noisy edges) and Lean 4.37 `.thmInfo` lazy `Expr` extraction. Never trust static line counts or regex dependencies without a deterministic kernel oracle.
 4. **Gate Verdict: `KEEP` (Ready for Mathlib4 Scale-Up)** — All 3 core objectives (kernel compression +34% rel, 50% Held-Out reuse, -15.4% MFPT / -20% LLM calls, `max_retention = 0.43 < 0.85`) are simultaneously demonstrated on Lean 4.37.0-rc1 core. Next milestone: rebuild `Dockerfile.lean4` with `--with-mathlib` and run against Mathlib4 + `Lib/` sub-lemmas.
+
+---
+
+## 5. Scale 2 Run 1 — Mathlib4 (`ℝ`) Competing Sub-Theory Selection
+
+**Pre-Registered Spec:** `experiment-spec-scale2.md`  
+**Raw Artifact:** `results/scale2_mathlib_run.json`  
+**Oracle Image:** `markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib` (9,133 official Mathlib4 `.olean`s, baked `/workspace/oracle/.lean_path`, `--network none --read-only --cap-drop ALL`)  
+**Suite:** `mathlib` (`M1, M2, M3` Train; `M4, M5, M6` Held-Out; `T = 5` epochs, `max_turns = 8`)
+
+### 5.1 Verbatim Arm Metrics (`results/scale2_mathlib_run.json`)
+
+| Arm | Split | Pass | Mean `Expr.size` Comp. (95% CI) | Reuse | Full MFPT | Max Ret. | Total LLM Calls | Stashed |
+| :--- | :--- | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
+| Vanilla | Train | 100% | 91.7% `[84.1%, 99.3%]` | 0.0% | 2.49 | 0.29 | 22 | 0 |
+| **Adaptive** | Train | 100% | **94.3%** `[86.8%, 99.4%]` | 6.7% | 3.32 | 0.92 | 39 | 4 |
+| Vanilla | Held-Out | 100% | **62.7%** `[42.2%, 81.0%]` | 0.0% | 2.88 | 0.30 | 28 | 0 |
+| **Adaptive** | Held-Out | **100%** | 56.9% `[35.9%, 77.2%]` | **33.3%** | **2.15** | **0.043** | **17** | **4** |
+
+### 5.2 Scale 2 Run 1 Hypothesis Scorecard (Graded Against `experiment-spec-scale2.md`)
+
+| Hypothesis | Pre-Registered Bar | Observed Result (Held-Out, $T=5$) | Verdict |
+| :--- | :--- | :--- | :---: |
+| **H1 (`Expr.size` Compression)** | Adaptive $\ge 90\%$ AND strictly $>$ Vanilla | Adaptive **56.9%** `[35.9%, 77.2%]` vs. Vanilla **62.7%** `[42.2%, 81.0%]` (missed both `>= 90%` and `> Vanilla`) | **DISCONFIRMED** |
+| **H2 (Sub-Theory Bridge Reuse)** | Adaptive Held-Out reuse $\ge 50\%$ (`>= 8/15`); falsification bar `< 33%` | **33.3%** (`5/15` trials — **100% of `M5`** epochs 1–5 imported `abs_add_three_le` via kernel `UsedConstants`; cleared falsification bar, missed `>= 50%` target) vs. **0.0%** Vanilla | **PARTIALLY CONFIRMED** |
+| **H3 (MFPT, Retention & Efficiency)** | Adaptive `FullMFPT < Vanilla` AND `max_retention < 0.85` + fewer LLM calls | Adaptive `FullMFPT = 2.15` vs. Vanilla `2.88` (**-25.3%**), `max_retention = 0.043` vs. `0.30`, **-39.3% fewer Held-Out LLM calls** (`17` vs. `28`) | **CONFIRMED** |
+
+- **StrategyWeights:** Shifted identically from `0.70 Tools / 0.15 Graph / 0.15 Prompt` $\to$ `0.802 Graph / 0.162 Tools / 0.036 Prompt`.
+- **Gate Verdict:** **`ITERATE`** — H3 and 1-shot bridge transfer on `M5` (`148,481 -> 2,115`, **98.6%**, `1` LLM call in 5/5 epochs) are strongly confirmed, while H1 and H2 were capped by a single mechanical early-exit defect diagnosed below.
+
+### 5.3 Verbatim Causal Diagnosis (Why `M4` & `M6` Plateaued at ~67k Nodes)
+
+Inspecting `results/scale2_mathlib_run.json` and `internal/leanbench/eval_runner.go` (`L346–L358`) reveals an **Early-Exit Satisfaction Trap on Heavy Decision Tactics**:
+
+1. **`eval_runner.go` immediately exits a Held-Out trial on the first verified proof with `best_expr_size < baseline_expr_size`.**
+2. **On `M4` (`baseline = 158,133`, `nlinarith`):** In 4/5 Adaptive epochs (and 4/5 Vanilla epochs), Turn 1 replaced `nlinarith` with `have hsum : ... := by linarith` (`best = 67,006`, 57.6% compression), triggering immediate early exit at `calls = 1`. When Adaptive ep 2 missed Turn 1 and got a second turn, it eliminated `linarith` and dropped to **`1,975` nodes (98.8% compression)**.
+3. **On `M6` (`baseline = 75,767`, `nlinarith`):** In 5/5 Adaptive epochs (and 4/5 Vanilla epochs), Turn 1 used `have h := mul_self_nonneg (x - y); linarith` (`best = 67,842`, 10.5% compression) and early-exited on Turn 1. When Vanilla ep 3 got 4 turns, it found `simpa [mul_assoc, sq] using two_mul_le_add_sq x y` (**`1,787` nodes, 97.6% compression**).
+4. **Unused `M2 -> M4` Bridge Transfer:** Adaptive successfully stashed `real_scaled_sum_le : k * (a + c) ≤ (d + b) * k` from Train `M2`, which directly composes onto `M4`, but `M4` exited on Turn 1 `linarith` before reaching bridge composition.
+5. **1-Shot `M3 -> M5` Transfer Proves the Mechanism Works:** On `M5`, Adaptive imported Train-stashed `abs_add_three_le` on Turn 1 in **5/5 epochs** (`148,481 -> 2,115`, **98.6% compression**, `1` call each):
+   ```lean
+   theorem m5_abs_weighted_three_le (x y z c : ℝ) (hc : 0 ≤ c) : |c * (x + y + z)| ≤ c * (|x| + |y| + |z|) := by
+     rw [abs_mul, abs_of_nonneg hc]
+     exact mul_le_mul_of_nonneg_left (abs_add_three_le x y z) hc
+   ```
+
+### 5.4 Static-vs-Kernel DAG Reconciliation Verified (`leanbench oracle reconcile`)
+
+Updated `BuildModuleExportScratchFile` in `internal/leanbench/docker/probe.go` to read `env.header.moduleData[modIdx.toNat]!` directly ($O(|M|)$ instead of scanning all 200k Mathlib constants) and verified live against `markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib`:
+
+```json
+{
+  "kernel_declarations": 91,
+  "module": "Mathlib.Algebra.Order.Group.Abs",
+  "reconciled_in_relate": 91
+}
+```
+
+### 5.5 Proposed Single Knob for Scale 2 Iter 2 (Pre-Registration Gate)
+
+- **Knob:** Replace the raw `best < baseline` early-exit condition in `eval_runner.go` with **tactic-bloat rejection / compression threshold** (e.g., disallow `linarith`/`nlinarith` in candidate proofs via the existing anti-bloat guard, OR require `>= 85%` compression before early-exiting when `baseline >= 10,000`, so Turn 1 `linarith` fallbacks cannot short-circuit `M4`/`M6` at 67k nodes).
+- **Expected Effect:** `M4` and `M6` move from ~67k -> ~2k nodes (lifting Held-Out compression from `56.9%` -> `>= 95%`), and `M4` unlocks reuse of `M2`'s `real_scaled_sum_le` (lifting Held-Out reuse from `33.3%` -> `66.7%`).

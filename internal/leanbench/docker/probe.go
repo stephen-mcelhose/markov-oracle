@@ -125,31 +125,33 @@ private def __kernelKind : ConstantInfo → String
   let modName : Name := %q.toName
   let some modIdx := env.getModuleIdx? modName
     | throwError s!"oracle: module '{modName}' not found in environment"
+  let mdata := env.header.moduleData[modIdx.toNat]!
   let mut decls : Array Json := #[]
-  for (n, ci) in env.constants.map₁.toList do
-    if env.getModuleIdxFor? n == some modIdx then
-      let isProp := match ci with | .thmInfo _ => true | _ => false
-      let valOpt : Option Expr := match ci with
-        | .thmInfo ti => some ti.value
-        | .defnInfo di => some di.value
-        | .opaqueInfo oi => some oi.value
-        | _ => none
-      let exprSize := match valOpt with | some v => __exprNodeCount v | none => 0
-      let typeUses := ci.type.getUsedConstants.toList.map (fun (c : Name) => Json.str c.toString)
-      let proofUses := match valOpt with
-        | some v => v.getUsedConstants.toList.map (fun (c : Name) => Json.str c.toString)
-        | none => []
-      let axioms ← if isProp then Lean.collectAxioms n else pure #[]
-      let axList := axioms.toList.map (fun (a : Name) => Json.str a.toString)
-      decls := decls.push (Json.mkObj [
-        ("qualified_name", Json.str n.toString),
-        ("kernel_kind", Json.str (__kernelKind ci)),
-        ("is_prop", Json.bool isProp),
-        ("expr_size", Json.num exprSize),
-        ("axioms", Json.arr axList.toArray),
-        ("type_uses", Json.arr typeUses.toArray),
-        ("proof_uses", Json.arr proofUses.toArray)
-      ])
+  for i in [:mdata.constNames.size] do
+    let n := mdata.constNames[i]!
+    let ci := mdata.constants[i]!
+    let isProp := match ci with | .thmInfo _ => true | _ => false
+    let valOpt : Option Expr := match ci with
+      | .thmInfo ti => some ti.value
+      | .defnInfo di => some di.value
+      | .opaqueInfo oi => some oi.value
+      | _ => none
+    let exprSize := match valOpt with | some v => __exprNodeCount v | none => 0
+    let typeUses := ci.type.getUsedConstants.toList.map (fun (c : Name) => Json.str c.toString)
+    let proofUses := match valOpt with
+      | some v => v.getUsedConstants.toList.map (fun (c : Name) => Json.str c.toString)
+      | none => []
+    let axioms ← if isProp then Lean.collectAxioms n else pure #[]
+    let axList := axioms.toList.map (fun (a : Name) => Json.str a.toString)
+    decls := decls.push (Json.mkObj [
+      ("qualified_name", Json.str n.toString),
+      ("kernel_kind", Json.str (__kernelKind ci)),
+      ("is_prop", Json.bool isProp),
+      ("expr_size", Json.num exprSize),
+      ("axioms", Json.arr axList.toArray),
+      ("type_uses", Json.arr typeUses.toArray),
+      ("proof_uses", Json.arr proofUses.toArray)
+    ])
   let payload : Json := Json.mkObj [
     ("module", Json.str modName.toString),
     ("declarations", Json.arr decls)

@@ -225,7 +225,8 @@ func (o *Oracle) ExportModuleGraph(ctx context.Context, moduleName string) (lean
 	scratch := BuildModuleExportScratchFile(trimmed)
 	stdout, stderr, _, runErr := o.runLeanScratch(ctx, scratch, o.defaultTimeout)
 	if runErr != nil {
-		return leanbench.KernelModuleGraph{}, fmt.Errorf("leanbench/docker: export module %q: %w (%s)", trimmed, runErr, strings.TrimSpace(stderr))
+		combined := strings.TrimSpace(stdout + "\n" + stderr)
+		return leanbench.KernelModuleGraph{}, fmt.Errorf("leanbench/docker: export module %q: %w (%s)", trimmed, runErr, combined)
 	}
 	payload, ok := leanbench.ExtractOracleJSON(stdout)
 	if !ok {
