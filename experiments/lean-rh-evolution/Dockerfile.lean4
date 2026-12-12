@@ -1,0 +1,54 @@
+# Isolated, non-root Lean 4.37.0-rc1 Kernel Oracle container.
+# Security policy:
+#   - Non-root user (`lean`), zero host $HOME / .env / gcloud mounts.
+#   - Network enabled ONLY during image build layer; proof checks run with `--network none`.
+#   - Official Mathlib cache ONLY (`lake exe mathlib/cache get`); NEVER third-party S3 caches.
+
+FROM debian:bookworm-slim
+
+ARG LEAN_TOOLCHAIN=leanprover/lean4:v4.37.0-rc1
+ARG WITH_MATHLIB=false
+ARG MATHLIB_REV=31ce06eaadf4a200c0e1407c5f10953cf606b8f8
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Optional corporate TLS proxy CA bundle injected from host SSL_CERT_FILE into
+# the ephemeral build context (never committed to git).
+COPY extra-ca.crt /usr/local/share/ca-certificates/extra-ca.crt
+RUN if [ -s /usr/local/share/ca-certificates/extra-ca.crt ]; then \
+      update-ca-certificates; \
+    else \
+      rm -f /usr/local/share/ca-certificates/extra-ca.crt; \
+    fi
+
+RUN useradd -m -s /bin/bash -u 10001 lean && mkdir -p /workspace/oracle && chown -R lean:lean /workspace/oracle
+
+USER lean
+WORKDIR /workspace/oracle
+
+ENV ELAN_HOME=/home/lean/.elan
+ENV PATH=/home/lean/.elan/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+ENV CURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+
+RUN curl https://elan.lean-lang.org/elan-init.sh -sSf \
+      | sh -s -- -y --default-toolchain "${LEAN_TOOLCHAIN}" \
+    && lean --version
+
+# Minimal Lake workspace so `lake env lean /scratch/Check.lean` works cleanly
+# under `--read-only --network none`.
+RUN printf '%s\n' "${LEAN_TOOLCHAIN}" > lean-toolchain \
+    && if [ "${WITH_MATHLIB}" = "true" ]; then \
+         printf 'name = "OracleWorkspace"\n\n[[require]]\nname = "mathlib"\ngit = "https://github.com/leanprover-community/mathlib4"\nrev = "%s"\n' "${MATHLIB_REV}" > lakefile.toml \
+         && (lake update mathlib || lake exe cache get || lake exe cache get) \
+         && rm -rf /home/lean/.cache/mathlib \
+         && lake env printenv LEAN_PATH > /workspace/oracle/.lean_path; \
+       else \
+         printf 'name = "OracleWorkspace"\n' > lakefile.toml \
+         && : > /workspace/oracle/.lean_path; \
+       fi
+
+ENTRYPOINT []
+CMD ["lean", "--version"]
