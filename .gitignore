@@ -3,6 +3,7 @@ data/*.bak
 data/*.json
 data/*.jsonl
 data/markov/
+experiments/lean-rh-evolution/data/*.rl*
 *.test
 *.out
 .DS_Store
