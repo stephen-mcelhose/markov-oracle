@@ -39,7 +39,34 @@ When mathematicians say one branch of mathematics is "the right tool" or "closer
 
 ---
 
-## 4. Guardrails Against Self-Deception
+## 4. The Copy-on-Write (CoW) Overlay Architecture & Isolation Model
+
+A critical architectural principle of this system is that **the upstream mathematical library is never destructively mutated in place**:
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│                   Immutable Base Layer (Golden Master)                 │
+│         Mathlib4 + Pinned Corpus in RelateDB (24,618 declarations)     │
+│                     [READ-ONLY, STATIC GROUND TRUTH]                   │
+└──────────────────────────────────┬─────────────────────────────────────┘
+                                   │
+                                   ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│             Experiment Working Overlay (Scoped to Run ID)              │
+│  - Synthesized & kernel-verified helper lemmas (`:Declaration`)        │
+│  - Ephemeral `[:PROVES]` & `[:SEE_ALSO]` bridge edges                  │
+│  - StrategyWeights & empirical Markov transition policy                │
+│             [ACCUMULATES DURING RUN, PROMOTED ON MERGE]                │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+1. **Copy-on-Write (CoW) Scientific Isolation:** Every benchmark run clones the Golden Master into an ephemeral, run-scoped database (`leanbench-db-<run_id>`). Experiments $N$ and $N+1$ both start from the exact same pure mathematical baseline, guaranteeing **zero cross-experiment contamination**.
+2. **Branch & Promotion Lifecycle:** The agent operates inside an evolutionary "overlay branch." Only when an overlay demonstrates statistically significant compression, held-out reuse, and lower MFPT across all epochs are those stashed lemmas eligible for permanent upstream merge.
+3. **Pure Replayability:** Every run artifact (`results/*.json`) records the exact overlay delta (lemma ASTs, signatures, tool traces), enabling bitwise replay from the Golden Master at any time.
+
+---
+
+## 5. Guardrails Against Self-Deception
 
 1. **Held-Out Generalization Is Mandatory:** A basis $B$ only counts as "closer math" if it reduces `Expr.size` and `FullMFPT` on **unseen held-out theorems**—never on Train alone.
 2. **Library Bloat Penalty:** Stashing low-utility lemmas clutters context and increases MFPT (observed directly in Iteration 2 when `cap_2_global` starved `R1`/`R2`). Useful abstractions MUST pay for their retrieval cost in realized held-out MFPT reduction.
@@ -47,7 +74,7 @@ When mathematicians say one branch of mathematics is "the right tool" or "closer
 
 ---
 
-## 5. Verified Literature Grounding
+## 6. Verified Literature Grounding
 
 Each pillar of this meta-hypothesis maps to established results in mathematical logic, information theory, Markov graph geometry, and neuro-symbolic library learning:
 

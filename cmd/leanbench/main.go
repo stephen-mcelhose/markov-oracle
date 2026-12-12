@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -490,7 +491,26 @@ func runEvalRun(ctx context.Context, args []string) error {
 		return err
 	}
 
-	store, err := leandagrelate.Open(*dbPath)
+	// Enforce 100% cross-experiment isolation: clone the immutable golden master
+	// database into an ephemeral per-run database so no stashed lemmas or SEE_ALSO
+	// edges leak across benchmark runs.
+	runID := fmt.Sprintf("run_%d", time.Now().UnixNano())
+	ephemeralDBDir, err := os.MkdirTemp("", "leanbench-db-"+runID+"-*")
+	if err != nil {
+		return fmt.Errorf("create ephemeral db dir: %w", err)
+	}
+	defer os.RemoveAll(ephemeralDBDir)
+
+	ephemeralDBPath := filepath.Join(ephemeralDBDir, "lean_dag.rl")
+	if rawMaster, readErr := os.ReadFile(*dbPath); readErr == nil {
+		if writeErr := os.WriteFile(ephemeralDBPath, rawMaster, 0o600); writeErr != nil {
+			return fmt.Errorf("clone golden master db: %w", writeErr)
+		}
+	} else {
+		return fmt.Errorf("read golden master db %q: %w", *dbPath, readErr)
+	}
+
+	store, err := leandagrelate.Open(ephemeralDBPath)
 	if err != nil {
 		return err
 	}
