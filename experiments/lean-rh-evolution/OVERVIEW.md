@@ -54,7 +54,7 @@ Instead of prompting an LLM to prove theorems one by one in stateless isolation,
 
 - **Copy-on-Write (CoW) Isolation:** The Golden Master corpus is strictly read-only. Every benchmark run executes in an ephemeral working overlay (`leanbench-db-<run_id>`), guaranteeing **zero cross-experiment contamination**.
 - **Fail-Closed Docker Oracle:** Proof execution is strictly confined to non-root Docker containers (`--network none --read-only --cap-drop ALL`, zero host credential mounts).
-- **Arbor Hypothesis-Tree Discipline:** Single knob turned per iteration, pre-registered specifications committed prior to LLM calls, verbatim JSON logging, and causal Lessons Learned recorded after every run.
+- **Single-Knob Pre-Registration:** Single knob turned per iteration, pre-registered specifications committed prior to LLM calls, verbatim JSON logging, and causal Lessons Learned recorded after every run.
 
 ---
 

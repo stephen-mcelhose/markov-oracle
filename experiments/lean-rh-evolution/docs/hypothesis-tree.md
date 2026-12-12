@@ -79,9 +79,9 @@ Traditional LLM coding agents behave like "goldfish"—running in linear single 
 
 ---
 
-## 3. The 6-Step Arbor Experiment Cycle
+## 3. The 6-Step Guided Experiment Cycle
 
-Every iteration executed in this repository enforces the strict 6-step Arbor cycle:
+Every iteration executed in this repository enforces a 6-step single-knob pre-registration cycle (combining tree-structured branching from *Arbor HTR* with our own pre-registration gates):
 
 1. **Observe:** Inspect current tree frontier (`findings.md`, ancestor `results/*.json`, and `META-HYPOTHESIS.md`).
 2. **Ideate & Pre-Register:** Formulate exactly **one** speculative knob change ($\Delta \theta$). Commit `experiment-spec[-iterN].md` with explicit falsification thresholds *before* running any LLM calls.

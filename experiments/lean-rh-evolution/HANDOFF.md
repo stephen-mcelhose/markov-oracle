@@ -34,7 +34,7 @@
 ## Hard Invariants & Verification Gate
 - **Fail-Closed Isolation:** NEVER run `elan`, `lake`, `lean`, or upstream `scripts/*.py` on the host Mac. All Lean execution runs inside non-root Docker `--network none --read-only --cap-drop ALL` with zero host credential mounts.
 - **Secrets Hygiene:** NEVER print, echo, hardcode, or commit `.env` values or GCP project IDs; grep `git diff --cached` before every commit.
-- **Arbor Single-Knob Discipline:** Commit `experiment-spec-*.md` BEFORE any Vertex AI calls; preserve all raw `results/*.json`; record verbatim metrics + honest `CONFIRMED`/`DISCONFIRMED` scorecard + Lessons Learned in `findings.md`.
+- **Single-Knob Pre-Registration:** Commit `experiment-spec-*.md` BEFORE any Vertex AI calls; preserve all raw `results/*.json`; record verbatim metrics + honest `CONFIRMED`/`DISCONFIRMED` scorecard + Lessons Learned in `findings.md`.
 - **Quality Gate (Required Every Checkpoint):**
   ```bash
   cd /Users/stephen.mcelhose.ext/repos/markov-oracle/.worktrees/track-b-lean-rh-exec

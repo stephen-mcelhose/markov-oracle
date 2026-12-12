@@ -42,10 +42,10 @@
 
 ---
 
-## 4. Experiment Governance & Arbor Framework
+## 4. Experiment Governance & Hypothesis-Tree Framework
 
-* **Arbor Cycle:** A 6-step autonomous scientific research loop: Observe $\to$ Ideate & Pre-Register $\to$ Select & Sandbox $\to$ Dispatch $\to$ Backpropagate $\to$ Decide (derived from *Arbor HTR*, arXiv:2606.11926).
 * **Falsification Bar:** An explicitly pre-registered numerical threshold (e.g. `HeldOut PassRate < 80%` or `MaxRetention >= 0.85`) that strictly disconfirms a child hypothesis and triggers branch pruning.
+* **Guided Experiment Cycle:** A 6-step single-knob pre-registration loop: Observe $\to$ Ideate & Pre-Register $\to$ Select & Sandbox $\to$ Dispatch $\to$ Backpropagate $\to$ Decide (tree-structured branching and backpropagation inspired by *Arbor HTR*, arXiv:2606.11926).
 * **Guided Hypothesis Tree (HTR):** A persistent, hierarchical research tree where every node records a speculative hypothesis, an isolated single-knob change ($\Delta \theta$), raw unmutated JSON telemetry, and causal lessons learned.
 * **Single-Knob Cadence:** The experimental discipline of turning exactly one independent parameter between successive iterations (e.g. changing only `discovery_policy` while holding `stash_budget` constant) to guarantee strict causal attribution.
 * **Worktree Isolation:** Developing and evaluating features inside isolated Git worktrees (`.worktrees/<branch>`) with fail-closed container boundaries, ensuring zero host contamination or secret exposure.
