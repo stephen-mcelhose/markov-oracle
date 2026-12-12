@@ -24,7 +24,8 @@ func newExpCmd() *cobra.Command {
   5. run             [MVP + Extension] Execute isolated CoW experiment run
   6. backpropagate   [MVP] Record verdict & metrics into docs/hypothesis-tree.md
   7. diff            [MVP] Compare metrics & stashed artifacts between two runs
-  8. promote         [MVP + Extension] Gated promotion of winning overlay artifacts`,
+  8. export-graph    [MVP] Export interactive D3 HTML, Mermaid, DOT, or D3 JSON
+  9. promote         [MVP + Extension] Gated promotion of winning overlay artifacts`,
 	}
 
 	exp.AddCommand(
@@ -35,6 +36,7 @@ func newExpCmd() *cobra.Command {
 		newExpRunCmd(),
 		newExpDiagnoseCmd(),
 		newExpGradeCmd(),
+		newExpExportGraphCmd(),
 		newExpBackpropCmd(),
 		newExpDiffCmd(),
 		newExpPromoteCmd(),
@@ -304,6 +306,65 @@ registered domain ExperimentRunner.
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "validate and emit execution plan without running")
 	_ = cmd.MarkFlagRequired("exp")
 	_ = cmd.MarkFlagRequired("spec")
+	return cmd
+}
+
+func newExpExportGraphCmd() *cobra.Command {
+	var (
+		format   string
+		outPath  string
+		title    string
+		baseline bool
+	)
+
+	cmd := &cobra.Command{
+		Use:   "export-graph <results.json>",
+		Short: "[MVP] Export mathematical overlay topology to interactive D3 HTML, Mermaid, DOT, or JSON",
+		Long: `Extracts stashed bridge lemmas, target theorem baselines, and evolved proof terms
+from a run JSON artifact and renders an interactive or vector graph:
+  - html (default): Standalone interactive D3.js force-directed browser visualizer
+  - d3-json: Standard {nodes, links} JSON for custom web frontends
+  - mermaid: Markdown-compatible flowchart TD with subgraphs
+  - dot: Graphviz digraph format for SVG/PDF rendering`,
+		Example: `  hypo-tree exp export-graph experiments/lean-rh-evolution/results/scale3_rh_run.json --format html --out overlay.html
+  hypo-tree exp export-graph experiments/lean-rh-evolution/results/scale3_rh_run.json --format mermaid`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			raw, err := os.ReadFile(args[0])
+			if err != nil {
+				return err
+			}
+			outBytes, err := hypotree.ExportOverlayGraph(hypotree.ExportGraphRequest{
+				TelemetryJSON:   raw,
+				Format:          hypotree.GraphFormat(format),
+				IncludeBaseline: baseline,
+				Title:           title,
+			})
+			if err != nil {
+				return err
+			}
+
+			if outPath != "" {
+				if err := os.WriteFile(outPath, outBytes, 0o644); err != nil {
+					return err
+				}
+				return writeJSON(cmd.OutOrStdout(), map[string]any{
+					"status":      "exported",
+					"format":      format,
+					"out_path":    outPath,
+					"bytes_total": len(outBytes),
+				})
+			}
+
+			_, err = cmd.OutOrStdout().Write(outBytes)
+			return err
+		},
+	}
+
+	cmd.Flags().StringVar(&format, "format", "html", "output graph format: html | d3-json | mermaid | dot")
+	cmd.Flags().StringVar(&outPath, "out", "", "optional destination file path (prints to stdout if omitted)")
+	cmd.Flags().StringVar(&title, "title", "", "optional graph visualization title")
+	cmd.Flags().BoolVar(&baseline, "include-baseline", true, "include target theorem baseline node references")
 	return cmd
 }
 
