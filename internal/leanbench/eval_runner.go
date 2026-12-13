@@ -624,7 +624,7 @@ func executeLeanToolCall(
 
 func promptBaselineSnippet(th BenchmarkTheorem) string {
 	if th.LineStart > 0 && th.LineEnd >= th.LineStart {
-		if slice, err := leandag.ExtractTheoremSlice(th.BaselineCode, th.TheoremName, th.LineStart, th.LineEnd); err == nil {
+		if slice, err := leandag.ExtractTheoremSlice(th.BaselineCode, th.LineStart, th.LineEnd); err == nil {
 			return slice.TargetDecl
 		}
 	}
@@ -634,7 +634,7 @@ func promptBaselineSnippet(th BenchmarkTheorem) string {
 func assembleCandidateCode(th BenchmarkTheorem, stashed []stashedEntry, cand string) string {
 	combined := prependStashedCode(stashed, cand)
 	if th.LineStart > 0 && th.LineEnd >= th.LineStart {
-		if slice, err := leandag.ExtractTheoremSlice(th.BaselineCode, th.TheoremName, th.LineStart, th.LineEnd); err == nil {
+		if slice, err := leandag.ExtractTheoremSlice(th.BaselineCode, th.LineStart, th.LineEnd); err == nil {
 			if spliced, err := leandag.SubstituteCandidate(slice, combined); err == nil {
 				return spliced
 			}
