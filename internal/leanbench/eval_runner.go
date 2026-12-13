@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/stephen-mcelhose/markov-oracle/internal/leandag"
 	"github.com/stephen-mcelhose/markov-oracle/internal/opsbench"
 	"github.com/stephen-mcelhose/markov-oracle/internal/provenance"
 	"github.com/stephen-mcelhose/markov-oracle/internal/selfimprove"
@@ -299,13 +300,18 @@ func runSingleTheorem(
 
 	isAdaptive := arm == "adaptive"
 	sysPrompt := buildSystemPrompt(isAdaptive, weights, stashed)
+	promptSnippet := promptBaselineSnippet(th)
+	hbNote := ""
+	if baseHB > 0 {
+		hbNote = fmt.Sprintf(", heartbeats = %d", baseHB)
+	}
 	userPrompt := fmt.Sprintf(
 		"TARGET THEOREM %s (%s, %s split):\nName: %s\nSignature:\n%s\n\n"+
-			"Baseline kernel-verified proof (Expr.size = %d):\n```lean\n%s\n```\n\n"+
-			"Goal: Produce a Lean 4.37.0-rc1 proof of `%s` with 0 `sorry`, standard axioms only, and STRICTLY SMALLER kernel `Expr.size` than %d. "+
-			"Verify it using `lean_check_proof`.",
+			"Baseline kernel-verified proof (Expr.size = %d%s):\n```lean\n%s\n```\n\n"+
+			"Goal: Produce a Lean 4.37.0-rc1 proof of `%s` with 0 `sorry`, standard axioms only, and a Pareto improvement (strictly smaller kernel `Expr.size` than %d or fewer Lean heartbeats, without regressing either). "+
+			"Submit ONLY the replacement declaration (file imports/namespaces/variables are preserved automatically) and verify it using `lean_check_proof`.",
 		th.ID, th.Tier, th.Split, th.TheoremName, th.Signature,
-		baseline.ExprSize, th.BaselineCode, th.TheoremName, baseline.ExprSize,
+		baseline.ExprSize, hbNote, promptSnippet, th.TheoremName, baseline.ExprSize,
 	)
 	if isAdaptive && th.Hint != "" {
 		userPrompt += "\nHint: " + th.Hint
@@ -484,13 +490,12 @@ func executeLeanToolCall(
 		if !isAdaptive || stashed == nil {
 			return map[string]any{"error": "lean_stash_lemma not enabled in vanilla arm"}, "error", nil, false
 		}
-		baseImports := extractImportBlock(th.BaselineCode)
 		rawCode := str("code")
 		req := StashLemmaRequest{
 			Name:         str("name"),
 			Signature:    str("signature"),
 			UsageExample: str("usage_example"),
-			Code:         baseImports + prependStashedCode(*stashed, rawCode),
+			Code:         assembleCandidateCode(th, *stashed, rawCode),
 			ProvesURN:    th.RelatedDAGURN,
 		}
 		stRes, err := tb.StashLemma(ctx, req)
@@ -521,14 +526,15 @@ func executeLeanToolCall(
 		if cand == "" {
 			cand = str("code")
 		}
-		baseImports := extractImportBlock(th.BaselineCode)
-		fullCode := baseImports + cand
+		var stashedSlice []stashedEntry
 		if isAdaptive && stashed != nil {
-			fullCode = baseImports + prependStashedCode(*stashed, cand)
+			stashedSlice = *stashed
 		}
+		fullCode := assembleCandidateCode(th, stashedSlice, cand)
 		check, err := tb.CheckProof(ctx, ProofCheckRequest{
 			TheoremName:   th.TheoremName,
 			CandidateCode: fullCode,
+			Timeout:       cfg.TheoremTimeout,
 		})
 		if err != nil {
 			res.LastDiagnostic = err.Error()
@@ -614,6 +620,27 @@ func executeLeanToolCall(
 	default:
 		return map[string]any{"error": "unknown tool " + name}, "error", nil, false
 	}
+}
+
+func promptBaselineSnippet(th BenchmarkTheorem) string {
+	if th.LineStart > 0 && th.LineEnd >= th.LineStart {
+		if slice, err := leandag.ExtractTheoremSlice(th.BaselineCode, th.TheoremName, th.LineStart, th.LineEnd); err == nil {
+			return slice.TargetDecl
+		}
+	}
+	return th.BaselineCode
+}
+
+func assembleCandidateCode(th BenchmarkTheorem, stashed []stashedEntry, cand string) string {
+	combined := prependStashedCode(stashed, cand)
+	if th.LineStart > 0 && th.LineEnd >= th.LineStart {
+		if slice, err := leandag.ExtractTheoremSlice(th.BaselineCode, th.TheoremName, th.LineStart, th.LineEnd); err == nil {
+			if spliced, err := leandag.SubstituteCandidate(slice, combined); err == nil {
+				return spliced
+			}
+		}
+	}
+	return extractImportBlock(th.BaselineCode) + combined
 }
 
 func prependStashedCode(stashed []stashedEntry, candidate string) string {

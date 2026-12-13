@@ -469,6 +469,7 @@ func runEvalRun(ctx context.Context, args []string) error {
 	envFile := fs.String("env-file", "", "optional path to .env file (never printed)")
 	epochs := fs.Int("epochs", 5, "number of evolutionary epochs")
 	maxTurns := fs.Int("max-turns", 8, "max tool-calling turns per theorem")
+	theoremTimeoutSec := fs.Int("theorem-timeout", 120, "per-theorem / oracle timeout in seconds")
 	minEarlyExitComp := fs.Float64("min-early-exit-compression", 0, "minimum compression ratio (0-1) required before early-exiting when baseline >= min-early-exit-baseline")
 	minEarlyExitBase := fs.Int("min-early-exit-baseline", 10000, "baseline Expr.size threshold above which min-early-exit-compression applies")
 	outPath := fs.String("out", "experiments/lean-rh-evolution/results/phase3_run.json", "output JSON artifact path")
@@ -491,7 +492,11 @@ func runEvalRun(ctx context.Context, args []string) error {
 		return fmt.Errorf("GOOGLE_CLOUD_PROJECT is required (set in env or --env-file)")
 	}
 
-	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image, OleanVolume: *oleanVolume})
+	oracle, err := leandocker.NewOracle(leandocker.Config{
+		Image:          *image,
+		OleanVolume:    *oleanVolume,
+		DefaultTimeout: time.Duration(*theoremTimeoutSec) * time.Second,
+	})
 	if err != nil {
 		return err
 	}
@@ -537,7 +542,7 @@ func runEvalRun(ctx context.Context, args []string) error {
 		Epochs:                  *epochs,
 		MaxTurns:                *maxTurns,
 		TurnTimeout:             45 * time.Second,
-		TheoremTimeout:          120 * time.Second,
+		TheoremTimeout:          time.Duration(*theoremTimeoutSec) * time.Second,
 		MinEarlyExitCompression: *minEarlyExitComp,
 		MinEarlyExitBaseline:    *minEarlyExitBase,
 	}, tb)

@@ -20,6 +20,8 @@ type BenchmarkTheorem struct {
 	TheoremName   string `json:"theorem_name"`
 	Signature     string `json:"signature"`
 	BaselineCode  string `json:"baseline_code"`
+	LineStart     int    `json:"line_start,omitempty"` // 1-indexed inclusive slice for in-place real-file splicing
+	LineEnd       int    `json:"line_end,omitempty"`   // 1-indexed inclusive slice for in-place real-file splicing
 	RelatedDAGURN string `json:"related_dag_urn,omitempty"`
 	Hint          string `json:"hint"`
 }
