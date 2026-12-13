@@ -132,6 +132,43 @@ func matchesDeclBlock(block, full, short string) bool {
 	return false
 }
 
+// StripProfilerTraceLines removes Lean 4 `trace.profiler` tree output
+// (`[Elab.*]`, `[Meta.*]`, `[Kernel]`, `[addDecl]`, and their indented
+// continuation lines) while preserving real Lean compiler diagnostics
+// (`file:line:col: error: ...`, `warning: ...`, etc.).
+func StripProfilerTraceLines(raw string) string {
+	var kept []string
+	inTraceBlock := false
+	for _, line := range strings.Split(raw, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if isProfilerTraceHeader(trimmed) {
+			inTraceBlock = true
+			continue
+		}
+		if inTraceBlock {
+			// Indented lines immediately following a trace header belong to that
+			// trace node; any non-indented non-trace line ends the trace block.
+			if line == "" || strings.HasPrefix(line, " ") || strings.HasPrefix(line, "\t") {
+				continue
+			}
+			inTraceBlock = false
+		}
+		if trimmed != "" {
+			kept = append(kept, line)
+		}
+	}
+	return strings.TrimSpace(strings.Join(kept, "\n"))
+}
+
+func isProfilerTraceHeader(trimmed string) bool {
+	for _, prefix := range []string{"[Elab.", "[Meta.", "[Kernel]", "[addDecl]", "[Compiler."} {
+		if strings.HasPrefix(trimmed, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
 // BuildCheckScratchFile creates a self-contained Lean 4 scratch file combining
 // the candidate proof with an embedded Lean 4 metaprogram that extracts exact
 // kernel axioms, Expr.size, and used constants as JSON between exact markers.

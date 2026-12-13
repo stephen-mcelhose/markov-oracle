@@ -163,9 +163,13 @@ func (o *Oracle) CheckProof(ctx context.Context, req leanbench.ProofCheckRequest
 	// Always attempt to parse structured oracle payload if emitted.
 	payload, hasPayload := leanbench.ExtractOracleJSON(stdout)
 	if runErr != nil || !hasPayload {
+		cleanDiag := StripProfilerTraceLines(combined)
+		if cleanDiag == "" {
+			cleanDiag = combined
+		}
 		return leanbench.ProofCheckResult{
 			Verified:    false,
-			Diagnostics: combined,
+			Diagnostics: cleanDiag,
 		}, nil
 	}
 
@@ -173,7 +177,7 @@ func (o *Oracle) CheckProof(ctx context.Context, req leanbench.ProofCheckRequest
 	if err := json.Unmarshal(payload, &parsed); err != nil {
 		return leanbench.ProofCheckResult{
 			Verified:    false,
-			Diagnostics: fmt.Sprintf("invalid oracle json: %v\n%s", err, combined),
+			Diagnostics: fmt.Sprintf("invalid oracle json: %v\n%s", err, StripProfilerTraceLines(combined)),
 		}, nil
 	}
 
@@ -195,7 +199,7 @@ func (o *Oracle) CheckProof(ctx context.Context, req leanbench.ProofCheckRequest
 		RawHeartbeats:      rawHeartbeats,
 		WallClockMs:        int(elapsed.Milliseconds()),
 		UsedConstants:      parsed.UsedConstants,
-		Diagnostics:        strings.TrimSpace(stderr),
+		Diagnostics:        StripProfilerTraceLines(stderr),
 	}, nil
 }
 

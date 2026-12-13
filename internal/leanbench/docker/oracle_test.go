@@ -265,3 +265,46 @@ func TestParseDeclarationHeartbeats(t *testing.T) {
 		})
 	}
 }
+
+func TestStripProfilerTraceLines(t *testing.T) {
+	type testCase struct {
+		name         string
+		raw          string
+		wantContains []string
+		wantAbsent   []string
+	}
+
+	testCases := []testCase{
+		{
+			name: "MUST strip Elab/Meta profiler trace blocks while preserving Lean compiler errors",
+			raw: "[Elab.command] [813.000000] ✅️ end_local_scope 1\n" +
+				"  [Meta.isDefEq] [120.000000] ✅️ Nat =?= Nat\n" +
+				"    indented continuation line\n" +
+				"/scratch/Check.lean:177:29: error: Tactic `rewrite` failed\n" +
+				"  goal: a = b\n" +
+				"[Elab.async] [1.000000] ✅️ Lean.Meta.realizeConst\n",
+			wantContains: []string{
+				"/scratch/Check.lean:177:29: error: Tactic `rewrite` failed",
+				"  goal: a = b",
+			},
+			wantAbsent: []string{
+				"[Elab.command]",
+				"[Meta.isDefEq]",
+				"indented continuation line",
+				"[Elab.async]",
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := StripProfilerTraceLines(tc.raw)
+			for _, sub := range tc.wantContains {
+				require.Contains(t, got, sub)
+			}
+			for _, absent := range tc.wantAbsent {
+				require.NotContains(t, got, absent)
+			}
+		})
+	}
+}
