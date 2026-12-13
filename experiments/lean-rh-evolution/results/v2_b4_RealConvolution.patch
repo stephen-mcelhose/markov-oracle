@@ -1,0 +1,48 @@
+--- /Users/stephen.mcelhose.ext/repos/riemann-hypothesis/src/Lib/Adelic/AutomorphicForms/RealConvolution.lean	2026-12-11 22:09:48
++++ /tmp/measure_real/B4_cand3.lean	2026-12-12 19:40:36
+@@ -167,7 +167,13 @@
+         ∏ w, e w (x w) * (‖(x w).val.val‖ : ℂ) ^ (B + 1) :=
+       -- `(… :)`: matching `∏ i, ?f i (x i)` against the statement would unfold the product
+       (Integrable.fintype_prod fun w ↦ (h w).integrable_dsKernel_mul_norm_pow (B + 1) le_rfl :)
+-    simpa [h_prod, prod_mul_distrib, prod_pow] using h_loc.norm
++    have h_eq : (fun x : GInf E s ↦ ‖∏ w, e w (x w) * (‖(x w).val.val‖ : ℂ) ^ (B + 1)‖) =
++        (fun x : GInf E s ↦ ‖typeKernel l s x‖ * (∏ w, ‖(x w).val.val‖) ^ (B + 1)) := by
++      funext x
++      rw [norm_prod, h_prod, norm_prod, ← prod_pow, ← prod_mul_distrib]
++      refine Finset.prod_congr rfl fun w _ ↦ ?_
++      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _)]
++    exact h_eq ▸ h_loc.norm
+   have h_bump (w : NumberField.InfinitePlace E) : ∃ α : DiscreteSeries.Bumps s,
+       ∀ g : USign s, ∫ x : USign s, α.val.val x⁻¹ * e w (x⁻¹ * g) = e w g :=
+     (h w).exists_bump_conv_dsKernel
+@@ -176,7 +182,8 @@
+       ∫ x : GInf E s, bumpProduct α x * typeKernel l s (x⁻¹ * y) = typeKernel l s y :=
+     calc
+       _ = ∫ x : GInf E s, ∏ w, (α w).val.val (x w)⁻¹ * e w ((x w)⁻¹ * y w) := by
+-        simp [h_prod, bumpProduct, prod_mul_distrib]
++        congr 1; funext x
++        exact prod_mul_distrib.symm
+       _ = ∏ w, ∫ x : USign s, (α w).val.val x⁻¹ * e w (x⁻¹ * y w) :=
+         integral_fintype_prod_volume_eq_prod fun w x ↦ (α w).val.val x⁻¹ * e w (x⁻¹ * y w)
+       _ = typeKernel l s y := by simp only [hα, h_prod]
+@@ -186,13 +193,16 @@
+     have h_pos : 0 < ‖g.val.val‖ := one_pos.trans_le (U.one_le_norm g)
+     have h_coeff : ‖(toHCParam s (l w)).dsCoeff g‖ * ‖g.val.val‖ ^ B ≤ 2 ^ B := by
+       rw [← le_div_iff₀ (pow_pos h_pos B), ← div_pow]
+-      exact DiscreteSeries.norm_dsCoeff_le_pow (h w) (by simp) g
+-    simpa [e, HCParam.dsKernel, mul_assoc] using
+-      mul_le_mul_of_nonneg_left h_coeff (norm_nonneg (toHCParam s (l w)).formalDegree)
++      exact DiscreteSeries.norm_dsCoeff_le_pow (h w) (Nat.le_add_left B _) g
++    have h_norm : ‖e w g‖ = ‖(toHCParam s (l w)).formalDegree‖ * ‖(toHCParam s (l w)).dsCoeff g‖ := by
++      simp only [e, HCParam.dsKernel, norm_mul, Complex.norm_real, RCLike.norm_conj]
++    rw [h_norm, mul_assoc]
++    exact mul_le_mul_of_nonneg_left h_coeff (norm_nonneg (toHCParam s (l w)).formalDegree)
+   refine ⟨isIdempotentKernel_typeKernel h, h_moment, ⟨bumpProduct α, h_fix⟩,
+     ∏ w, ‖(toHCParam s (l w)).formalDegree‖ * 2 ^ B, fun g ↦ ?_⟩
+   rw [h_prod, norm_prod, ← prod_pow, ← prod_mul_distrib]
+-  exact prod_le_prod₀ (fun _ _ ↦ by positivity) fun w _ ↦ h_place w (g w)
++  exact prod_le_prod₀ (fun w _ ↦ mul_nonneg (norm_nonneg _) (pow_nonneg (norm_nonneg _) _))
++    fun w _ ↦ h_place w (g w)
+ 
+ /-- Evaluates `V.formRep α k y` at `g` as `y (g * (1, k))` by definition. -/
+ @[simp]
