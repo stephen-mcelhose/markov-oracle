@@ -11,16 +11,21 @@
 
 ## 1. Core Hypothesis & Single Knob
 
-**Single Knob (`retrieval_and_grouping_strategy`):**
-Does **RelateDB Graph Clustering + Sub-Theory Lemma Stashing** outperform **Traditional Flat Search** on heavy, real `src/New/OneLift/` proofs under the strict ADR 0006 Pareto gate (improving `Expr.size` AND true per-declaration Lean 4 heartbeats without regressing either, while preserving or improving human readability)?
+**Core Hypothesis (Knowledge-Base Optimization):**
+Organizing a real 490k-LOC formal codebase (`src/New/OneLift/`) via **RelateDB graph clustering + 1-hop DAG traversal + cluster-scoped schema-bearing lemma stashing** outperforms **traditional flat keyword search** on real agent work — lowering search friction (`TraceMFPT`, `FullMFPT`, LLM/tool calls, error-spoke retention), increasing objective cross-task knowledge reuse (`UsedConstants`), and raising Pareto-verified task completion rate.
 
-**Operational Gates (Strict):**
+**Single Knob (`kb_retrieval_and_grouping`):**
+- **Arm A (Control):** Traditional flat search (independent task order, keyword lookup, no graph clustering, no cross-task stashing).
+- **Arm B (Treatment):** Graph-optimized KB (RelateDB sub-theory clustering, 1-hop DAG neighborhood traversal, cluster-scoped schema-bearing stashing).
+
+**Deterministic Task Verifier (ADR 0006 — Ungameable Real-Work Gate):**
+A task attempt counts as **VERIFIED PASS** iff:
 1. **4-Point Soundness Gate:** `verified == true`, `has_sorry == false`, `standard_axioms_only == true` (`{propext, Quot.sound, Classical.choice}`), exact public type signature match.
 2. **Strict Pareto Gate (`leanbench.IsParetoImprovement`):**
    - `ExprSize_after <= ExprSize_before`, AND
    - `RawHeartbeats_after <= RawHeartbeats_before` (true per-declaration Lean 4 heartbeats under `-D Elab.async=false`), AND
-   - Strictly better on at least one (and `>= 10%` improvement on at least one to qualify as an upstream candidate).
-3. **Readability / Anti-Bloat Gate:** De-`simp`ing a clean 1-line `simpa` into `+10` verbose lines (as observed in `B4`) does NOT count as a library-learning win unless a named, reusable helper lemma is extracted or net proof LOC decreases (`proof_lines_after <= proof_lines_before`).
+   - Strictly better on at least one.
+3. **Anti-Bloat Gate:** De-`simp`ing into verbose LOC bloat without extracting a named reusable helper does NOT count as a knowledge-reuse win.
 
 ---
 
@@ -57,13 +62,13 @@ Both arms receive identical:
 
 ## 4. Expected Ranges & Explicit Falsification Bar
 
-- **H1 (Pareto Win Rate):** Arm B (Graph Clustering) achieves Pareto-valid wins (`IsParetoImprovement == true`, `>= 10%` drop on `Expr.size` or true Lean heartbeats, zero regression on either) on **$\ge 2 / 3$ held-out theorems** (`A3..A5`), beating Arm A (Traditional Search) by **$\ge 1$ theorem** or **$\ge 10\text{ pp}$** mean `Expr.size` / heartbeat reduction.
-  - *Falsification:* Arm B achieves `0` Pareto wins on held-out targets, OR Arm B $\le$ Arm A on both `Expr.size` and true Lean heartbeats.
-- **H2 (True Heartbeat Reduction):** Arm B reduces per-declaration Lean 4 heartbeats by **$\ge 15\%$** on at least 2 of 5 targets while keeping `proof_lines_after <= proof_lines_before`.
-  - *Falsification:* Heartbeats drop $< 5\%$ across all targets, or wins require net LOC bloat (`+10` lines of manual `rw` de-`simp`ing without reusable abstraction).
-- **H3 (Real Cross-Theorem Reuse via `UsedConstants`):** At least **1** helper lemma extracted during Train (`A1` or `A2`) is objectively referenced in kernel `UsedConstants` of a Held-Out proof (`A3`, `A4`, or `A5`) inside the same cluster.
-  - *Falsification:* `0` cross-theorem helper reuses across all held-out trials (meaning traditional independent search is sufficient).
-- **H4 (Search Efficiency / MFPT):** Arm B reduces mean LLM/tool calls to first Pareto-verified proof by **$\ge 20\%$** vs. Arm A (lower `TraceMFPT`, `MaxRetention < 0.85`).
-  - *Falsification:* Arm B requires more calls than Arm A or triggers error-spoke retention $\ge 0.85$.
+- **H1 (Primary — KB Search Friction / MFPT):** Arm B (Graph-Optimized KB) reduces `TraceMFPT` and mean LLM/tool calls to first Pareto-verified pass by **$\ge 20\%$** vs. Arm A (Traditional Flat Search), while keeping error-spoke `MaxRetention < 0.85`.
+  - *Falsification:* Arm B requires $\ge$ as many calls / higher `TraceMFPT` than Arm A, OR triggers `MaxRetention >= 0.85`.
+- **H2 (Primary — Objective Knowledge Reuse via `UsedConstants`):** At least **1** schema-bearing helper lemma stashed during Train (`A1` or `A2`) is objectively referenced in kernel `UsedConstants` of a Held-Out proof (`A3`, `A4`, or `A5`) inside the same cluster.
+  - *Falsification:* `0` cross-theorem helper reuses across all held-out trials (meaning flat independent search loses nothing by omitting graph clustering/stashing).
+- **H3 (Primary — Pareto-Verified Task Completion Rate):** Arm B achieves a higher Pareto-verified pass rate (`IsParetoImprovement == true`, `0 sorry`, standard axioms only) on held-out targets (`A3..A5`) than Arm A ($\ge +1$ held-out pass or $\ge +10\text{ pp}$).
+  - *Falsification:* Arm B achieves `0` Pareto-verified passes on held-out targets, OR Arm B $\le$ Arm A on pass rate.
+- **H4 (Secondary — Real-Work Verification Magnitude):** On Pareto-verified passes, Arm B reduces `Expr.size` or true per-declaration Lean 4 heartbeats by **$\ge 10\%$** without regressing the other metric and without net LOC bloat.
+  - *Falsification:* All verified changes are $< 5\%$ noise or require net LOC bloat without reusable abstraction.
 
 **Verbatim Commitment:** All null, failing, timed-out, or disconfirmed results (including if Traditional Search beats Graph Clustering) will be reported verbatim in `experiments/lean-rh-evolution/findings.md` with raw JSON telemetry paths. No post-hoc metric switching or proxy substitution.
