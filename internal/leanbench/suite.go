@@ -224,6 +224,8 @@ func LoadSuiteFile(path string) ([]BenchmarkTheorem, error) {
 			Name          string `json:"name"`
 			Signature     string `json:"signature"`
 			BaselineCode  string `json:"baseline_code"`
+			LineStart     int    `json:"line_start"`
+			LineEnd       int    `json:"line_end"`
 			RelatedDAGURN string `json:"related_dag_urn"`
 			Hint          string `json:"hint"`
 		} `json:"items"`
@@ -241,6 +243,8 @@ func LoadSuiteFile(path string) ([]BenchmarkTheorem, error) {
 			TheoremName:   it.Name,
 			Signature:     it.Signature,
 			BaselineCode:  it.BaselineCode,
+			LineStart:     it.LineStart,
+			LineEnd:       it.LineEnd,
 			RelatedDAGURN: it.RelatedDAGURN,
 			Hint:          it.Hint,
 		}
