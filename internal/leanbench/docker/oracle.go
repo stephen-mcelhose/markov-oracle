@@ -308,7 +308,7 @@ func (o *Oracle) BuildDockerRunArgs(scratchDir string) []string {
 	args = append(args,
 		o.image,
 		"sh", "-c",
-		`if [ -s /workspace/rh/.lean_path ]; then export LEAN_PATH="$(cat /workspace/rh/.lean_path)"; elif [ -s /workspace/oracle/.lean_path ]; then export LEAN_PATH="$(cat /workspace/oracle/.lean_path)"; fi; exec lean --tstack=400000 -D Elab.async=false /scratch/Check.lean`,
+		`if [ -s /workspace/rh/.lean_path ]; then export LEAN_PATH="$(cat /workspace/rh/.lean_path)"; elif [ -s /workspace/oracle/.lean_path ]; then export LEAN_PATH="$(cat /workspace/oracle/.lean_path)"; fi; exec lean --tstack=400000 /scratch/Check.lean`,
 	)
 	return args
 }

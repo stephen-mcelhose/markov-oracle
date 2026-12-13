@@ -65,9 +65,10 @@ We published and nearly shipped upstream PR metrics that did **not** match reali
    - Because our V1 experiment spec wrote *"heartbeats"* as an informal prose requirement without specifying the exact Lean 4 mechanism (`-D Elab.async=false`, `set_option trace.profiler.useHeartbeats true`, per-declaration `[Elab.command]` trace node, and `raw / 1000` vs raw units) or separating `WallClockMs` as its own typed field.
 
 **Systemic Fix (Chain B):**
-- Split `ProofCheckResult` and `ComplexityResult` into two distinct fields: `Heartbeats int` (strictly Lean's deterministic per-declaration heartbeat count in `maxHeartbeats` units = `raw / 1000`, or `0` if unavailable — **never** wall-clock ms) and `WallClockMs int` (container wall-clock runtime).
-- Always run Lean with `-D Elab.async=false`.
-- Inject `set_option trace.profiler true in` + `set_option trace.profiler.useHeartbeats true in` + `set_option trace.profiler.threshold 0 in` directly above the target declaration and parse its exact `[Elab.command]` heartbeat count.
+- Split `ProofCheckResult` and `ComplexityResult` into distinct typed fields: `Heartbeats int` (`raw / 1000`), `RawHeartbeats int` (strictly Lean's deterministic per-declaration heartbeat count — never conflated with wall-clock ms), and `WallClockMs int` (container wall-clock runtime tracked separately).
+- Scope `set_option Elab.async false in` **locally** on the target declaration (inside `InjectDeclarationProfiler`) alongside `set_option trace.profiler true in` / `set_option trace.profiler.useHeartbeats true in` / `set_option trace.profiler.threshold 0 in`.
+  - **Why `Elab.async false` is required:** Lean 4.37 dispatches theorem proof bodies to async worker threads by default, causing `[Elab.command]` to report only the theorem header (~90k raw heartbeats) and completely miss proof-body work.
+  - **Why local instead of global `-D Elab.async=false`:** Setting `-D Elab.async=false` globally forces every unrelated declaration in a 500–800 line `OneLift` file to elaborate single-threaded, causing multi-minute timeouts (`TwistedValueHeights.lean` > 360s). Scoping it locally to the target declaration keeps the rest of the file parallel while capturing exact synchronous proof-body heartbeats for the target.
 
 ---
 

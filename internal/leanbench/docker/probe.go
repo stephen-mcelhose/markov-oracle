@@ -72,6 +72,7 @@ func InjectDeclarationProfiler(candidateCode, theoremName string) string {
 	}
 
 	profilerLines := []string{
+		"set_option Elab.async false in",
 		"set_option trace.profiler true in",
 		"set_option trace.profiler.useHeartbeats true in",
 		"set_option trace.profiler.threshold 0 in",
