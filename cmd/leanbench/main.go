@@ -166,6 +166,7 @@ func runOracleBuildImage(ctx context.Context, args []string) error {
 func runOracleCheck(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("leanbench oracle check", flag.ContinueOnError)
 	image := fs.String("image", leandocker.DefaultImage, "Docker image tag")
+	oleanVolume := fs.String("olean-volume", "", "optional read-only named Docker volume mounted at /workspace/rh:ro")
 	module := fs.String("module", "", "optional Lean module to import")
 	theorem := fs.String("theorem", "", "target theorem name to verify")
 	code := fs.String("code", "", "inline candidate Lean 4 proof code")
@@ -182,7 +183,7 @@ func runOracleCheck(ctx context.Context, args []string) error {
 		}
 		src = string(raw)
 	}
-	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image})
+	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image, OleanVolume: *oleanVolume})
 	if err != nil {
 		return err
 	}
@@ -204,6 +205,7 @@ func runOracleCheck(ctx context.Context, args []string) error {
 func runOracleMeasure(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("leanbench oracle measure", flag.ContinueOnError)
 	image := fs.String("image", leandocker.DefaultImage, "Docker image tag")
+	oleanVolume := fs.String("olean-volume", "", "optional read-only named Docker volume mounted at /workspace/rh:ro")
 	module := fs.String("module", "", "optional Lean module to import")
 	theorem := fs.String("theorem", "", "target theorem name")
 	code := fs.String("code", "", "inline Lean 4 proof code")
@@ -220,7 +222,7 @@ func runOracleMeasure(ctx context.Context, args []string) error {
 		}
 		src = string(raw)
 	}
-	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image})
+	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image, OleanVolume: *oleanVolume})
 	if err != nil {
 		return err
 	}
@@ -242,6 +244,7 @@ func runOracleMeasure(ctx context.Context, args []string) error {
 func runOracleReconcile(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("leanbench oracle reconcile", flag.ContinueOnError)
 	image := fs.String("image", leandocker.DefaultImage, "Docker image tag")
+	oleanVolume := fs.String("olean-volume", "", "optional read-only named Docker volume mounted at /workspace/rh:ro")
 	module := fs.String("module", "", "Lean module name to export from kernel Environment")
 	dbPath := fs.String("db", defaultDBPath, "isolated RelateDB path")
 	if err := fs.Parse(args); err != nil {
@@ -250,7 +253,7 @@ func runOracleReconcile(ctx context.Context, args []string) error {
 	if strings.TrimSpace(*module) == "" {
 		return fmt.Errorf("--module is required")
 	}
-	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image})
+	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image, OleanVolume: *oleanVolume})
 	if err != nil {
 		return err
 	}
@@ -356,10 +359,11 @@ func runEvalCheckBaselines(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("leanbench eval check-baselines", flag.ContinueOnError)
 	suiteName := fs.String("suite", "core", "benchmark suite name: core | mathlib")
 	image := fs.String("image", leandocker.DefaultImage, "Docker Lean 4 oracle image")
+	oleanVolume := fs.String("olean-volume", "", "optional read-only named Docker volume mounted at /workspace/rh:ro")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image})
+	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image, OleanVolume: *oleanVolume})
 	if err != nil {
 		return err
 	}
@@ -394,6 +398,7 @@ func runEvalDryRun(ctx context.Context, args []string) error {
 	specPath := fs.String("spec", defaultSpecPath, "path to pre-registered experiment-spec.md")
 	dbPath := fs.String("db", defaultDBPath, "isolated RelateDB path")
 	image := fs.String("image", leandocker.DefaultImage, "Docker Lean 4 oracle image")
+	oleanVolume := fs.String("olean-volume", "", "optional read-only named Docker volume mounted at /workspace/rh:ro")
 	model := fs.String("model", "gemini-3.7-flash", "Vertex AI Gemini model ID")
 	location := fs.String("location", "global", "Vertex AI location (global required for Gemini 3.x)")
 	envFile := fs.String("env-file", "", "optional path to .env file (never printed)")
@@ -418,7 +423,7 @@ func runEvalDryRun(ctx context.Context, args []string) error {
 		}
 	}
 
-	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image})
+	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image, OleanVolume: *oleanVolume})
 	if err != nil {
 		return err
 	}
@@ -457,6 +462,7 @@ func runEvalRun(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("leanbench eval run", flag.ContinueOnError)
 	dbPath := fs.String("db", defaultDBPath, "isolated RelateDB path")
 	image := fs.String("image", leandocker.DefaultImage, "Docker Lean 4 oracle image")
+	oleanVolume := fs.String("olean-volume", "", "optional read-only named Docker volume mounted at /workspace/rh:ro")
 	suiteName := fs.String("suite", "core", "benchmark suite name: core | mathlib")
 	model := fs.String("model", "gemini-3.7-flash", "Vertex AI Gemini model ID")
 	location := fs.String("location", "global", "Vertex AI location (global required for Gemini 3.x)")
@@ -485,7 +491,7 @@ func runEvalRun(ctx context.Context, args []string) error {
 		return fmt.Errorf("GOOGLE_CLOUD_PROJECT is required (set in env or --env-file)")
 	}
 
-	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image})
+	oracle, err := leandocker.NewOracle(leandocker.Config{Image: *image, OleanVolume: *oleanVolume})
 	if err != nil {
 		return err
 	}

@@ -2,8 +2,134 @@ package docker
 
 import (
 	"fmt"
+	"math"
+	"regexp"
+	"strconv"
 	"strings"
 )
+
+var (
+	reElabCommandHB = regexp.MustCompile(`^\[Elab\.command\]\s+\[(\d+(?:\.\d+)?)\]`)
+	reDeclHeader    = regexp.MustCompile(`^(?:(?:private|protected|noncomputable|unsafe|partial)\s+)*(?:theorem|lemma|def)\s+([^\s:({\[<]+)`)
+)
+
+func shortDeclName(theoremName string) string {
+	trimmed := strings.TrimSpace(theoremName)
+	if idx := strings.LastIndex(trimmed, "."); idx >= 0 {
+		return trimmed[idx+1:]
+	}
+	return trimmed
+}
+
+// InjectDeclarationProfiler inserts Lean 4 per-declaration heartbeat profiler
+// options immediately before the target declaration (and any attached doc
+// comment or @[...] attribute block). If the declaration is not found, it
+// returns candidateCode unchanged.
+func InjectDeclarationProfiler(candidateCode, theoremName string) string {
+	full := strings.TrimSpace(theoremName)
+	short := shortDeclName(full)
+	if full == "" {
+		return candidateCode
+	}
+
+	lines := strings.Split(candidateCode, "\n")
+	declIdx := -1
+	for i, line := range lines {
+		m := reDeclHeader.FindStringSubmatch(strings.TrimSpace(line))
+		if len(m) < 2 {
+			continue
+		}
+		ident := m[1]
+		if ident == full || ident == short || strings.HasSuffix(full, "."+ident) {
+			declIdx = i
+			break
+		}
+	}
+	if declIdx < 0 {
+		return candidateCode
+	}
+
+	// Walk upward across immediately preceding @[...] attributes and /-- ... -/
+	// doc comments so `set_option ... in` binds to the whole declaration command.
+	insertIdx := declIdx
+	for insertIdx > 0 {
+		prev := strings.TrimSpace(lines[insertIdx-1])
+		if strings.HasPrefix(prev, "@[") {
+			insertIdx--
+			continue
+		}
+		if strings.HasSuffix(prev, "-/") {
+			docStart := insertIdx - 1
+			for docStart > 0 && !strings.HasPrefix(strings.TrimSpace(lines[docStart]), "/--") {
+				docStart--
+			}
+			if strings.HasPrefix(strings.TrimSpace(lines[docStart]), "/--") {
+				insertIdx = docStart
+				continue
+			}
+		}
+		break
+	}
+
+	profilerLines := []string{
+		"set_option trace.profiler true in",
+		"set_option trace.profiler.useHeartbeats true in",
+		"set_option trace.profiler.threshold 0 in",
+	}
+	out := make([]string, 0, len(lines)+len(profilerLines))
+	out = append(out, lines[:insertIdx]...)
+	out = append(out, profilerLines...)
+	out = append(out, lines[insertIdx:]...)
+	return strings.Join(out, "\n")
+}
+
+// ParseDeclarationHeartbeats extracts the exact raw Lean 4 heartbeat count
+// emitted by `trace.profiler.useHeartbeats` for the target declaration's
+// `[Elab.command]` trace block.
+func ParseDeclarationHeartbeats(output, theoremName string) (int, bool) {
+	full := strings.TrimSpace(theoremName)
+	short := shortDeclName(full)
+	if full == "" {
+		return 0, false
+	}
+
+	lines := strings.Split(output, "\n")
+	for i := 0; i < len(lines); i++ {
+		m := reElabCommandHB.FindStringSubmatch(lines[i])
+		if len(m) < 2 {
+			continue
+		}
+		// Collect the header + indented continuation lines of this [Elab.command] entry
+		// (stopping before child [Elab.step] / next [Elab.command] lines).
+		var block strings.Builder
+		block.WriteString(lines[i])
+		for j := i + 1; j < len(lines); j++ {
+			trimmed := strings.TrimSpace(lines[j])
+			if strings.HasPrefix(trimmed, "[") {
+				break
+			}
+			block.WriteByte('\n')
+			block.WriteString(lines[j])
+		}
+		text := block.String()
+		if matchesDeclBlock(text, full, short) {
+			val, err := strconv.ParseFloat(m[1], 64)
+			if err == nil && val > 0 {
+				return int(math.Round(val)), true
+			}
+		}
+	}
+	return 0, false
+}
+
+func matchesDeclBlock(block, full, short string) bool {
+	for _, kw := range []string{"theorem ", "lemma ", "def "} {
+		if strings.Contains(block, kw+full) || strings.Contains(block, kw+short) {
+			return true
+		}
+	}
+	return false
+}
 
 // BuildCheckScratchFile creates a self-contained Lean 4 scratch file combining
 // the candidate proof with an embedded Lean 4 metaprogram that extracts exact
@@ -12,37 +138,50 @@ import (
 // prepended before a Mathlib candidate) are hoisted and deduplicated at the top
 // of the file so Lean 4 always sees a valid import header.
 func BuildCheckScratchFile(moduleImport, theoremName, candidateCode string) string {
+	hasModuleHeader := false
 	seenImports := map[string]bool{"Lean": true}
 	var imports []string
-	addImport := func(mod string) {
+	addImport := func(prefix, mod string) {
 		m := strings.TrimSpace(mod)
 		if m == "" || seenImports[m] {
 			return
 		}
 		seenImports[m] = true
-		imports = append(imports, m)
+		imports = append(imports, prefix+m)
 	}
-	addImport(moduleImport)
+	addImport("import ", moduleImport)
 
 	var bodyLines []string
 	for _, line := range strings.Split(candidateCode, "\n") {
 		trimmed := strings.TrimSpace(line)
+		if trimmed == "module" && len(bodyLines) == 0 {
+			hasModuleHeader = true
+			continue
+		}
+		if strings.HasPrefix(trimmed, "public import ") {
+			addImport("public import ", strings.TrimPrefix(trimmed, "public import "))
+			continue
+		}
 		if strings.HasPrefix(trimmed, "import ") {
-			addImport(strings.TrimPrefix(trimmed, "import "))
+			addImport("import ", strings.TrimPrefix(trimmed, "import "))
 			continue
 		}
 		bodyLines = append(bodyLines, line)
 	}
 
 	var b strings.Builder
+	if hasModuleHeader {
+		b.WriteString("module\n\n")
+	}
 	b.WriteString("import Lean\n")
-	for _, mod := range imports {
-		b.WriteString("import ")
-		b.WriteString(mod)
+	for _, impLine := range imports {
+		b.WriteString(impLine)
 		b.WriteString("\n")
 	}
 	b.WriteString("\n")
-	b.WriteString(strings.TrimSpace(strings.Join(bodyLines, "\n")))
+	body := strings.TrimSpace(strings.Join(bodyLines, "\n"))
+	body = InjectDeclarationProfiler(body, theoremName)
+	b.WriteString(body)
 	b.WriteString("\n\n")
 	b.WriteString(fmt.Sprintf(`section __MarkovOracleProbe
 open Lean
@@ -75,11 +214,14 @@ private def __exprNodeCount : Expr → Nat
     | some v => (v.getUsedConstants.toList.map (fun (n : Name) => Json.str n.toString))
     | none => []
   let hasSorry := axioms.contains `+"`sorryAx"+`
+  let rawHeartbeats ← IO.getNumHeartbeats
+  let heartbeats := rawHeartbeats / 1000
   let payload : Json := Json.mkObj [
     ("theorem_name", Json.str target.toString),
     ("has_sorry", Json.bool hasSorry),
     ("axioms", Json.arr axList.toArray),
     ("expr_size", Json.num exprSize),
+    ("heartbeats", Json.num heartbeats),
     ("used_constants", Json.arr usedConsts.toArray)
   ]
   IO.println "MARKOV_LEAN_BEGIN"

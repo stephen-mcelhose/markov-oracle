@@ -43,6 +43,7 @@ func (execRunner) Run(ctx context.Context, name string, args ...string) (string,
 type Config struct {
 	Image          string
 	CorpusDir      string // optional read-only mount inside container at /corpus
+	OleanVolume    string // optional read-only named Docker volume mounted at /workspace/rh:ro
 	DefaultTimeout time.Duration
 	Runner         Runner
 }
@@ -53,6 +54,7 @@ type Config struct {
 type Oracle struct {
 	image          string
 	corpusDir      string
+	oleanVolume    string
 	defaultTimeout time.Duration
 	runner         Runner
 }
@@ -74,6 +76,7 @@ func NewOracle(cfg Config) (*Oracle, error) {
 	return &Oracle{
 		image:          img,
 		corpusDir:      strings.TrimSpace(cfg.CorpusDir),
+		oleanVolume:    strings.TrimSpace(cfg.OleanVolume),
 		defaultTimeout: timeout,
 		runner:         r,
 	}, nil
@@ -139,6 +142,7 @@ type probeCheckJSON struct {
 	HasSorry      bool     `json:"has_sorry"`
 	Axioms        []string `json:"axioms"`
 	ExprSize      int      `json:"expr_size"`
+	Heartbeats    int      `json:"heartbeats"`
 	UsedConstants []string `json:"used_constants"`
 }
 
@@ -175,20 +179,28 @@ func (o *Oracle) CheckProof(ctx context.Context, req leanbench.ProofCheckRequest
 
 	stdAxioms := leanbench.IsStandardAxiomSet(parsed.Axioms)
 	verified := !parsed.HasSorry && stdAxioms
+	heartbeats := parsed.Heartbeats
+	var rawHeartbeats int
+	if declRaw, ok := ParseDeclarationHeartbeats(combined, req.TheoremName); ok {
+		rawHeartbeats = declRaw
+		heartbeats = declRaw / 1000
+	}
 	return leanbench.ProofCheckResult{
 		Verified:           verified,
 		HasSorry:           parsed.HasSorry,
 		Axioms:             parsed.Axioms,
 		StandardAxiomsOnly: stdAxioms,
 		ExprSize:           parsed.ExprSize,
-		Heartbeats:         int(elapsed.Milliseconds()),
+		Heartbeats:         heartbeats,
+		RawHeartbeats:      rawHeartbeats,
+		WallClockMs:        int(elapsed.Milliseconds()),
 		UsedConstants:      parsed.UsedConstants,
 		Diagnostics:        strings.TrimSpace(stderr),
 	}, nil
 }
 
-// MeasureComplexity extracts kernel Expr.size, elapsed heartbeats proxy, and
-// surface proof line / tactic counts for a theorem.
+// MeasureComplexity extracts kernel Expr.size, deterministic Lean 4 heartbeats,
+// operational wall-clock time, and surface proof line / tactic counts.
 func (o *Oracle) MeasureComplexity(ctx context.Context, req leanbench.ComplexityRequest) (leanbench.ComplexityResult, error) {
 	if strings.TrimSpace(req.TheoremName) == "" {
 		return leanbench.ComplexityResult{}, errors.New("leanbench/docker: theorem_name MUST be non-empty")
@@ -207,11 +219,13 @@ func (o *Oracle) MeasureComplexity(ctx context.Context, req leanbench.Complexity
 	}
 	proofLines, tactics := countSurfaceProofStats(req.SourceCode)
 	return leanbench.ComplexityResult{
-		TheoremName: req.TheoremName,
-		ExprSize:    check.ExprSize,
-		Heartbeats:  check.Heartbeats,
-		TacticCount: tactics,
-		ProofLines:  proofLines,
+		TheoremName:   req.TheoremName,
+		ExprSize:      check.ExprSize,
+		Heartbeats:    check.Heartbeats,
+		RawHeartbeats: check.RawHeartbeats,
+		WallClockMs:   check.WallClockMs,
+		TacticCount:   tactics,
+		ProofLines:    proofLines,
 	}, nil
 }
 
@@ -288,10 +302,13 @@ func (o *Oracle) BuildDockerRunArgs(scratchDir string) []string {
 	if o.corpusDir != "" {
 		args = append(args, "-v", o.corpusDir+":/corpus:ro")
 	}
+	if o.oleanVolume != "" {
+		args = append(args, "-v", o.oleanVolume+":/workspace/rh:ro")
+	}
 	args = append(args,
 		o.image,
 		"sh", "-c",
-		`if [ -s /workspace/oracle/.lean_path ]; then export LEAN_PATH="$(cat /workspace/oracle/.lean_path)"; fi; exec lean /scratch/Check.lean`,
+		`if [ -s /workspace/rh/.lean_path ]; then export LEAN_PATH="$(cat /workspace/rh/.lean_path)"; elif [ -s /workspace/oracle/.lean_path ]; then export LEAN_PATH="$(cat /workspace/oracle/.lean_path)"; fi; exec lean --tstack=400000 -D Elab.async=false /scratch/Check.lean`,
 	)
 	return args
 }

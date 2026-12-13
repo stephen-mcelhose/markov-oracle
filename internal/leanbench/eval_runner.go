@@ -43,22 +43,32 @@ func ShouldEarlyExit(baselineSize, exprSize, minBaseline int, minCompression flo
 
 // TheoremTrialResult captures one kernel-verified trial for one theorem in one epoch.
 type TheoremTrialResult struct {
-	Epoch            int      `json:"epoch"`
-	Arm              string   `json:"arm"`
-	TheoremID        string   `json:"theorem_id"`
-	Split            string   `json:"split"`
-	TheoremName      string   `json:"theorem_name"`
-	BaselineExprSize int      `json:"baseline_expr_size"`
-	BestExprSize     int      `json:"best_expr_size"`
-	CompressionRatio float64  `json:"compression_ratio"` // (base - best) / base
-	Verified         bool     `json:"verified"`
-	AntiAesopBlocked bool     `json:"anti_aesop_blocked"`
-	ReusedStashed    bool     `json:"reused_stashed"`
-	StashedUsed      []string `json:"stashed_used,omitempty"`
-	ToolCalls        int      `json:"tool_calls"`
-	LLMCalls         int      `json:"llm_calls"`
-	BestCode         string   `json:"best_code,omitempty"`
-	LastDiagnostic   string   `json:"last_diagnostic,omitempty"`
+	Epoch              int      `json:"epoch"`
+	Arm                string   `json:"arm"`
+	TheoremID          string   `json:"theorem_id"`
+	Split              string   `json:"split"`
+	TheoremName        string   `json:"theorem_name"`
+	BaselineExprSize   int      `json:"baseline_expr_size"`
+	BestExprSize       int      `json:"best_expr_size"`
+	BaselineHeartbeats int      `json:"baseline_heartbeats,omitempty"`
+	BestHeartbeats     int      `json:"best_heartbeats,omitempty"`
+	ParetoImproved     bool     `json:"pareto_improved,omitempty"`
+	CompressionRatio   float64  `json:"compression_ratio"` // (base - best) / base
+	Verified           bool     `json:"verified"`
+	AntiAesopBlocked   bool     `json:"anti_aesop_blocked"`
+	ReusedStashed      bool     `json:"reused_stashed"`
+	StashedUsed        []string `json:"stashed_used,omitempty"`
+	ToolCalls          int      `json:"tool_calls"`
+	LLMCalls           int      `json:"llm_calls"`
+	BestCode           string   `json:"best_code,omitempty"`
+	LastDiagnostic     string   `json:"last_diagnostic,omitempty"`
+}
+
+func effectiveHeartbeats(r ProofCheckResult) int {
+	if r.RawHeartbeats > 0 {
+		return r.RawHeartbeats
+	}
+	return r.Heartbeats
 }
 
 // ArmSummary aggregates metrics and 95% bootstrap CIs for one arm and split.
@@ -268,14 +278,17 @@ func runSingleTheorem(
 	stashed *[]stashedEntry,
 	weights *opsbench.StrategyWeights,
 ) (TheoremTrialResult, provenance.SessionTrajectory, bool) {
+	baseHB := effectiveHeartbeats(baseline)
 	res := TheoremTrialResult{
-		Epoch:            epoch,
-		Arm:              arm,
-		TheoremID:        th.ID,
-		Split:            th.Split,
-		TheoremName:      th.TheoremName,
-		BaselineExprSize: baseline.ExprSize,
-		BestExprSize:     baseline.ExprSize,
+		Epoch:              epoch,
+		Arm:                arm,
+		TheoremID:          th.ID,
+		Split:              th.Split,
+		TheoremName:        th.TheoremName,
+		BaselineExprSize:   baseline.ExprSize,
+		BestExprSize:       baseline.ExprSize,
+		BaselineHeartbeats: baseHB,
+		BestHeartbeats:     baseHB,
 	}
 	traj := provenance.SessionTrajectory{
 		SessionID: fmt.Sprintf("%s-e%d-%s", arm, epoch, th.ID),
@@ -377,8 +390,10 @@ func runSingleTheorem(
 		}
 	}
 
-	if res.Verified && res.BestExprSize < res.BaselineExprSize {
-		res.CompressionRatio = float64(res.BaselineExprSize-res.BestExprSize) / float64(res.BaselineExprSize)
+	if res.Verified && res.ParetoImproved {
+		if res.BaselineExprSize > 0 && res.BestExprSize < res.BaselineExprSize {
+			res.CompressionRatio = float64(res.BaselineExprSize-res.BestExprSize) / float64(res.BaselineExprSize)
+		}
 		traj.Success = true
 	}
 	return res, traj, false
@@ -529,16 +544,27 @@ func executeLeanToolCall(
 			}, "error", nil, false
 		}
 
-		// Anti-aesop check: verified proof must strictly shrink kernel Expr.size.
-		if check.ExprSize > baseline.ExprSize {
+		// Strict Pareto gate (ADR 0006): verified proof must not regress either
+		// kernel Expr.size or deterministic Lean 4 heartbeats.
+		baseHB := effectiveHeartbeats(baseline)
+		candHB := effectiveHeartbeats(check)
+		pareto := IsParetoImprovement(baseline.ExprSize, check.ExprSize, baseHB, candHB)
+		if check.ExprSize > baseline.ExprSize || (baseHB > 0 && candHB > baseHB) {
 			res.AntiAesopBlocked = true
 		}
-		if !res.Verified || check.ExprSize < res.BestExprSize {
+		if pareto && (!res.ParetoImproved || check.ExprSize < res.BestExprSize || (check.ExprSize == res.BestExprSize && candHB < res.BestHeartbeats)) {
+			res.Verified = true
+			res.ParetoImproved = true
+			res.BestExprSize = check.ExprSize
+			res.BestHeartbeats = candHB
+			res.BestCode = cand
+		} else if !res.Verified {
 			res.Verified = true
 			res.BestExprSize = check.ExprSize
+			res.BestHeartbeats = candHB
 			res.BestCode = cand
 		}
-		improved := ShouldEarlyExit(baseline.ExprSize, check.ExprSize, cfg.MinEarlyExitBaseline, cfg.MinEarlyExitCompression)
+		improved := pareto && ShouldEarlyExit(baseline.ExprSize, check.ExprSize, cfg.MinEarlyExitBaseline, cfg.MinEarlyExitCompression)
 
 		// Detect objective cross-theorem reuse of stashed lemmas via kernel UsedConstants.
 		if isAdaptive && len(stashedNames) > 0 {
@@ -562,13 +588,22 @@ func executeLeanToolCall(
 			"verified":                true,
 			"expr_size":               check.ExprSize,
 			"baseline_expr_size":      baseline.ExprSize,
+			"heartbeats":              candHB,
+			"baseline_heartbeats":     baseHB,
+			"wall_clock_ms":           check.WallClockMs,
+			"pareto_improved":         pareto,
 			"compression_ratio":       compression,
 			"strictly_compressed":     check.ExprSize < baseline.ExprSize,
 			"meets_early_exit_target": improved,
 			"axioms":                  check.Axioms,
 			"used_constants_count":    len(check.UsedConstants),
 		}
-		if check.ExprSize < baseline.ExprSize && !improved {
+		if check.ExprSize < baseline.ExprSize && baseHB > 0 && candHB > baseHB {
+			respPayload["guidance"] = fmt.Sprintf(
+				"Rejected by Pareto gate: Expr.size shrank (%d -> %d), but Lean heartbeats regressed (%d -> %d). Find a simplification that reduces both Expr.size and elaboration heartbeats.",
+				baseline.ExprSize, check.ExprSize, baseHB, candHB,
+			)
+		} else if check.ExprSize < baseline.ExprSize && !improved {
 			respPayload["guidance"] = fmt.Sprintf(
 				"Verified (%.1f%% compression), but below the %.0f%% early-exit target. Eliminate heavy decision tactics (linarith/nlinarith) or compose targeted/stashed lemmas for a much smaller Expr.size.",
 				compression*100, cfg.MinEarlyExitCompression*100,

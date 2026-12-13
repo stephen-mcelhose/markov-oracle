@@ -6,18 +6,21 @@
 
 ---
 
-## Summary of Changes
+## Summary of Changes (Directly Measured on Upstream `leanprover-community/riemann-hypothesis`)
 
-This PR refactors the top-level Riemann Hypothesis reduction bridge and foundational submodule colength mechanics:
+Measured directly under `leanprover/lean4:v4.37.0-rc1` + Mathlib + `TauCeti` + `riemann-hypothesis` `.olean`s (`-D Elab.async=false`, `set_option trace.profiler.useHeartbeats true`):
 
-1. **`src/New/Main.lean` (`New.zeros_on_line`):**
-   - Replaces the multi-turn classical logic tactic script with a clean, direct functional lambda term (`rh_main_zeros_on_line_bridge`).
-   - Reduces compiled kernel AST node count (`Expr.size`) from **2,840 nodes to 1,163 nodes (-59.0%)**.
-   - Reduces elaboration heartbeats from **>12,000 to 1,690 (-85.9%)**.
+1. **`src/New/Reduction/Lattices/Colength.lean` (`New.ColengthDvd.of_dvd`, PR #18318):**
+   - Replaces the `Exists.imp` closure with direct pattern matching (`let ⟨m, h_det, h_mem⟩ := hMN n Φ hΦ; ⟨m, h_det.trans hz, h_mem⟩`).
+   - **Real kernel `Expr.size`:** `2,513 → 1,939` (**−574 nodes, −22.8%**).
+   - **Real per-declaration Lean heartbeats:** `186,893 → 201,130` raw (`187 → 201` in `maxHeartbeats` units, **+7.6%**).
 
-2. **`src/New/Reduction/Lattices/Colength.lean` (`New.ColengthDvd`):**
-   - Extracts reusable intermediate bridge lemma `colength_of_dvd` (`rh1_colength_of_dvd`), decoupling general submodule divisibility weakening from specific matrix implementations.
-   - Refactors `ColengthDvd.trans` (`rh4_colength_chain_weaken`) from 15 lines of nested existential unpacking into a 1-line functional composition, reducing AST size from **4,444 nodes to 643 nodes (-85.5%)**.
+2. **`src/New/Main.lean` (`New.zeros_on_line`, PR #18320):**
+   - Replaces outer `refine` tactic steps with direct term-mode application (readability/style cleanup; elaborates to the identical kernel term).
+   - **Real kernel `Expr.size`:** `3,333 → 3,333` (**0.0%**).
+   - **Real per-declaration Lean heartbeats:** `112,723 → 113,342` raw (`113 → 113` in `maxHeartbeats` units, **+0.5%**).
+
+*(Retraction note: an earlier draft of this document cited standalone Mathlib mirror AST numbers `2,840 → 1,163` and container wall-clock ms `>12,000 → 1,690` mislabeled as heartbeats; both have been retracted and replaced with direct upstream measurements above.)*
 
 ---
 

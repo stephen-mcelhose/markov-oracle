@@ -98,3 +98,80 @@ func TestShouldEarlyExit(t *testing.T) {
 		})
 	}
 }
+
+func TestIsParetoImprovement(t *testing.T) {
+	type testCase struct {
+		name     string
+		baseExpr int
+		candExpr int
+		baseHB   int
+		candHB   int
+		want     bool
+	}
+
+	testCases := []testCase{
+		{
+			name:     "MUST reject when Expr.size drops but heartbeats regress (PR #18318 Colength case)",
+			baseExpr: 2513,
+			candExpr: 1939,
+			baseHB:   186893,
+			candHB:   201130,
+			want:     false,
+		},
+		{
+			name:     "MUST reject when Expr.size is flat and heartbeats regress (PR #18320 Main case)",
+			baseExpr: 3333,
+			candExpr: 3333,
+			baseHB:   112723,
+			candHB:   113342,
+			want:     false,
+		},
+		{
+			name:     "MUST reject when both Expr.size and heartbeats are unchanged",
+			baseExpr: 3333,
+			candExpr: 3333,
+			baseHB:   112723,
+			candHB:   112723,
+			want:     false,
+		},
+		{
+			name:     "MUST accept when Expr.size drops and heartbeats are unchanged",
+			baseExpr: 2513,
+			candExpr: 1939,
+			baseHB:   186893,
+			candHB:   186893,
+			want:     true,
+		},
+		{
+			name:     "MUST accept when Expr.size is unchanged and heartbeats drop",
+			baseExpr: 3333,
+			candExpr: 3333,
+			baseHB:   200000,
+			candHB:   120000,
+			want:     true,
+		},
+		{
+			name:     "MUST accept strict Pareto win when both Expr.size and heartbeats drop",
+			baseExpr: 15000,
+			candExpr: 6000,
+			baseHB:   450000,
+			candHB:   210000,
+			want:     true,
+		},
+		{
+			name:     "MUST gate on Expr.size only when baseHB is 0 (legacy unmeasured baseline)",
+			baseExpr: 2513,
+			candExpr: 1939,
+			baseHB:   0,
+			candHB:   0,
+			want:     true,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := IsParetoImprovement(tc.baseExpr, tc.candExpr, tc.baseHB, tc.candHB)
+			require.Equal(t, tc.want, got)
+		})
+	}
+}

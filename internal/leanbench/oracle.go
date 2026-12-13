@@ -35,7 +35,8 @@ type ProofCheckRequest struct {
 	Timeout       time.Duration `json:"timeout,omitempty"`
 }
 
-// ProofCheckResult captures kernel-verified proof validity, axioms, and size.
+// ProofCheckResult captures kernel-verified proof validity, axioms, AST size,
+// deterministic Lean 4 heartbeats (never wall-clock ms), and operational timing.
 type ProofCheckResult struct {
 	Verified           bool     `json:"verified"`
 	HasSorry           bool     `json:"has_sorry"`
@@ -43,6 +44,8 @@ type ProofCheckResult struct {
 	StandardAxiomsOnly bool     `json:"standard_axioms_only"`
 	ExprSize           int      `json:"expr_size"`
 	Heartbeats         int      `json:"heartbeats"`
+	RawHeartbeats      int      `json:"raw_heartbeats,omitempty"`
+	WallClockMs        int      `json:"wall_clock_ms,omitempty"`
 	UsedConstants      []string `json:"used_constants,omitempty"`
 	Diagnostics        string   `json:"diagnostics,omitempty"`
 }
@@ -55,13 +58,35 @@ type ComplexityRequest struct {
 	Timeout     time.Duration `json:"timeout,omitempty"`
 }
 
-// ComplexityResult combines kernel Expr.size/heartbeats with surface tactic counts.
+// ComplexityResult combines kernel Expr.size and deterministic Lean 4 heartbeats
+// with operational wall-clock timing and surface tactic counts.
 type ComplexityResult struct {
-	TheoremName string `json:"theorem_name"`
-	ExprSize    int    `json:"expr_size"`
-	Heartbeats  int    `json:"heartbeats"`
-	TacticCount int    `json:"tactic_count"`
-	ProofLines  int    `json:"proof_lines"`
+	TheoremName   string `json:"theorem_name"`
+	ExprSize      int    `json:"expr_size"`
+	Heartbeats    int    `json:"heartbeats"`
+	RawHeartbeats int    `json:"raw_heartbeats,omitempty"`
+	WallClockMs   int    `json:"wall_clock_ms,omitempty"`
+	TacticCount   int    `json:"tactic_count"`
+	ProofLines    int    `json:"proof_lines"`
+}
+
+// IsParetoImprovement returns true iff the candidate proof strictly improves at
+// least one of (ExprSize, Heartbeats) without regressing the other.
+// When baseHB <= 0 (e.g. legacy mock or unmeasured baseline), only ExprSize is gated.
+func IsParetoImprovement(baseExpr, candExpr, baseHB, candHB int) bool {
+	if baseExpr <= 0 || candExpr <= 0 {
+		return false
+	}
+	if candExpr > baseExpr {
+		return false
+	}
+	if baseHB > 0 {
+		if candHB <= 0 || candHB > baseHB {
+			return false
+		}
+		return candExpr < baseExpr || candHB < baseHB
+	}
+	return candExpr < baseExpr
 }
 
 // KernelDeclaration captures kernel-exact constant info for DAG reconciliation.
