@@ -1,0 +1,61 @@
+{
+  "suite_name": "cluster_008",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "C8_T1",
+      "split": "train",
+      "track": "New.Congruences.Lifting",
+      "tier": "medium",
+      "name": "New.Variety.exists_isLieLine",
+      "signature": "lemma exists_isLieLine {R : Type} [CommRing R] [IsLocalRing R] [Algebra R k] (x : ThetaObject X (Spec (.of R))) {ρ : 𝓞 E →+* k} (hρ : ρ = (algebraMap R k).comp x.baseHom) {b : ℤ} (hb : ρ (D.β - b) = 0) : ∃ L : k →+ (specOver R k[ε] ⟶ x.groupScheme), IsLieLine x ρ b L",
+      "baseline_code": "-- Baseline New.Variety.exists_isLieLine\nlemma exists_isLieLine {R : Type} [CommRing R] [IsLocalRing R] [Algebra R k] (x : ThetaObject X (Spec (.of R))) {ρ : 𝓞 E →+* k} (hρ : ρ = (algebraMap R k).comp x.baseHom) {b : ℤ} (hb : ρ (D.β - b) = 0) : ∃ L : k →+ (specOver R k[ε] ⟶ x.groupScheme), IsLieLine x ρ b L := by\n  sorry\n"
+    },
+    {
+      "id": "C8_T2",
+      "split": "train",
+      "track": "New.Congruences.Lifting",
+      "tier": "simple",
+      "name": "New.Lift.KummerChart.PairingSide.pointsOver_nonempty_of_killsCokernel",
+      "signature": "lemma pointsOver_nonempty_of_killsCokernel (h_kill : S.KillsCokernel i κ s) (c : S.paramLattice) : (S.pointsOver c i κ (raisedOrdersAtZero (-s)) (raisedOrdersAtZero (-s))).Nonempty",
+      "baseline_code": "-- Baseline New.Lift.KummerChart.PairingSide.pointsOver_nonempty_of_killsCokernel\nlemma pointsOver_nonempty_of_killsCokernel (h_kill : S.KillsCokernel i κ s) (c : S.paramLattice) : (S.pointsOver c i κ (raisedOrdersAtZero (-s)) (raisedOrdersAtZero (-s))).Nonempty := by\n  sorry\n"
+    },
+    {
+      "id": "C8_T3",
+      "split": "train",
+      "track": "New.Congruences.Lifting",
+      "tier": "medium",
+      "name": "New.Lift.KummerChart.PairingSide.killsCokernel_of_isUnramified",
+      "signature": "lemma killsCokernel_of_isUnramified {S : PairingSide O} {i : Letter} (s t : ℕ) (h_jumps : ∀ j : Letter, ∀ u ∈ S.jumpSet j, u ≤ ↑((p - 3) * (s + t))) (h_unram : k.IsUnramified) (hp : 5 ≤ p) : S.KillsCokernel i s t",
+      "baseline_code": "-- Baseline New.Lift.KummerChart.PairingSide.killsCokernel_of_isUnramified\nlemma killsCokernel_of_isUnramified {S : PairingSide O} {i : Letter} (s t : ℕ) (h_jumps : ∀ j : Letter, ∀ u ∈ S.jumpSet j, u ≤ ↑((p - 3) * (s + t))) (h_unram : k.IsUnramified) (hp : 5 ≤ p) : S.KillsCokernel i s t := by\n  sorry\n"
+    },
+    {
+      "id": "C8_H1",
+      "split": "heldout",
+      "track": "New.Congruences.Lifting",
+      "tier": "medium",
+      "name": "New.Period.exists_period_of_character",
+      "signature": "lemma exists_period_of_character [TopologicalSpace Γ] (h_emb : IsOpenEmbedding 𝒥.toGp) (hν : Continuous ν) (hν_inertia : ∀ᶠ g : Γ in 𝓝 1, IsWeilPair (toGp g) 0 → ν g = 1) : ∃ (O : CoeffRing p) (y : Ainf ⊗[ℤ_[p]] O.val), IsUnit y ∧ (∀ (s : Gp p) (k : ℕ), IsWeilPair s k → ((ofAdd k, s) : FrobGal) • y = y) ∧ ∀ᶠ g : Γ in nearOne Γ, ∃ o : O.val, toGp g • y = 1 ⊗ₜ o * y ∧ o.val = (ν g⁻¹).val",
+      "baseline_code": "-- Baseline New.Period.exists_period_of_character\nlemma exists_period_of_character [TopologicalSpace Γ] (h_emb : IsOpenEmbedding 𝒥.toGp) (hν : Continuous ν) (hν_inertia : ∀ᶠ g : Γ in 𝓝 1, IsWeilPair (toGp g) 0 → ν g = 1) : ∃ (O : CoeffRing p) (y : Ainf ⊗[ℤ_[p]] O.val), IsUnit y ∧ (∀ (s : Gp p) (k : ℕ), IsWeilPair s k → ((ofAdd k, s) : FrobGal) • y = y) ∧ ∀ᶠ g : Γ in nearOne Γ, ∃ o : O.val, toGp g • y = 1 ⊗ₜ o * y ∧ o.val = (ν g⁻¹).val := by\n  sorry\n"
+    },
+    {
+      "id": "C8_H2",
+      "split": "heldout",
+      "track": "New.Congruences.Lifting",
+      "tier": "hard",
+      "name": "New.OddPart.exists_isJacobiFamily",
+      "signature": "lemma exists_isJacobiFamily (hB : B.valuation p \u003c 1) (c : ℕ) : ∃ J : QZ → DiscreteUnits Ω, ∀ (M : ℕ) [NeZero M], p ≡ 1 [MOD M] → IsJacobiFamily p B c M J",
+      "baseline_code": "-- Baseline New.OddPart.exists_isJacobiFamily\nlemma exists_isJacobiFamily (hB : B.valuation p \u003c 1) (c : ℕ) : ∃ J : QZ → DiscreteUnits Ω, ∀ (M : ℕ) [NeZero M], p ≡ 1 [MOD M] → IsJacobiFamily p B c M J := by\n  sorry\n"
+    },
+    {
+      "id": "C8_H3",
+      "split": "heldout",
+      "track": "New.Congruences.Lifting",
+      "tier": "medium",
+      "name": "New.Rows.firstMinimum_sum",
+      "signature": "lemma New.Rows.firstMinimum_sum {E n n' : Type*} [Field E] [CMType E] [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n'] {s : n → ℤˣ} {s' : n' → ℤˣ} {g : G E s} {h : G E s'} {V : Space E n s} {W : Space E n' s'} : ((V.sum W).move (G.sum (g, h))).firstMinimum = (V.move g).firstMinimum ⊓ (W.move h).firstMinimum",
+      "baseline_code": "-- Baseline New.Rows.firstMinimum_sum\nlemma New.Rows.firstMinimum_sum {E n n' : Type*} [Field E] [CMType E] [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n'] {s : n → ℤˣ} {s' : n' → ℤˣ} {g : G E s} {h : G E s'} {V : Space E n s} {W : Space E n' s'} : ((V.sum W).move (G.sum (g, h))).firstMinimum = (V.move g).firstMinimum ⊓ (W.move h).firstMinimum := by\n  sorry\n"
+    }
+  ]
+}

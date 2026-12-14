@@ -1,0 +1,740 @@
+{
+  "jobs_dir": "/Users/stephen.mcelhose.ext/repos/aip-skillbench/runs/exp-backbone-contracted-v1",
+  "db_path": "experiments/skillbench-graph-optimization/data/skillbench_contracted.rl",
+  "dry_run": false,
+  "soft_errors": true,
+  "trials_ingested": {
+    "sessions": 6,
+    "tool_calls": 152,
+    "touched_edges": 164
+  },
+  "trials_parsed": 6,
+  "total_tool_calls": 152,
+  "soft_error_calls": 30,
+  "overall_report": {
+    "trajectory_count": 6,
+    "min_trajectories": 2,
+    "total_transitions": 158,
+    "states": [
+      "start",
+      "terminal:pass",
+      "update_topic",
+      "activate_skill",
+      "run_shell_command",
+      "run_shell_command:error",
+      "write_file:error",
+      "write_file",
+      "replace",
+      "read_file",
+      "run:incomplete",
+      "list_directory"
+    ],
+    "target_state": "terminal:pass",
+    "baseline_mfpt": 82.70038390833972,
+    "entropy_rate_bits": 2.215087583323249,
+    "suggestions": [
+      {
+        "from_entity": "urn:skillbench:file:app/output/itinerary.json",
+        "to_entity": "urn:skillbench:file:app/itinerary_generator.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:app/output/itinerary.json",
+          "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+          "weight": 17
+        },
+        "baseline_mfpt": 26.26622234091143,
+        "projected_mfpt": 24.12447043896094,
+        "mfpt_delta": 2.1417519019504887,
+        "support_count": 17,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:app/output/itinerary.json -\u003e urn:skillbench:file:app/itinerary_generator.py (17 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py",
+        "to_entity": "urn:skillbench:file:app/itinerary_generator.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py",
+          "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+          "weight": 4
+        },
+        "baseline_mfpt": 26.39554537575819,
+        "projected_mfpt": 24.862179451010505,
+        "mfpt_delta": 1.5333659247476845,
+        "support_count": 4,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py",
+        "to_entity": "urn:skillbench:file:app/itinerary_generator.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py",
+          "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+          "weight": 4
+        },
+        "baseline_mfpt": 26.164063382656984,
+        "projected_mfpt": 24.78758986546244,
+        "mfpt_delta": 1.376473517194544,
+        "support_count": 4,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py",
+        "to_entity": "urn:skillbench:file:app/itinerary_generator.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py",
+          "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+          "weight": 4
+        },
+        "baseline_mfpt": 25.851562691970386,
+        "projected_mfpt": 24.681290316711426,
+        "mfpt_delta": 1.1702723752589606,
+        "support_count": 4,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:file:app/output/itinerary.json",
+        "to_entity": "urn:skillbench:skill:default",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:app/output/itinerary.json",
+          "to_id": "urn:skillbench:skill:default",
+          "weight": 2
+        },
+        "baseline_mfpt": 26.26622234091143,
+        "projected_mfpt": 25.1642800088287,
+        "mfpt_delta": 1.1019423320827286,
+        "support_count": 2,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:app/output/itinerary.json -\u003e urn:skillbench:skill:default (2 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      }
+    ],
+    "workflow_guidance": [
+      {
+        "stage": "update_topic",
+        "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -71.3840 steps",
+        "mfpt_delta": -71.38404470262833
+      },
+      {
+        "stage": "run_shell_command:error",
+        "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -69.9979 steps",
+        "mfpt_delta": -69.99786340817954
+      },
+      {
+        "stage": "run_shell_command",
+        "guidance": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -68.6751 steps",
+        "mfpt_delta": -68.67513710518917
+      },
+      {
+        "stage": "read_file",
+        "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -65.7557 steps",
+        "mfpt_delta": -65.75567112804883
+      },
+      {
+        "stage": "write_file:error",
+        "guidance": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -56.1943 steps",
+        "mfpt_delta": -56.19434673064138
+      }
+    ],
+    "ranked_improvements": [
+      {
+        "strategy": "suggest_prompt",
+        "title": "Include Canonical markov/solve Code Skeleton in System Prompt",
+        "target": "prompt:code_skeleton",
+        "score": 0.88,
+        "expected_impact": "Prevents API signature and syntax errors observed in 5/6 session(s)",
+        "rationale": "Code synthesis errors (missing tolerance arguments or matrix shape mismatches) can be prevented by providing an exact 5-line kernel instantiation skeleton in the instruction.",
+        "details": {
+          "affected_sessions": 5
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:app/output/itinerary.json -\u003e urn:skillbench:file:app/itinerary_generator.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:app/output/itinerary.json-\u003eurn:skillbench:file:app/itinerary_generator.py)",
+        "score": 0.62,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 2.1418 steps (8.2%)",
+        "mfpt_delta": 2.1417519019504887,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:app/output/itinerary.json -\u003e urn:skillbench:file:app/itinerary_generator.py (17 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:app/output/itinerary.json",
+          "params": {
+            "from_id": "urn:skillbench:file:app/output/itinerary.json",
+            "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+            "weight": 17
+          },
+          "relative_variance": 0,
+          "support_count": 17,
+          "to_entity": "urn:skillbench:file:app/itinerary_generator.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py -\u003e urn:skillbench:file:app/itinerary_generator.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py-\u003eurn:skillbench:file:app/itinerary_generator.py)",
+        "score": 0.59,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 1.5334 steps (5.8%)",
+        "mfpt_delta": 1.5333659247476845,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py",
+          "params": {
+            "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py",
+            "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+            "weight": 4
+          },
+          "relative_variance": 0,
+          "support_count": 4,
+          "to_entity": "urn:skillbench:file:app/itinerary_generator.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py -\u003e urn:skillbench:file:app/itinerary_generator.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py-\u003eurn:skillbench:file:app/itinerary_generator.py)",
+        "score": 0.58,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 1.3765 steps (5.3%)",
+        "mfpt_delta": 1.376473517194544,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py",
+          "params": {
+            "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py",
+            "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+            "weight": 4
+          },
+          "relative_variance": 0,
+          "support_count": 4,
+          "to_entity": "urn:skillbench:file:app/itinerary_generator.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py -\u003e urn:skillbench:file:app/itinerary_generator.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py-\u003eurn:skillbench:file:app/itinerary_generator.py)",
+        "score": 0.57,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 1.1703 steps (4.5%)",
+        "mfpt_delta": 1.1702723752589606,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py",
+          "params": {
+            "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py",
+            "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+            "weight": 4
+          },
+          "relative_variance": 0,
+          "support_count": 4,
+          "to_entity": "urn:skillbench:file:app/itinerary_generator.py"
+        }
+      }
+    ],
+    "dominant_strategy": "suggest_prompt",
+    "strategy_breakdown": {
+      "suggest_graph": 5,
+      "suggest_prompt": 1,
+      "suggest_workflow": 5
+    },
+    "premature_opt_protected": false,
+    "insufficient_sample_size": false
+  },
+  "per_mode_reports": {
+    "aip-from-instruction": {
+      "trajectory_count": 6,
+      "min_trajectories": 2,
+      "total_transitions": 158,
+      "states": [
+        "start",
+        "terminal:pass",
+        "update_topic",
+        "activate_skill",
+        "run_shell_command",
+        "run_shell_command:error",
+        "write_file:error",
+        "write_file",
+        "replace",
+        "read_file",
+        "run:incomplete",
+        "list_directory"
+      ],
+      "target_state": "terminal:pass",
+      "baseline_mfpt": 82.70038390833972,
+      "entropy_rate_bits": 2.215087583323249,
+      "suggestions": [
+        {
+          "from_entity": "urn:skillbench:file:app/output/itinerary.json",
+          "to_entity": "urn:skillbench:file:app/itinerary_generator.py",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:app/output/itinerary.json",
+            "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+            "weight": 17
+          },
+          "baseline_mfpt": 26.26622234091143,
+          "projected_mfpt": 24.12447043896094,
+          "mfpt_delta": 2.1417519019504887,
+          "support_count": 17,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:app/output/itinerary.json -\u003e urn:skillbench:file:app/itinerary_generator.py (17 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py",
+          "to_entity": "urn:skillbench:file:app/itinerary_generator.py",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py",
+            "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+            "weight": 4
+          },
+          "baseline_mfpt": 26.39554537575819,
+          "projected_mfpt": 24.862179451010505,
+          "mfpt_delta": 1.5333659247476845,
+          "support_count": 4,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py",
+          "to_entity": "urn:skillbench:file:app/itinerary_generator.py",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py",
+            "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+            "weight": 4
+          },
+          "baseline_mfpt": 26.164063382656984,
+          "projected_mfpt": 24.78758986546244,
+          "mfpt_delta": 1.376473517194544,
+          "support_count": 4,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py",
+          "to_entity": "urn:skillbench:file:app/itinerary_generator.py",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py",
+            "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+            "weight": 4
+          },
+          "baseline_mfpt": 25.851562691970386,
+          "projected_mfpt": 24.681290316711426,
+          "mfpt_delta": 1.1702723752589606,
+          "support_count": 4,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:file:app/output/itinerary.json",
+          "to_entity": "urn:skillbench:skill:default",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:app/output/itinerary.json",
+            "to_id": "urn:skillbench:skill:default",
+            "weight": 2
+          },
+          "baseline_mfpt": 26.26622234091143,
+          "projected_mfpt": 25.1642800088287,
+          "mfpt_delta": 1.1019423320827286,
+          "support_count": 2,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:app/output/itinerary.json -\u003e urn:skillbench:skill:default (2 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        }
+      ],
+      "workflow_guidance": [
+        {
+          "stage": "update_topic",
+          "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -71.3840 steps",
+          "mfpt_delta": -71.38404470262833
+        },
+        {
+          "stage": "run_shell_command:error",
+          "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -69.9979 steps",
+          "mfpt_delta": -69.99786340817954
+        },
+        {
+          "stage": "run_shell_command",
+          "guidance": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -68.6751 steps",
+          "mfpt_delta": -68.67513710518917
+        },
+        {
+          "stage": "read_file",
+          "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -65.7557 steps",
+          "mfpt_delta": -65.75567112804883
+        },
+        {
+          "stage": "write_file:error",
+          "guidance": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -56.1943 steps",
+          "mfpt_delta": -56.19434673064138
+        }
+      ],
+      "ranked_improvements": [
+        {
+          "strategy": "suggest_prompt",
+          "title": "Include Canonical markov/solve Code Skeleton in System Prompt",
+          "target": "prompt:code_skeleton",
+          "score": 0.88,
+          "expected_impact": "Prevents API signature and syntax errors observed in 5/6 session(s)",
+          "rationale": "Code synthesis errors (missing tolerance arguments or matrix shape mismatches) can be prevented by providing an exact 5-line kernel instantiation skeleton in the instruction.",
+          "details": {
+            "affected_sessions": 5
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:app/output/itinerary.json -\u003e urn:skillbench:file:app/itinerary_generator.py",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:app/output/itinerary.json-\u003eurn:skillbench:file:app/itinerary_generator.py)",
+          "score": 0.62,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 2.1418 steps (8.2%)",
+          "mfpt_delta": 2.1417519019504887,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:app/output/itinerary.json -\u003e urn:skillbench:file:app/itinerary_generator.py (17 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:app/output/itinerary.json",
+            "params": {
+              "from_id": "urn:skillbench:file:app/output/itinerary.json",
+              "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+              "weight": 17
+            },
+            "relative_variance": 0,
+            "support_count": 17,
+            "to_entity": "urn:skillbench:file:app/itinerary_generator.py"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py -\u003e urn:skillbench:file:app/itinerary_generator.py",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py-\u003eurn:skillbench:file:app/itinerary_generator.py)",
+          "score": 0.59,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 1.5334 steps (5.8%)",
+          "mfpt_delta": 1.5333659247476845,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py",
+            "params": {
+              "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_accommodations.py",
+              "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+              "weight": 4
+            },
+            "relative_variance": 0,
+            "support_count": 4,
+            "to_entity": "urn:skillbench:file:app/itinerary_generator.py"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py -\u003e urn:skillbench:file:app/itinerary_generator.py",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py-\u003eurn:skillbench:file:app/itinerary_generator.py)",
+          "score": 0.58,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 1.3765 steps (5.3%)",
+          "mfpt_delta": 1.376473517194544,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py",
+            "params": {
+              "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_attractions.py",
+              "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+              "weight": 4
+            },
+            "relative_variance": 0,
+            "support_count": 4,
+            "to_entity": "urn:skillbench:file:app/itinerary_generator.py"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py -\u003e urn:skillbench:file:app/itinerary_generator.py",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py-\u003eurn:skillbench:file:app/itinerary_generator.py)",
+          "score": 0.57,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 1.1703 steps (4.5%)",
+          "mfpt_delta": 1.1702723752589606,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py -\u003e urn:skillbench:file:app/itinerary_generator.py (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py",
+            "params": {
+              "from_id": "urn:skillbench:file:home/agent/.gemini/skills/travel-planning-backbone/scripts/search_driving_distance.py",
+              "to_id": "urn:skillbench:file:app/itinerary_generator.py",
+              "weight": 4
+            },
+            "relative_variance": 0,
+            "support_count": 4,
+            "to_entity": "urn:skillbench:file:app/itinerary_generator.py"
+          }
+        }
+      ],
+      "dominant_strategy": "suggest_prompt",
+      "strategy_breakdown": {
+        "suggest_graph": 5,
+        "suggest_prompt": 1,
+        "suggest_workflow": 5
+      },
+      "premature_opt_protected": false,
+      "insufficient_sample_size": false
+    }
+  },
+  "mode_trial_counts": {
+    "aip-from-instruction": 6
+  },
+  "backbone_overall": {
+    "trajectory_count": 6,
+    "backbone_states": [
+      "activate_skill",
+      "run:complete",
+      "run:incomplete"
+    ],
+    "spoke_states": [
+      "list_directory",
+      "read_file",
+      "replace",
+      "run_shell_command",
+      "run_shell_command:error",
+      "update_topic",
+      "write_file",
+      "write_file:error"
+    ],
+    "full_mfpt": 77.8281184922993,
+    "backbone_mfpt": 5.70365238601296,
+    "spoke_dwell_by_state": {
+      "list_directory": 14.624517628044039,
+      "read_file": 16.006490217849397,
+      "replace": 14.624517628044043,
+      "run_shell_command": 15.30331833337545,
+      "run_shell_command:error": 15.779353204693157,
+      "update_topic": 14.348534939243972,
+      "write_file": 13.004302011329305,
+      "write_file:error": 12.602645839276946
+    },
+    "mean_spoke_dwell": 14.53670997523204,
+    "max_spoke_retention": 0.9950900163666121,
+    "trap_detected": true,
+    "top_spoke_hotspots": [
+      {
+        "state": "read_file",
+        "expected_dwell": 16.006490217849397,
+        "retention_prob": 0.9927007299270073
+      },
+      {
+        "state": "run_shell_command:error",
+        "expected_dwell": 15.779353204693157,
+        "retention_prob": 0.9950900163666121
+      },
+      {
+        "state": "run_shell_command",
+        "expected_dwell": 15.30331833337545,
+        "retention_prob": 0.9676511954992968
+      },
+      {
+        "state": "replace",
+        "expected_dwell": 14.624517628044043,
+        "retention_prob": 0.9032258064516128
+      },
+      {
+        "state": "list_directory",
+        "expected_dwell": 14.624517628044039,
+        "retention_prob": 0.9032258064516128
+      }
+    ]
+  },
+  "backbone_by_task": {
+    "civ6-adjacency-optimizer": {
+      "trajectory_count": 2,
+      "backbone_states": [
+        "activate_skill",
+        "run:incomplete"
+      ],
+      "spoke_states": [
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "run_shell_command:error",
+        "update_topic",
+        "write_file",
+        "write_file:error"
+      ],
+      "full_mfpt": 0,
+      "backbone_mfpt": 0,
+      "spoke_dwell_by_state": {
+        "read_file": 16.15502467447841,
+        "replace": 15.923298300483903,
+        "run_shell_command": 16.273302204323688,
+        "run_shell_command:error": 15.902536756913149,
+        "update_topic": 14.436217464298286,
+        "write_file": 13.294321423369796,
+        "write_file:error": 15.324905803692268
+      },
+      "mean_spoke_dwell": 15.329943803937072,
+      "max_spoke_retention": 0.9935275080906149,
+      "trap_detected": true,
+      "top_spoke_hotspots": [
+        {
+          "state": "run_shell_command",
+          "expected_dwell": 16.273302204323688,
+          "retention_prob": 0.9935275080906149
+        },
+        {
+          "state": "read_file",
+          "expected_dwell": 16.15502467447841,
+          "retention_prob": 0.9912663755458515
+        },
+        {
+          "state": "replace",
+          "expected_dwell": 15.923298300483903,
+          "retention_prob": 0.9310344827586204
+        },
+        {
+          "state": "run_shell_command:error",
+          "expected_dwell": 15.902536756913149,
+          "retention_prob": 0.9925650557620819
+        },
+        {
+          "state": "write_file:error",
+          "expected_dwell": 15.324905803692268,
+          "retention_prob": 0.9775280898876404
+        }
+      ]
+    },
+    "travel-planning": {
+      "trajectory_count": 4,
+      "backbone_states": [
+        "activate_skill",
+        "run:complete",
+        "run:incomplete"
+      ],
+      "spoke_states": [
+        "list_directory",
+        "read_file",
+        "run_shell_command",
+        "run_shell_command:error",
+        "update_topic",
+        "write_file",
+        "write_file:error"
+      ],
+      "full_mfpt": 47.82355118760918,
+      "backbone_mfpt": 4.042173850124953,
+      "spoke_dwell_by_state": {
+        "list_directory": 13.034967176944333,
+        "read_file": 14.522396516482004,
+        "run_shell_command": 13.500159629322003,
+        "run_shell_command:error": 14.437493119290888,
+        "update_topic": 13.280935777690837,
+        "write_file": 13.034967176944328,
+        "write_file:error": 9.234903325215534
+      },
+      "mean_spoke_dwell": 13.006546103127132,
+      "max_spoke_retention": 0.9914285714285715,
+      "trap_detected": true,
+      "top_spoke_hotspots": [
+        {
+          "state": "read_file",
+          "expected_dwell": 14.522396516482004,
+          "retention_prob": 0.9842105263157895
+        },
+        {
+          "state": "run_shell_command:error",
+          "expected_dwell": 14.437493119290888,
+          "retention_prob": 0.9914285714285715
+        },
+        {
+          "state": "run_shell_command",
+          "expected_dwell": 13.500159629322003,
+          "retention_prob": 0.9439024390243903
+        },
+        {
+          "state": "update_topic",
+          "expected_dwell": 13.280935777690837,
+          "retention_prob": 0.8714285714285713
+        },
+        {
+          "state": "list_directory",
+          "expected_dwell": 13.034967176944333,
+          "retention_prob": 0.8999999999999999
+        }
+      ]
+    }
+  },
+  "backbone_by_mode": {
+    "aip-from-instruction": {
+      "trajectory_count": 6,
+      "backbone_states": [
+        "activate_skill",
+        "run:complete",
+        "run:incomplete"
+      ],
+      "spoke_states": [
+        "list_directory",
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "run_shell_command:error",
+        "update_topic",
+        "write_file",
+        "write_file:error"
+      ],
+      "full_mfpt": 77.8281184922993,
+      "backbone_mfpt": 5.70365238601296,
+      "spoke_dwell_by_state": {
+        "list_directory": 14.624517628044039,
+        "read_file": 16.006490217849397,
+        "replace": 14.624517628044043,
+        "run_shell_command": 15.30331833337545,
+        "run_shell_command:error": 15.779353204693157,
+        "update_topic": 14.348534939243972,
+        "write_file": 13.004302011329305,
+        "write_file:error": 12.602645839276946
+      },
+      "mean_spoke_dwell": 14.53670997523204,
+      "max_spoke_retention": 0.9950900163666121,
+      "trap_detected": true,
+      "top_spoke_hotspots": [
+        {
+          "state": "read_file",
+          "expected_dwell": 16.006490217849397,
+          "retention_prob": 0.9927007299270073
+        },
+        {
+          "state": "run_shell_command:error",
+          "expected_dwell": 15.779353204693157,
+          "retention_prob": 0.9950900163666121
+        },
+        {
+          "state": "run_shell_command",
+          "expected_dwell": 15.30331833337545,
+          "retention_prob": 0.9676511954992968
+        },
+        {
+          "state": "replace",
+          "expected_dwell": 14.624517628044043,
+          "retention_prob": 0.9032258064516128
+        },
+        {
+          "state": "list_directory",
+          "expected_dwell": 14.624517628044039,
+          "retention_prob": 0.9032258064516128
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,915 @@
+{
+  "jobs_dir": "/Users/stephen.mcelhose.ext/repos/aip-skillbench/runs",
+  "db_path": "experiments/skillbench-log-analysis/data/skillbench.rl",
+  "dry_run": false,
+  "soft_errors": true,
+  "tasks_ingested": 95,
+  "skills_ingested": {
+    "skills": 88,
+    "steps": 409,
+    "dependency_edges": 400
+  },
+  "trials_ingested": {
+    "sessions": 17,
+    "tool_calls": 205,
+    "touched_edges": 190
+  },
+  "trials_parsed": 17,
+  "total_tool_calls": 205,
+  "soft_error_calls": 21,
+  "overall_report": {
+    "trajectory_count": 17,
+    "min_trajectories": 5,
+    "total_transitions": 221,
+    "states": [
+      "start",
+      "terminal:pass",
+      "activate_skill",
+      "update_topic",
+      "run_shell_command",
+      "read_file",
+      "run:incomplete",
+      "run_shell_command:error",
+      "write_file:error",
+      "list_directory",
+      "read_file:error",
+      "list_directory:error",
+      "glob",
+      "glob:error",
+      "invoke_agent"
+    ],
+    "target_state": "terminal:pass",
+    "baseline_mfpt": 36.048885824998045,
+    "entropy_rate_bits": 2.479047567629027,
+    "suggestions": [
+      {
+        "from_entity": "urn:skillbench:file:root/scan_data.stl",
+        "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:root/scan_data.stl",
+          "to_id": "urn:skillbench:file:root/calculate_mass.py",
+          "weight": 13
+        },
+        "baseline_mfpt": 15.546850456116895,
+        "projected_mfpt": 10.346131017949435,
+        "mfpt_delta": 5.200719438167459,
+        "support_count": 13,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/calculate_mass.py (13 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:skill:mesh-analysis",
+        "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:skill:mesh-analysis",
+          "to_id": "urn:skillbench:file:root/calculate_mass.py",
+          "weight": 15
+        },
+        "baseline_mfpt": 14.635066172648973,
+        "projected_mfpt": 10.141980692605726,
+        "mfpt_delta": 4.493085480043247,
+        "support_count": 15,
+        "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/calculate_mass.py (15 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:file:root/scan_data.stl",
+        "to_entity": "urn:skillbench:file:calculate_mass.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:root/scan_data.stl",
+          "to_id": "urn:skillbench:file:calculate_mass.py",
+          "weight": 6
+        },
+        "baseline_mfpt": 15.546850456116895,
+        "projected_mfpt": 11.884129026013875,
+        "mfpt_delta": 3.6627214301030193,
+        "support_count": 6,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:calculate_mass.py (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:skill:mesh-analysis",
+        "to_entity": "urn:skillbench:file:calculate_mass.py",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:skill:mesh-analysis",
+          "to_id": "urn:skillbench:file:calculate_mass.py",
+          "weight": 7
+        },
+        "baseline_mfpt": 14.635066172648973,
+        "projected_mfpt": 11.720804824926294,
+        "mfpt_delta": 2.914261347722679,
+        "support_count": 7,
+        "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:calculate_mass.py (7 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      },
+      {
+        "from_entity": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+        "to_entity": "urn:skillbench:file:mass_report.json",
+        "proposed_edge": "SEE_ALSO",
+        "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+        "params": {
+          "from_id": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+          "to_id": "urn:skillbench:file:mass_report.json",
+          "weight": 6
+        },
+        "baseline_mfpt": 16.057598013455497,
+        "projected_mfpt": 14.157416384868656,
+        "mfpt_delta": 1.9001816285868411,
+        "support_count": 6,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py -\u003e urn:skillbench:file:mass_report.json (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+      }
+    ],
+    "workflow_guidance": [
+      {
+        "stage": "write_file:error",
+        "guidance": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -24.7681 steps",
+        "mfpt_delta": -24.768108008959324
+      },
+      {
+        "stage": "run_shell_command",
+        "guidance": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -23.3453 steps",
+        "mfpt_delta": -23.34534657270611
+      },
+      {
+        "stage": "update_topic",
+        "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -22.9104 steps",
+        "mfpt_delta": -22.910425333202163
+      },
+      {
+        "stage": "run_shell_command:error",
+        "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -21.1456 steps",
+        "mfpt_delta": -21.145649310262403
+      },
+      {
+        "stage": "read_file",
+        "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -17.6153 steps",
+        "mfpt_delta": -17.615293322673182
+      }
+    ],
+    "ranked_improvements": [
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/calculate_mass.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:root/scan_data.stl-\u003eurn:skillbench:file:root/calculate_mass.py)",
+        "score": 0.98,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 5.2007 steps (33.5%)",
+        "mfpt_delta": 5.200719438167459,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/calculate_mass.py (13 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:root/scan_data.stl",
+          "params": {
+            "from_id": "urn:skillbench:file:root/scan_data.stl",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 13
+          },
+          "relative_variance": 0,
+          "support_count": 13,
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/calculate_mass.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:skill:mesh-analysis-\u003eurn:skillbench:file:root/calculate_mass.py)",
+        "score": 0.96,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 4.4931 steps (30.7%)",
+        "mfpt_delta": 4.493085480043247,
+        "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/calculate_mass.py (15 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:skill:mesh-analysis",
+          "params": {
+            "from_id": "urn:skillbench:skill:mesh-analysis",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 15
+          },
+          "relative_variance": 0,
+          "support_count": 15,
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:calculate_mass.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:root/scan_data.stl-\u003eurn:skillbench:file:calculate_mass.py)",
+        "score": 0.85,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 3.6627 steps (23.6%)",
+        "mfpt_delta": 3.6627214301030193,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:calculate_mass.py (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:root/scan_data.stl",
+          "params": {
+            "from_id": "urn:skillbench:file:root/scan_data.stl",
+            "to_id": "urn:skillbench:file:calculate_mass.py",
+            "weight": 6
+          },
+          "relative_variance": 0,
+          "support_count": 6,
+          "to_entity": "urn:skillbench:file:calculate_mass.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:calculate_mass.py",
+        "target": "graph:SEE_ALSO(urn:skillbench:skill:mesh-analysis-\u003eurn:skillbench:file:calculate_mass.py)",
+        "score": 0.8,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 2.9143 steps (19.9%)",
+        "mfpt_delta": 2.914261347722679,
+        "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:calculate_mass.py (7 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:skill:mesh-analysis",
+          "params": {
+            "from_id": "urn:skillbench:skill:mesh-analysis",
+            "to_id": "urn:skillbench:file:calculate_mass.py",
+            "weight": 7
+          },
+          "relative_variance": 0,
+          "support_count": 7,
+          "to_entity": "urn:skillbench:file:calculate_mass.py"
+        }
+      },
+      {
+        "strategy": "suggest_graph",
+        "title": "Relate Graph Shortcut: urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py -\u003e urn:skillbench:file:mass_report.json",
+        "target": "graph:SEE_ALSO(urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py-\u003eurn:skillbench:file:mass_report.json)",
+        "score": 0.68,
+        "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 1.9002 steps (11.8%)",
+        "mfpt_delta": 1.9001816285868411,
+        "rationale": "Verified trajectories traversed urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py -\u003e urn:skillbench:file:mass_report.json (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+        "details": {
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "from_entity": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+          "params": {
+            "from_id": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+            "to_id": "urn:skillbench:file:mass_report.json",
+            "weight": 6
+          },
+          "relative_variance": 0,
+          "support_count": 6,
+          "to_entity": "urn:skillbench:file:mass_report.json"
+        }
+      }
+    ],
+    "dominant_strategy": "suggest_graph",
+    "strategy_breakdown": {
+      "suggest_graph": 5,
+      "suggest_prompt": 1,
+      "suggest_workflow": 5
+    },
+    "premature_opt_protected": false,
+    "insufficient_sample_size": false,
+    "filtered_candidates": 6,
+    "warnings": [
+      "Filtered 6 candidate shortcut(s) via MFPT significance, variance, or per-node sparsity guardrails."
+    ]
+  },
+  "per_mode_reports": {
+    "aip-from-curated": {
+      "trajectory_count": 6,
+      "min_trajectories": 5,
+      "total_transitions": 95,
+      "states": [
+        "start",
+        "terminal:pass",
+        "activate_skill",
+        "update_topic",
+        "run_shell_command",
+        "read_file",
+        "run:incomplete",
+        "run_shell_command:error",
+        "write_file:error",
+        "read_file:error",
+        "list_directory:error",
+        "glob",
+        "glob:error"
+      ],
+      "target_state": "terminal:pass",
+      "baseline_mfpt": 36.116117521879815,
+      "entropy_rate_bits": 2.345570661252211,
+      "suggestions": [
+        {
+          "from_entity": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+          "to_entity": "urn:skillbench:file:root/mass_report.json",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+            "to_id": "urn:skillbench:file:root/mass_report.json",
+            "weight": 4
+          },
+          "baseline_mfpt": 12.630630098757763,
+          "projected_mfpt": 8.883566647112966,
+          "mfpt_delta": 3.747063451644797,
+          "support_count": 4,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py -\u003e urn:skillbench:file:root/mass_report.json (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:file:root/scan_data.stl",
+          "to_entity": "urn:skillbench:file:root/mass_report.json",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:root/scan_data.stl",
+            "to_id": "urn:skillbench:file:root/mass_report.json",
+            "weight": 4
+          },
+          "baseline_mfpt": 12.063068913664779,
+          "projected_mfpt": 8.542945482483377,
+          "mfpt_delta": 3.5201234311814016,
+          "support_count": 4,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/mass_report.json (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+          "to_entity": "urn:skillbench:file:mass_report.json",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+            "to_id": "urn:skillbench:file:mass_report.json",
+            "weight": 6
+          },
+          "baseline_mfpt": 12.630630098757763,
+          "projected_mfpt": 9.249989616962024,
+          "mfpt_delta": 3.380640481795739,
+          "support_count": 6,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py -\u003e urn:skillbench:file:mass_report.json (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:skill:mesh-analysis",
+          "to_entity": "urn:skillbench:file:root/mass_report.json",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:skill:mesh-analysis",
+            "to_id": "urn:skillbench:file:root/mass_report.json",
+            "weight": 6
+          },
+          "baseline_mfpt": 11.438751610062498,
+          "projected_mfpt": 8.199684596612551,
+          "mfpt_delta": 3.2390670134499473,
+          "support_count": 6,
+          "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/mass_report.json (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:file:root/scan_data.stl",
+          "to_entity": "urn:skillbench:file:mass_report.json",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:root/scan_data.stl",
+            "to_id": "urn:skillbench:file:mass_report.json",
+            "weight": 6
+          },
+          "baseline_mfpt": 12.063068913664779,
+          "projected_mfpt": 8.915573422735177,
+          "mfpt_delta": 3.147495490929602,
+          "support_count": 6,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:mass_report.json (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        }
+      ],
+      "workflow_guidance": [
+        {
+          "stage": "update_topic",
+          "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -25.2435 steps",
+          "mfpt_delta": -25.243525091869046
+        },
+        {
+          "stage": "run_shell_command",
+          "guidance": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -24.2941 steps",
+          "mfpt_delta": -24.294050493958206
+        },
+        {
+          "stage": "write_file:error",
+          "guidance": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -23.5162 steps",
+          "mfpt_delta": -23.516197570787067
+        },
+        {
+          "stage": "activate_skill",
+          "guidance": "Increasing transition mass from activate_skill toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -18.9315 steps",
+          "mfpt_delta": -18.931490668455176
+        },
+        {
+          "stage": "run_shell_command:error",
+          "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -18.6329 steps",
+          "mfpt_delta": -18.632900128596447
+        }
+      ],
+      "ranked_improvements": [
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py -\u003e urn:skillbench:file:root/mass_report.json",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py-\u003eurn:skillbench:file:root/mass_report.json)",
+          "score": 0.94,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 3.7471 steps (29.7%)",
+          "mfpt_delta": 3.747063451644797,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py -\u003e urn:skillbench:file:root/mass_report.json (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+            "params": {
+              "from_id": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+              "to_id": "urn:skillbench:file:root/mass_report.json",
+              "weight": 4
+            },
+            "relative_variance": 0,
+            "support_count": 4,
+            "to_entity": "urn:skillbench:file:root/mass_report.json"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/mass_report.json",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:root/scan_data.stl-\u003eurn:skillbench:file:root/mass_report.json)",
+          "score": 0.94,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 3.5201 steps (29.2%)",
+          "mfpt_delta": 3.5201234311814016,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/mass_report.json (4 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:root/scan_data.stl",
+            "params": {
+              "from_id": "urn:skillbench:file:root/scan_data.stl",
+              "to_id": "urn:skillbench:file:root/mass_report.json",
+              "weight": 4
+            },
+            "relative_variance": 0,
+            "support_count": 4,
+            "to_entity": "urn:skillbench:file:root/mass_report.json"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/mass_report.json",
+          "target": "graph:SEE_ALSO(urn:skillbench:skill:mesh-analysis-\u003eurn:skillbench:file:root/mass_report.json)",
+          "score": 0.92,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 3.2391 steps (28.3%)",
+          "mfpt_delta": 3.2390670134499473,
+          "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/mass_report.json (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:skill:mesh-analysis",
+            "params": {
+              "from_id": "urn:skillbench:skill:mesh-analysis",
+              "to_id": "urn:skillbench:file:root/mass_report.json",
+              "weight": 6
+            },
+            "relative_variance": 0,
+            "support_count": 6,
+            "to_entity": "urn:skillbench:file:root/mass_report.json"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py -\u003e urn:skillbench:file:mass_report.json",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py-\u003eurn:skillbench:file:mass_report.json)",
+          "score": 0.9,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 3.3806 steps (26.8%)",
+          "mfpt_delta": 3.380640481795739,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py -\u003e urn:skillbench:file:mass_report.json (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+            "params": {
+              "from_id": "urn:skillbench:file:root/.agents/skills/mesh-analysis/scripts/mesh_tool.py",
+              "to_id": "urn:skillbench:file:mass_report.json",
+              "weight": 6
+            },
+            "relative_variance": 0,
+            "support_count": 6,
+            "to_entity": "urn:skillbench:file:mass_report.json"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:mass_report.json",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:root/scan_data.stl-\u003eurn:skillbench:file:mass_report.json)",
+          "score": 0.89,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 3.1475 steps (26.1%)",
+          "mfpt_delta": 3.147495490929602,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:mass_report.json (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:root/scan_data.stl",
+            "params": {
+              "from_id": "urn:skillbench:file:root/scan_data.stl",
+              "to_id": "urn:skillbench:file:mass_report.json",
+              "weight": 6
+            },
+            "relative_variance": 0,
+            "support_count": 6,
+            "to_entity": "urn:skillbench:file:mass_report.json"
+          }
+        }
+      ],
+      "dominant_strategy": "suggest_graph",
+      "strategy_breakdown": {
+        "suggest_graph": 5,
+        "suggest_prompt": 1,
+        "suggest_workflow": 5
+      },
+      "premature_opt_protected": false,
+      "insufficient_sample_size": false
+    },
+    "human-curated": {
+      "trajectory_count": 5,
+      "min_trajectories": 5,
+      "total_transitions": 90,
+      "states": [
+        "start",
+        "terminal:pass",
+        "update_topic",
+        "activate_skill",
+        "read_file",
+        "run_shell_command:error",
+        "run_shell_command",
+        "write_file:error",
+        "read_file:error",
+        "list_directory:error",
+        "list_directory",
+        "run:incomplete"
+      ],
+      "target_state": "terminal:pass",
+      "baseline_mfpt": 26.165578147459012,
+      "entropy_rate_bits": 2.1029647755362584,
+      "suggestions": [
+        {
+          "from_entity": "urn:skillbench:file:root/scan_data.stl",
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:root/scan_data.stl",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 13
+          },
+          "baseline_mfpt": 17.184247270126825,
+          "projected_mfpt": 10.742771164849746,
+          "mfpt_delta": 6.441476105277079,
+          "support_count": 13,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/calculate_mass.py (13 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:skill:mesh-analysis",
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:skill:mesh-analysis",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 15
+          },
+          "baseline_mfpt": 16.28721836028831,
+          "projected_mfpt": 10.640691070411156,
+          "mfpt_delta": 5.646527289877154,
+          "support_count": 15,
+          "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/calculate_mass.py (15 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:file:root/scan_data.stl",
+          "to_entity": "urn:skillbench:file:calculate_mass.py",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:root/scan_data.stl",
+            "to_id": "urn:skillbench:file:calculate_mass.py",
+            "weight": 6
+          },
+          "baseline_mfpt": 17.184247270126825,
+          "projected_mfpt": 12.376587008524313,
+          "mfpt_delta": 4.807660261602512,
+          "support_count": 6,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:calculate_mass.py (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:skill:mesh-analysis",
+          "to_entity": "urn:skillbench:file:calculate_mass.py",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:skill:mesh-analysis",
+            "to_id": "urn:skillbench:file:calculate_mass.py",
+            "weight": 7
+          },
+          "baseline_mfpt": 16.28721836028831,
+          "projected_mfpt": 12.311975722034926,
+          "mfpt_delta": 3.975242638253384,
+          "support_count": 7,
+          "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:calculate_mass.py (7 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        },
+        {
+          "from_entity": "urn:skillbench:file:root/mass_report.json",
+          "to_entity": "urn:skillbench:file:root/calculate_mass.py",
+          "proposed_edge": "SEE_ALSO",
+          "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+          "params": {
+            "from_id": "urn:skillbench:file:root/mass_report.json",
+            "to_id": "urn:skillbench:file:root/calculate_mass.py",
+            "weight": 11
+          },
+          "baseline_mfpt": 13.880926454425543,
+          "projected_mfpt": 11.296963418687843,
+          "mfpt_delta": 2.5839630357376997,
+          "support_count": 11,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/mass_report.json -\u003e urn:skillbench:file:root/calculate_mass.py (11 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta."
+        }
+      ],
+      "workflow_guidance": [
+        {
+          "stage": "write_file:error",
+          "guidance": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -17.1698 steps",
+          "mfpt_delta": -17.169770430769873
+        },
+        {
+          "stage": "run_shell_command:error",
+          "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -16.6559 steps",
+          "mfpt_delta": -16.655887909848794
+        },
+        {
+          "stage": "run_shell_command",
+          "guidance": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -15.7999 steps",
+          "mfpt_delta": -15.799858360458543
+        },
+        {
+          "stage": "update_topic",
+          "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -13.8565 steps",
+          "mfpt_delta": -13.856462208078772
+        },
+        {
+          "stage": "read_file",
+          "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -12.9225 steps",
+          "mfpt_delta": -12.922531997776616
+        }
+      ],
+      "ranked_improvements": [
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/calculate_mass.py",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:root/scan_data.stl-\u003eurn:skillbench:file:root/calculate_mass.py)",
+          "score": 0.98,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 6.4415 steps (37.5%)",
+          "mfpt_delta": 6.441476105277079,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:root/calculate_mass.py (13 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:root/scan_data.stl",
+            "params": {
+              "from_id": "urn:skillbench:file:root/scan_data.stl",
+              "to_id": "urn:skillbench:file:root/calculate_mass.py",
+              "weight": 13
+            },
+            "relative_variance": 0,
+            "support_count": 13,
+            "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/calculate_mass.py",
+          "target": "graph:SEE_ALSO(urn:skillbench:skill:mesh-analysis-\u003eurn:skillbench:file:root/calculate_mass.py)",
+          "score": 0.98,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 5.6465 steps (34.7%)",
+          "mfpt_delta": 5.646527289877154,
+          "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:root/calculate_mass.py (15 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:skill:mesh-analysis",
+            "params": {
+              "from_id": "urn:skillbench:skill:mesh-analysis",
+              "to_id": "urn:skillbench:file:root/calculate_mass.py",
+              "weight": 15
+            },
+            "relative_variance": 0,
+            "support_count": 15,
+            "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:calculate_mass.py",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:root/scan_data.stl-\u003eurn:skillbench:file:calculate_mass.py)",
+          "score": 0.92,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 4.8077 steps (28.0%)",
+          "mfpt_delta": 4.807660261602512,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/scan_data.stl -\u003e urn:skillbench:file:calculate_mass.py (6 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:root/scan_data.stl",
+            "params": {
+              "from_id": "urn:skillbench:file:root/scan_data.stl",
+              "to_id": "urn:skillbench:file:calculate_mass.py",
+              "weight": 6
+            },
+            "relative_variance": 0,
+            "support_count": 6,
+            "to_entity": "urn:skillbench:file:calculate_mass.py"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:calculate_mass.py",
+          "target": "graph:SEE_ALSO(urn:skillbench:skill:mesh-analysis-\u003eurn:skillbench:file:calculate_mass.py)",
+          "score": 0.87,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 3.9752 steps (24.4%)",
+          "mfpt_delta": 3.975242638253384,
+          "rationale": "Verified trajectories traversed urn:skillbench:skill:mesh-analysis -\u003e urn:skillbench:file:calculate_mass.py (7 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:skill:mesh-analysis",
+            "params": {
+              "from_id": "urn:skillbench:skill:mesh-analysis",
+              "to_id": "urn:skillbench:file:calculate_mass.py",
+              "weight": 7
+            },
+            "relative_variance": 0,
+            "support_count": 7,
+            "to_entity": "urn:skillbench:file:calculate_mass.py"
+          }
+        },
+        {
+          "strategy": "suggest_graph",
+          "title": "Relate Graph Shortcut: urn:skillbench:file:root/mass_report.json -\u003e urn:skillbench:file:root/calculate_mass.py",
+          "target": "graph:SEE_ALSO(urn:skillbench:file:root/mass_report.json-\u003eurn:skillbench:file:root/calculate_mass.py)",
+          "score": 0.78,
+          "expected_impact": "solve.MFPTDelta reduces entity reasoning hops by 2.5840 steps (18.6%)",
+          "mfpt_delta": 2.5839630357376997,
+          "rationale": "Verified trajectories traversed urn:skillbench:file:root/mass_report.json -\u003e urn:skillbench:file:root/calculate_mass.py (11 time(s)). Adding a parameterized [:SEE_ALSO] edge reduces expected discovery hops measured by solve.MFPTDelta.",
+          "details": {
+            "cypher": "MATCH (a {id: $from_id}), (b {id: $to_id}) MERGE (a)-[r:SEE_ALSO {created_by: 'oracle_optimizer'}]-\u003e(b) SET r.weight = $weight RETURN count(r)",
+            "from_entity": "urn:skillbench:file:root/mass_report.json",
+            "params": {
+              "from_id": "urn:skillbench:file:root/mass_report.json",
+              "to_id": "urn:skillbench:file:root/calculate_mass.py",
+              "weight": 11
+            },
+            "relative_variance": 0,
+            "support_count": 11,
+            "to_entity": "urn:skillbench:file:root/calculate_mass.py"
+          }
+        }
+      ],
+      "dominant_strategy": "suggest_graph",
+      "strategy_breakdown": {
+        "suggest_graph": 5,
+        "suggest_prompt": 1,
+        "suggest_workflow": 5
+      },
+      "premature_opt_protected": false,
+      "insufficient_sample_size": false,
+      "filtered_candidates": 1,
+      "warnings": [
+        "Filtered 1 candidate shortcut(s) via MFPT significance, variance, or per-node sparsity guardrails."
+      ]
+    },
+    "noskill": {
+      "trajectory_count": 6,
+      "min_trajectories": 5,
+      "total_transitions": 36,
+      "states": [
+        "start",
+        "terminal:pass",
+        "update_topic",
+        "read_file",
+        "write_file:error",
+        "run:incomplete",
+        "list_directory",
+        "run_shell_command:error",
+        "read_file:error",
+        "glob",
+        "list_directory:error",
+        "invoke_agent"
+      ],
+      "target_state": "terminal:pass",
+      "baseline_mfpt": 39.61308550289299,
+      "entropy_rate_bits": 2.2241703155168366,
+      "suggestions": [],
+      "workflow_guidance": [
+        {
+          "stage": "write_file:error",
+          "guidance": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -29.2453 steps",
+          "mfpt_delta": -29.245334111750047
+        },
+        {
+          "stage": "run:incomplete",
+          "guidance": "Increasing transition mass from run:incomplete toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -24.9714 steps",
+          "mfpt_delta": -24.971422478896834
+        },
+        {
+          "stage": "read_file:error",
+          "guidance": "Increasing transition mass from read_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -23.2880 steps",
+          "mfpt_delta": -23.28799387447653
+        },
+        {
+          "stage": "update_topic",
+          "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -22.7135 steps",
+          "mfpt_delta": -22.713469357715365
+        },
+        {
+          "stage": "glob",
+          "guidance": "Increasing transition mass from glob toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -22.3024 steps",
+          "mfpt_delta": -22.302408739686705
+        }
+      ],
+      "ranked_improvements": [
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize write_file:error Transitions",
+          "target": "workflow:write_file:error",
+          "score": 0.3,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -29.2453 steps",
+          "mfpt_delta": -29.245334111750047,
+          "rationale": "Increasing transition mass from write_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "write_file:error"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize run:incomplete Transitions",
+          "target": "workflow:run:incomplete",
+          "score": 0.25,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -24.9714 steps",
+          "mfpt_delta": -24.971422478896834,
+          "rationale": "Increasing transition mass from run:incomplete toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "run:incomplete"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize read_file:error Transitions",
+          "target": "workflow:read_file:error",
+          "score": 0.24,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -23.2880 steps",
+          "mfpt_delta": -23.28799387447653,
+          "rationale": "Increasing transition mass from read_file:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "read_file:error"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize glob Transitions",
+          "target": "workflow:glob",
+          "score": 0.23,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -22.3024 steps",
+          "mfpt_delta": -22.302408739686705,
+          "rationale": "Increasing transition mass from glob toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "glob"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize update_topic Transitions",
+          "target": "workflow:update_topic",
+          "score": 0.23,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -22.7135 steps",
+          "mfpt_delta": -22.713469357715365,
+          "rationale": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "update_topic"
+          }
+        }
+      ],
+      "dominant_strategy": "suggest_workflow",
+      "strategy_breakdown": {
+        "suggest_workflow": 5
+      },
+      "premature_opt_protected": false,
+      "insufficient_sample_size": false
+    }
+  },
+  "mode_trial_counts": {
+    "aip-from-curated": 6,
+    "human-curated": 5,
+    "noskill": 6
+  }
+}

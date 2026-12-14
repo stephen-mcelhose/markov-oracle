@@ -1,0 +1,564 @@
+{
+  "jobs_dir": "/Users/stephen.mcelhose.ext/repos/aip-skillbench/runs/exp-37flash-mvp-qual",
+  "db_path": "experiments/post-mvp-graph-dominance/data/skillbench_37flash.rl",
+  "dry_run": false,
+  "soft_errors": true,
+  "trials_ingested": {
+    "sessions": 9,
+    "tool_calls": 237,
+    "touched_edges": 401
+  },
+  "trials_parsed": 9,
+  "total_tool_calls": 237,
+  "soft_error_calls": 20,
+  "overall_report": {
+    "trajectory_count": 9,
+    "min_trajectories": 3,
+    "total_transitions": 246,
+    "states": [
+      "start",
+      "terminal:pass",
+      "update_topic",
+      "activate_skill",
+      "read_file",
+      "run_shell_command",
+      "run_shell_command:error",
+      "read_file:error",
+      "run:incomplete",
+      "write_file:error",
+      "glob",
+      "write_file",
+      "grep_search"
+    ],
+    "target_state": "terminal:pass",
+    "baseline_mfpt": 72.11905912464057,
+    "entropy_rate_bits": 1.8134503090861862,
+    "suggestions": [],
+    "workflow_guidance": [
+      {
+        "stage": "run_shell_command",
+        "guidance": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -77.1797 steps",
+        "mfpt_delta": -77.17965568072756
+      },
+      {
+        "stage": "activate_skill",
+        "guidance": "Increasing transition mass from activate_skill toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -62.5330 steps",
+        "mfpt_delta": -62.532966746090494
+      },
+      {
+        "stage": "run_shell_command:error",
+        "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -61.0771 steps",
+        "mfpt_delta": -61.077124823656845
+      },
+      {
+        "stage": "read_file",
+        "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -49.2045 steps",
+        "mfpt_delta": -49.20447481191983
+      },
+      {
+        "stage": "update_topic",
+        "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+        "impact": "solve.MFPTDelta(delta=0.25) = -44.8295 steps",
+        "mfpt_delta": -44.82949268095074
+      }
+    ],
+    "ranked_improvements": [
+      {
+        "strategy": "suggest_tool",
+        "title": "Fix or Disable Trapping Tool: run_shell_command",
+        "target": "tool:run_shell_command",
+        "score": 0.95,
+        "expected_impact": "Breaks error spoke trap (retention=0.993, dwell=19.39 steps)",
+        "rationale": "High retention in an error spoke indicates harness/CLI failure. Prompt or graph routing cannot reliably bypass a broken tool; fix, wrap, or disable it.",
+        "details": {
+          "expected_dwell": 19.392353569136247,
+          "retention_prob": 0.9927184466019418,
+          "state": "run_shell_command:error"
+        }
+      },
+      {
+        "strategy": "suggest_workflow",
+        "title": "Workflow Shift: Prioritize run_shell_command Transitions",
+        "target": "workflow:run_shell_command",
+        "score": 0.43,
+        "expected_impact": "solve.MFPTDelta(delta=0.25) = -77.1797 steps",
+        "mfpt_delta": -77.17965568072756,
+        "rationale": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+        "details": {
+          "stage": "run_shell_command"
+        }
+      },
+      {
+        "strategy": "suggest_workflow",
+        "title": "Workflow Shift: Prioritize activate_skill Transitions",
+        "target": "workflow:activate_skill",
+        "score": 0.35,
+        "expected_impact": "solve.MFPTDelta(delta=0.25) = -62.5330 steps",
+        "mfpt_delta": -62.532966746090494,
+        "rationale": "Increasing transition mass from activate_skill toward terminal:pass reduces expected steps to terminal:pass.",
+        "details": {
+          "stage": "activate_skill"
+        }
+      },
+      {
+        "strategy": "suggest_workflow",
+        "title": "Workflow Shift: Prioritize run_shell_command:error Transitions",
+        "target": "workflow:run_shell_command:error",
+        "score": 0.34,
+        "expected_impact": "solve.MFPTDelta(delta=0.25) = -61.0771 steps",
+        "mfpt_delta": -61.077124823656845,
+        "rationale": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+        "details": {
+          "stage": "run_shell_command:error"
+        }
+      },
+      {
+        "strategy": "suggest_workflow",
+        "title": "Workflow Shift: Prioritize read_file Transitions",
+        "target": "workflow:read_file",
+        "score": 0.27,
+        "expected_impact": "solve.MFPTDelta(delta=0.25) = -49.2045 steps",
+        "mfpt_delta": -49.20447481191983,
+        "rationale": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+        "details": {
+          "stage": "read_file"
+        }
+      }
+    ],
+    "dominant_strategy": "suggest_tool",
+    "strategy_breakdown": {
+      "suggest_tool": 1,
+      "suggest_workflow": 5
+    },
+    "premature_opt_protected": false,
+    "insufficient_sample_size": false,
+    "warnings": [
+      "Ignored 156 non-canonical or unsafe entity identifier(s) outside urn:markov:* namespace."
+    ]
+  },
+  "per_mode_reports": {
+    "aip-from-curated": {
+      "trajectory_count": 9,
+      "min_trajectories": 3,
+      "total_transitions": 246,
+      "states": [
+        "start",
+        "terminal:pass",
+        "update_topic",
+        "activate_skill",
+        "read_file",
+        "run_shell_command",
+        "run_shell_command:error",
+        "read_file:error",
+        "run:incomplete",
+        "write_file:error",
+        "glob",
+        "write_file",
+        "grep_search"
+      ],
+      "target_state": "terminal:pass",
+      "baseline_mfpt": 72.11905912464057,
+      "entropy_rate_bits": 1.8134503090861862,
+      "suggestions": [],
+      "workflow_guidance": [
+        {
+          "stage": "run_shell_command",
+          "guidance": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -77.1797 steps",
+          "mfpt_delta": -77.17965568072756
+        },
+        {
+          "stage": "activate_skill",
+          "guidance": "Increasing transition mass from activate_skill toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -62.5330 steps",
+          "mfpt_delta": -62.532966746090494
+        },
+        {
+          "stage": "run_shell_command:error",
+          "guidance": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -61.0771 steps",
+          "mfpt_delta": -61.077124823656845
+        },
+        {
+          "stage": "read_file",
+          "guidance": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -49.2045 steps",
+          "mfpt_delta": -49.20447481191983
+        },
+        {
+          "stage": "update_topic",
+          "guidance": "Increasing transition mass from update_topic toward terminal:pass reduces expected steps to terminal:pass.",
+          "impact": "solve.MFPTDelta(delta=0.25) = -44.8295 steps",
+          "mfpt_delta": -44.82949268095074
+        }
+      ],
+      "ranked_improvements": [
+        {
+          "strategy": "suggest_tool",
+          "title": "Fix or Disable Trapping Tool: run_shell_command",
+          "target": "tool:run_shell_command",
+          "score": 0.95,
+          "expected_impact": "Breaks error spoke trap (retention=0.993, dwell=19.39 steps)",
+          "rationale": "High retention in an error spoke indicates harness/CLI failure. Prompt or graph routing cannot reliably bypass a broken tool; fix, wrap, or disable it.",
+          "details": {
+            "expected_dwell": 19.392353569136247,
+            "retention_prob": 0.9927184466019418,
+            "state": "run_shell_command:error"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize run_shell_command Transitions",
+          "target": "workflow:run_shell_command",
+          "score": 0.43,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -77.1797 steps",
+          "mfpt_delta": -77.17965568072756,
+          "rationale": "Increasing transition mass from run_shell_command toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "run_shell_command"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize activate_skill Transitions",
+          "target": "workflow:activate_skill",
+          "score": 0.35,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -62.5330 steps",
+          "mfpt_delta": -62.532966746090494,
+          "rationale": "Increasing transition mass from activate_skill toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "activate_skill"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize run_shell_command:error Transitions",
+          "target": "workflow:run_shell_command:error",
+          "score": 0.34,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -61.0771 steps",
+          "mfpt_delta": -61.077124823656845,
+          "rationale": "Increasing transition mass from run_shell_command:error toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "run_shell_command:error"
+          }
+        },
+        {
+          "strategy": "suggest_workflow",
+          "title": "Workflow Shift: Prioritize read_file Transitions",
+          "target": "workflow:read_file",
+          "score": 0.27,
+          "expected_impact": "solve.MFPTDelta(delta=0.25) = -49.2045 steps",
+          "mfpt_delta": -49.20447481191983,
+          "rationale": "Increasing transition mass from read_file toward terminal:pass reduces expected steps to terminal:pass.",
+          "details": {
+            "stage": "read_file"
+          }
+        }
+      ],
+      "dominant_strategy": "suggest_tool",
+      "strategy_breakdown": {
+        "suggest_tool": 1,
+        "suggest_workflow": 5
+      },
+      "premature_opt_protected": false,
+      "insufficient_sample_size": false,
+      "warnings": [
+        "Ignored 156 non-canonical or unsafe entity identifier(s) outside urn:markov:* namespace."
+      ]
+    }
+  },
+  "mode_trial_counts": {
+    "aip-from-curated": 9
+  },
+  "backbone_overall": {
+    "trajectory_count": 9,
+    "backbone_states": [
+      "activate_skill",
+      "run:complete",
+      "run:incomplete"
+    ],
+    "spoke_states": [
+      "glob",
+      "grep_search",
+      "read_file",
+      "read_file:error",
+      "run_shell_command",
+      "run_shell_command:error",
+      "update_topic",
+      "write_file",
+      "write_file:error"
+    ],
+    "full_mfpt": 80.85942516327098,
+    "backbone_mfpt": 10.228733749646075,
+    "spoke_dwell_by_state": {
+      "glob": 14.496517827056877,
+      "grep_search": 17.643941912232115,
+      "read_file": 13.350926848037592,
+      "read_file:error": 17.929658632265138,
+      "run_shell_command": 18.386805384317984,
+      "run_shell_command:error": 19.392353569136247,
+      "update_topic": 7.015537140065452,
+      "write_file": 18.334421618946493,
+      "write_file:error": 18.31987057300996
+    },
+    "mean_spoke_dwell": 16.096670389451983,
+    "max_spoke_retention": 0.9927184466019418,
+    "trap_detected": true,
+    "top_spoke_hotspots": [
+      {
+        "state": "run_shell_command:error",
+        "expected_dwell": 19.392353569136247,
+        "retention_prob": 0.9927184466019418
+      },
+      {
+        "state": "run_shell_command",
+        "expected_dwell": 18.386805384317984,
+        "retention_prob": 0.9851313969571226
+      },
+      {
+        "state": "write_file",
+        "expected_dwell": 18.334421618946493,
+        "retention_prob": 0.9583333333333333
+      },
+      {
+        "state": "write_file:error",
+        "expected_dwell": 18.31987057300996,
+        "retention_prob": 0.9583333333333333
+      },
+      {
+        "state": "read_file:error",
+        "expected_dwell": 17.929658632265138,
+        "retention_prob": 0.9423076923076927
+      }
+    ]
+  },
+  "backbone_by_task": {
+    "3d-scan-calc": {
+      "trajectory_count": 3,
+      "backbone_states": [
+        "activate_skill",
+        "run:complete"
+      ],
+      "spoke_states": [
+        "read_file",
+        "run_shell_command",
+        "run_shell_command:error",
+        "update_topic"
+      ],
+      "full_mfpt": 13.384935127906564,
+      "backbone_mfpt": 2,
+      "spoke_dwell_by_state": {
+        "read_file": 6.424156136155819,
+        "run_shell_command": 7.4637875337944735,
+        "run_shell_command:error": 7.653945743513409,
+        "update_topic": 2.1849492419955396
+      },
+      "mean_spoke_dwell": 5.93170966386481,
+      "max_spoke_retention": 0.9902912621359221,
+      "trap_detected": true,
+      "top_spoke_hotspots": [
+        {
+          "state": "run_shell_command:error",
+          "expected_dwell": 7.653945743513409,
+          "retention_prob": 0.9230769230769229
+        },
+        {
+          "state": "run_shell_command",
+          "expected_dwell": 7.4637875337944735,
+          "retention_prob": 0.9902912621359221
+        },
+        {
+          "state": "read_file",
+          "expected_dwell": 6.424156136155819,
+          "retention_prob": 0.9892473118279571
+        },
+        {
+          "state": "update_topic",
+          "expected_dwell": 2.1849492419955396,
+          "retention_prob": 0.16438356164383564
+        }
+      ]
+    },
+    "civ6-adjacency-optimizer": {
+      "trajectory_count": 2,
+      "backbone_states": [
+        "activate_skill",
+        "run:incomplete"
+      ],
+      "spoke_states": [
+        "read_file:error",
+        "run_shell_command",
+        "run_shell_command:error",
+        "update_topic",
+        "write_file:error"
+      ],
+      "full_mfpt": 0,
+      "backbone_mfpt": 0,
+      "spoke_dwell_by_state": {
+        "read_file:error": 28.96483165786991,
+        "run_shell_command": 29.714578365063414,
+        "run_shell_command:error": 27.6687229858747,
+        "update_topic": 11.74709732266593,
+        "write_file:error": 27.6687229858747
+      },
+      "mean_spoke_dwell": 25.152790663469727,
+      "max_spoke_retention": 0.9756803705848293,
+      "trap_detected": true,
+      "top_spoke_hotspots": [
+        {
+          "state": "run_shell_command",
+          "expected_dwell": 29.714578365063414,
+          "retention_prob": 0.9756803705848293
+        },
+        {
+          "state": "read_file:error",
+          "expected_dwell": 28.96483165786991,
+          "retention_prob": 0.9574468085106387
+        },
+        {
+          "state": "run_shell_command:error",
+          "expected_dwell": 27.6687229858747,
+          "retention_prob": 0.9259259259259256
+        },
+        {
+          "state": "write_file:error",
+          "expected_dwell": 27.6687229858747,
+          "retention_prob": 0.9259259259259256
+        },
+        {
+          "state": "update_topic",
+          "expected_dwell": 11.74709732266593,
+          "retention_prob": 0.37313432835820903
+        }
+      ]
+    },
+    "travel-planning": {
+      "trajectory_count": 4,
+      "backbone_states": [
+        "activate_skill",
+        "run:incomplete"
+      ],
+      "spoke_states": [
+        "glob",
+        "grep_search",
+        "read_file",
+        "run_shell_command",
+        "run_shell_command:error",
+        "update_topic",
+        "write_file",
+        "write_file:error"
+      ],
+      "full_mfpt": 0,
+      "backbone_mfpt": 0,
+      "spoke_dwell_by_state": {
+        "glob": 13.29126436843078,
+        "grep_search": 16.81353861127231,
+        "read_file": 11.509959527304597,
+        "run_shell_command": 16.793370891566887,
+        "run_shell_command:error": 17.928160742822374,
+        "update_topic": 8.191503318654078,
+        "write_file": 17.087728485726352,
+        "write_file:error": 16.923214561053925
+      },
+      "mean_spoke_dwell": 14.817342563353915,
+      "max_spoke_retention": 0.9979381443298971,
+      "trap_detected": true,
+      "top_spoke_hotspots": [
+        {
+          "state": "run_shell_command:error",
+          "expected_dwell": 17.928160742822374,
+          "retention_prob": 0.9945945945945944
+        },
+        {
+          "state": "write_file",
+          "expected_dwell": 17.087728485726352,
+          "retention_prob": 0.9714285714285713
+        },
+        {
+          "state": "write_file:error",
+          "expected_dwell": 16.923214561053925,
+          "retention_prob": 0.9600000000000001
+        },
+        {
+          "state": "grep_search",
+          "expected_dwell": 16.81353861127231,
+          "retention_prob": 0.9600000000000003
+        },
+        {
+          "state": "run_shell_command",
+          "expected_dwell": 16.793370891566887,
+          "retention_prob": 0.9979381443298971
+        }
+      ]
+    }
+  },
+  "backbone_by_mode": {
+    "aip-from-curated": {
+      "trajectory_count": 9,
+      "backbone_states": [
+        "activate_skill",
+        "run:complete",
+        "run:incomplete"
+      ],
+      "spoke_states": [
+        "glob",
+        "grep_search",
+        "read_file",
+        "read_file:error",
+        "run_shell_command",
+        "run_shell_command:error",
+        "update_topic",
+        "write_file",
+        "write_file:error"
+      ],
+      "full_mfpt": 80.85942516327098,
+      "backbone_mfpt": 10.228733749646075,
+      "spoke_dwell_by_state": {
+        "glob": 14.496517827056877,
+        "grep_search": 17.643941912232115,
+        "read_file": 13.350926848037592,
+        "read_file:error": 17.929658632265138,
+        "run_shell_command": 18.386805384317984,
+        "run_shell_command:error": 19.392353569136247,
+        "update_topic": 7.015537140065452,
+        "write_file": 18.334421618946493,
+        "write_file:error": 18.31987057300996
+      },
+      "mean_spoke_dwell": 16.096670389451983,
+      "max_spoke_retention": 0.9927184466019418,
+      "trap_detected": true,
+      "top_spoke_hotspots": [
+        {
+          "state": "run_shell_command:error",
+          "expected_dwell": 19.392353569136247,
+          "retention_prob": 0.9927184466019418
+        },
+        {
+          "state": "run_shell_command",
+          "expected_dwell": 18.386805384317984,
+          "retention_prob": 0.9851313969571226
+        },
+        {
+          "state": "write_file",
+          "expected_dwell": 18.334421618946493,
+          "retention_prob": 0.9583333333333333
+        },
+        {
+          "state": "write_file:error",
+          "expected_dwell": 18.31987057300996,
+          "retention_prob": 0.9583333333333333
+        },
+        {
+          "state": "read_file:error",
+          "expected_dwell": 17.929658632265138,
+          "retention_prob": 0.9423076923076927
+        }
+      ]
+    }
+  },
+  "hub_only_urns": true
+}

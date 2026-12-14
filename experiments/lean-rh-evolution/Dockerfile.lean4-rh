@@ -1,0 +1,45 @@
+# Full-Corpus Lean 4.37.0-rc1 + Mathlib + TauCeti + riemann-hypothesis Oracle.
+# Security policy:
+#   - Non-root user (`lean`), zero host $HOME / .env / gcloud mounts.
+#   - Network enabled ONLY during image build to fetch SHA-256 verified .olean caches.
+#   - Runtime proof checks execute strictly with `--network none --read-only --cap-drop ALL`.
+
+FROM debian:bookworm-slim
+
+ARG LEAN_TOOLCHAIN=leanprover/lean4:v4.37.0-rc1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git python3 zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY extra-ca.crt /usr/local/share/ca-certificates/extra-ca.crt
+RUN if [ -s /usr/local/share/ca-certificates/extra-ca.crt ]; then \
+      update-ca-certificates; \
+    else \
+      rm -f /usr/local/share/ca-certificates/extra-ca.crt; \
+    fi
+
+RUN useradd -m -s /bin/bash -u 10001 lean \
+    && mkdir -p /workspace/oracle /workspace/rh \
+    && chown -R lean:lean /workspace
+
+USER lean
+WORKDIR /workspace/rh
+
+ENV ELAN_HOME=/home/lean/.elan
+ENV PATH=/home/lean/.elan/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+ENV CURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+
+RUN curl https://elan.lean-lang.org/elan-init.sh -sSf \
+      | sh -s -- -y --default-toolchain "${LEAN_TOOLCHAIN}" \
+    && lean --version
+
+RUN git clone --depth 1 https://github.com/leanprover-community/riemann-hypothesis.git . \
+    && (lake exe cache get || (rm -rf /home/lean/.cache/mathlib && lake exe cache get) || (rm -rf /home/lean/.cache/mathlib && lake exe cache get)) \
+    && lake env printenv LEAN_PATH > /workspace/oracle/.lean_path \
+    && rm -rf /home/lean/.cache/mathlib /workspace/rh/.lake/cache /workspace/rh/.git /workspace/rh/.lake/packages/*/.git
+
+WORKDIR /workspace/oracle
+ENTRYPOINT []
+CMD ["lean", "--version"]

@@ -1,0 +1,46 @@
+{
+  "task_name": "3d-scan-calc",
+  "rollout_name": "3d-scan-calc__76ec0641",
+  "rewards": null,
+  "agent": "gemini",
+  "agent_name": "gemini-cli",
+  "model": "google-vertex/gemini-2.5-flash",
+  "n_tool_calls": 4,
+  "n_prompts": 1,
+  "error": "Process closed stdout (rc=137): Local subprocess exited with rc=137 before stdout closed.\nstderr: exit status 137",
+  "verifier_error": null,
+  "partial_trajectory": true,
+  "trajectory_source": "partial_acp",
+  "started_at": "2026-12-09 21:39:28.855813",
+  "finished_at": "2026-12-09 21:42:19.533751",
+  "timing": {
+    "environment_setup": 21.9,
+    "agent_setup": 16.0,
+    "total": 170.7
+  },
+  "scenes": [
+    {
+      "name": "default",
+      "skills_dir": null,
+      "parallel_group": null,
+      "roles": [
+        {
+          "name": "agent",
+          "agent": "gemini",
+          "model": "google-vertex/gemini-2.5-flash",
+          "timeout_sec": null,
+          "idle_timeout_sec": null,
+          "skills_dir": null,
+          "capabilities": null,
+          "env_keys": []
+        }
+      ],
+      "turns": [
+        {
+          "role": "agent",
+          "has_prompt": false
+        }
+      ]
+    }
+  ]
+}

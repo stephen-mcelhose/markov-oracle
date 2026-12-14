@@ -1,0 +1,61 @@
+{
+  "suite_name": "cluster_007",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "C7_T1",
+      "split": "train",
+      "track": "New.Spanning.Frames",
+      "tier": "simple",
+      "name": "New.Floors.IntegralPlace.IsLargeLatticeData.isCut_besselVector",
+      "signature": "theorem isCut_besselVector : F.IsCut Z.besselVector",
+      "baseline_code": "-- Baseline New.Floors.IntegralPlace.IsLargeLatticeData.isCut_besselVector\ntheorem isCut_besselVector : F.IsCut Z.besselVector := by\n  sorry\n"
+    },
+    {
+      "id": "C7_T2",
+      "split": "train",
+      "track": "New.Spanning.Frames",
+      "tier": "hard",
+      "name": "New.exists_character_components",
+      "signature": "lemma New.exists_character_components {N : ℕ} [NeZero N] {E : Type} [Field E] [NumberField E] [IsCMField E] [Algebra E Ω] (h_sub : ∀ x : E, algebraMap E Ω x ∈ cycloField N) (l : ℕ) [ThePrime l] (O : Type) [CommRing O] [PadicIntegerRing O l] [HasEnoughRootsOfUnity O (Monoid.exponent (ZMod N)ˣ)] {e : ℕ} (he : e ≠ 0) (n : ℕ) : ∃ (σ : (ZMod N)ˣ → Gal(Ω/ℚ)) (b : Gal(Ω/ℚ) → Gal(Ω/ℚ) → Gal(Ω/E)), ∀ x ∈ shaOdd l E O e n, let z (ψ : DirichletCharacter O N) : Gal(Ω/ℚ) → QuotSpan (l ^ n ...",
+      "baseline_code": "-- Baseline New.exists_character_components\nlemma New.exists_character_components {N : ℕ} [NeZero N] {E : Type} [Field E] [NumberField E] [IsCMField E] [Algebra E Ω] (h_sub : ∀ x : E, algebraMap E Ω x ∈ cycloField N) (l : ℕ) [ThePrime l] (O : Type) [CommRing O] [PadicIntegerRing O l] [HasEnoughRootsOfUnity O (Monoid.exponent (ZMod N)ˣ)] {e : ℕ} (he : e ≠ 0) (n : ℕ) : ∃ (σ : (ZMod N)ˣ → Gal(Ω/ℚ)) (b : Gal(Ω/ℚ) → Gal(Ω/ℚ) → Gal(Ω/E)), ∀ x ∈ shaOdd l E O e n, let z (ψ : DirichletCharacter O N) : Gal(Ω/ℚ) → QuotSpan (l ^ n ... := by\n  sorry\n"
+    },
+    {
+      "id": "C7_T3",
+      "split": "train",
+      "track": "New.Spanning.Frames",
+      "tier": "hard",
+      "name": "New.OddPart.exists_detecting_points_cocycles",
+      "signature": "lemma exists_detecting_points_cocycles : ∃ s : Finset Gal(Ω/E), (∀ y : ℕ, N ≤ y → l ≤ y ^ 2 → s.card ≤ y ^ 20) ∧ ∀ {O : Type} [CommRing O] [PadicIntegerRing O l] {n e : ℕ}, ∀ z ∈ selmerModule (tateTwist l E O e) (placesDividing E l) ∅ (QuotSpan (l ^ n : O)), (∀ g ∈ s, z g = 0) → z = 0",
+      "baseline_code": "-- Baseline New.OddPart.exists_detecting_points_cocycles\nlemma exists_detecting_points_cocycles : ∃ s : Finset Gal(Ω/E), (∀ y : ℕ, N ≤ y → l ≤ y ^ 2 → s.card ≤ y ^ 20) ∧ ∀ {O : Type} [CommRing O] [PadicIntegerRing O l] {n e : ℕ}, ∀ z ∈ selmerModule (tateTwist l E O e) (placesDividing E l) ∅ (QuotSpan (l ^ n : O)), (∀ g ∈ s, z g = 0) → z = 0 := by\n  sorry\n"
+    },
+    {
+      "id": "C7_H1",
+      "split": "heldout",
+      "track": "New.Spanning.Frames",
+      "tier": "medium",
+      "name": "New.Floors.PlaceData.measurePreserving_orbitPoint",
+      "signature": "lemma measurePreserving_orbitPoint : MeasurePreserving (orbitPoint b) (F.floorMeasure b) (F.floorQuadricMeasure b)",
+      "baseline_code": "-- Baseline New.Floors.PlaceData.measurePreserving_orbitPoint\nlemma measurePreserving_orbitPoint : MeasurePreserving (orbitPoint b) (F.floorMeasure b) (F.floorQuadricMeasure b) := by\n  sorry\n"
+    },
+    {
+      "id": "C7_H2",
+      "split": "heldout",
+      "track": "New.Spanning.Frames",
+      "tier": "medium",
+      "name": "New.Floors.Gauge.setLIntegral_orthonormalPart_le",
+      "signature": "lemma setLIntegral_orthonormalPart_le {ρ : Measure (𝔰.BesselIndex → A)} {φ : (F.FreeIndex → A) → ℝ≥0∞} (hρ : ρ = FloorGroups.floorVolume b ∨ ρ = F.floorQuadricMeasure b) (hB : ∫⁻ w : F.FreeIndex → A in Γ.vecsOfSize (j + 4), φ w ≤ B) (hφ : Measurable φ",
+      "baseline_code": "-- Baseline New.Floors.Gauge.setLIntegral_orthonormalPart_le\nlemma setLIntegral_orthonormalPart_le {ρ : Measure (𝔰.BesselIndex → A)} {φ : (F.FreeIndex → A) → ℝ≥0∞} (hρ : ρ = FloorGroups.floorVolume b ∨ ρ = F.floorQuadricMeasure b) (hB : ∫⁻ w : F.FreeIndex → A in Γ.vecsOfSize (j + 4), φ w ≤ B) (hφ : Measurable φ := by\n  sorry\n"
+    },
+    {
+      "id": "C7_H3",
+      "split": "heldout",
+      "track": "New.Spanning.Frames",
+      "tier": "medium",
+      "name": "New.Orbital.exists_conj_diagTorusK",
+      "signature": "lemma exists_conj_diagTorusK (k : maxCompactU ε) : ∃ (y : maxCompactU ε) (x : n → Circle), y * diagTorusK x * y⁻¹ = k",
+      "baseline_code": "-- Baseline New.Orbital.exists_conj_diagTorusK\nlemma exists_conj_diagTorusK (k : maxCompactU ε) : ∃ (y : maxCompactU ε) (x : n → Circle), y * diagTorusK x * y⁻¹ = k := by\n  sorry\n"
+    }
+  ]
+}

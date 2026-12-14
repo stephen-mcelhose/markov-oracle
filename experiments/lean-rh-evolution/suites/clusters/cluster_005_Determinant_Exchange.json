@@ -1,0 +1,61 @@
+{
+  "suite_name": "cluster_005",
+  "domain": "lean4",
+  "oracle_image": "markov-oracle/lean4-oracle:v4.37.0-rc1-mathlib",
+  "items": [
+    {
+      "id": "C5_T1",
+      "split": "train",
+      "track": "New.Determinant.Exchange",
+      "tier": "simple",
+      "name": "New.artinMap_surjective",
+      "signature": "lemma artinMap_surjective : Surjective (artinMap (K",
+      "baseline_code": "-- Baseline New.artinMap_surjective\nlemma artinMap_surjective : Surjective (artinMap (K := by\n  sorry\n"
+    },
+    {
+      "id": "C5_T2",
+      "split": "train",
+      "track": "New.Determinant.Exchange",
+      "tier": "hard",
+      "name": "New.Lift.uniform_period_bound",
+      "signature": "lemma New.Lift.uniform_period_bound {p : ℕ} [ThePrime p] (Γ : Type) [Group Γ] [OverGp Γ p] (h : ℕ) : ∃ a : Amax, IsUnit (a : Bmax) ∧ ∀ {T ι : Type} [AddCommGroup T] [Module ℤ_[p] T] [Fintype ι] [DecidableEq ι] (e : Basis ι ℤ_[p] T) {ρ : Representation ℤ_[p] Γ T}, IsCrystallineUpTo h ρ → (∀ t : T, a ⊗ₜ t ∈ span Amax (fixedPeriods ρ Amax ⊤)) ∧ ∃ U U' : Matrix ι ι Amax, U * U' = a • 1 ∧ ∀ g : Γ, ((ρ g).toMatrix e e).map ((↑) : ℤ_[p] → Amax) * U.map (fun x : Amax ↦ toGp g • x) =  ...",
+      "baseline_code": "-- Baseline New.Lift.uniform_period_bound\nlemma New.Lift.uniform_period_bound {p : ℕ} [ThePrime p] (Γ : Type) [Group Γ] [OverGp Γ p] (h : ℕ) : ∃ a : Amax, IsUnit (a : Bmax) ∧ ∀ {T ι : Type} [AddCommGroup T] [Module ℤ_[p] T] [Fintype ι] [DecidableEq ι] (e : Basis ι ℤ_[p] T) {ρ : Representation ℤ_[p] Γ T}, IsCrystallineUpTo h ρ → (∀ t : T, a ⊗ₜ t ∈ span Amax (fixedPeriods ρ Amax ⊤)) ∧ ∃ U U' : Matrix ι ι Amax, U * U' = a • 1 ∧ ∀ g : Γ, ((ρ g).toMatrix e e).map ((↑) : ℤ_[p] → Amax) * U.map (fun x : Amax ↦ toGp g • x) =  ... := by\n  sorry\n"
+    },
+    {
+      "id": "C5_T3",
+      "split": "train",
+      "track": "New.Determinant.Exchange",
+      "tier": "hard",
+      "name": "New.Data.exists_isTestForm_le_norm_inner_trivialLift",
+      "signature": "theorem exists_isTestForm_le_norm_inner_trivialLift {j : D.LiftIndex} {p q₂ : D.CriticalPair} (hp : p.IsMainPair j) (hq₂ : q₂.HasEmptyRow (Fin 4)) : ∃ c₀ : ℂ, c₀ ≠ 0 ∧ (∀ σ : ℂ ≃+* ℂ, ‖σ c₀‖ ≤ exp (D.f * D.m / D.k * D.b + 3 * D.x ^ 34)) ∧ ∀ (l : ℕ) [Fact l.Prime] [PadicPlace l] (ϑ : D.Twist), l.Coprime ϑ.normQ → ∃ Ξ : (lValueData hp.hasLiftRank ϑ).descentPair.FormV, (lValueData hp.hasLiftRank ϑ).descentPair.IsTestForm l Ξ ∧ ‖ιₚ (c₀ * q₂.ratio ϑ)‖ * (l : ℝ) ^ (-D.localPrimeSum ...",
+      "baseline_code": "-- Baseline New.Data.exists_isTestForm_le_norm_inner_trivialLift\ntheorem exists_isTestForm_le_norm_inner_trivialLift {j : D.LiftIndex} {p q₂ : D.CriticalPair} (hp : p.IsMainPair j) (hq₂ : q₂.HasEmptyRow (Fin 4)) : ∃ c₀ : ℂ, c₀ ≠ 0 ∧ (∀ σ : ℂ ≃+* ℂ, ‖σ c₀‖ ≤ exp (D.f * D.m / D.k * D.b + 3 * D.x ^ 34)) ∧ ∀ (l : ℕ) [Fact l.Prime] [PadicPlace l] (ϑ : D.Twist), l.Coprime ϑ.normQ → ∃ Ξ : (lValueData hp.hasLiftRank ϑ).descentPair.FormV, (lValueData hp.hasLiftRank ϑ).descentPair.IsTestForm l Ξ ∧ ‖ιₚ (c₀ * q₂.ratio ϑ)‖ * (l : ℝ) ^ (-D.localPrimeSum ... := by\n  sorry\n"
+    },
+    {
+      "id": "C5_H1",
+      "split": "heldout",
+      "track": "New.Determinant.Exchange",
+      "tier": "medium",
+      "name": "New.chebotarev",
+      "signature": "lemma chebotarev {W : Set Gal(Ω/K)} (hW : IsOpen W) (hW_ne : W.Nonempty) {S : Set (FinPlace K)} (hS : S.Finite) : ∃ v : FinPlace K, v ∉ S ∧ v.q.Prime ∧ ∃ A : ClosurePlace, IsPlaceOver A v ∧ ∃ σ ∈ W, IsFrob A v.q σ ∧ ∀ τ : Gal(Ω/K), IsFrob A v.q τ → τ ∈ W",
+      "baseline_code": "-- Baseline New.chebotarev\nlemma chebotarev {W : Set Gal(Ω/K)} (hW : IsOpen W) (hW_ne : W.Nonempty) {S : Set (FinPlace K)} (hS : S.Finite) : ∃ v : FinPlace K, v ∉ S ∧ v.q.Prime ∧ ∃ A : ClosurePlace, IsPlaceOver A v ∧ ∃ σ ∈ W, IsFrob A v.q σ ∧ ∀ τ : Gal(Ω/K), IsFrob A v.q τ → τ ∈ W := by\n  sorry\n"
+    },
+    {
+      "id": "C5_H2",
+      "split": "heldout",
+      "track": "New.Determinant.Exchange",
+      "tier": "medium",
+      "name": "New.q_binomial_submodule",
+      "signature": "lemma New.q_binomial_submodule (n k : Type*) [Finite n] [Field k] [Finite k] (W : Submodule k (n → k)) (X : ℂ) : ∑ U : Submodule k (n → k) with U ≤ W, heckePolyCoeff X U = SiegelWeil.qPochhammer (Nat.card k) (finrank k W) X",
+      "baseline_code": "-- Baseline New.q_binomial_submodule\nlemma New.q_binomial_submodule (n k : Type*) [Finite n] [Field k] [Finite k] (W : Submodule k (n → k)) (X : ℂ) : ∑ U : Submodule k (n → k) with U ≤ W, heckePolyCoeff X U = SiegelWeil.qPochhammer (Nat.card k) (finrank k W) X := by\n  sorry\n"
+    },
+    {
+      "id": "C5_H3",
+      "split": "heldout",
+      "track": "New.Determinant.Exchange",
+      "tier": "simple",
+      "name": "New.Data.card_rowIndex",
+      "signature": "lemma card_rowIndex : card D.RowIndex = D.r",
+      "baseline_code": "-- Baseline New.Data.card_rowIndex\nlemma card_rowIndex : card D.RowIndex = D.r := by\n  sorry\n"
+    }
+  ]
+}
